@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <assert.h>
 #include <string.h>
 #include <ctype.h>
@@ -67,6 +68,19 @@ void free_kernel_file(kernel_file_t *kernel_file)
     free(kernel_file->kfile);
     kernel_file->kfile = NULL;
     kernel_file->kimg = NULL;
+}
+
+static void restore_image_header(char *image, kernel_info_t *info, const setup_preset_t *setup)
+{
+    int64_t original_size = setup->kernel_size;
+    if (is_be() ^ info->is_be) original_size = i64swp(original_size);
+    if (original_size < 0 || original_size > INT32_MAX) {
+        tools_loge_exit("invalid saved ARM64 Image size\n");
+    }
+
+    memcpy(image, setup->header_backup, sizeof(setup->header_backup));
+    kernel_resize(info, image, (int32_t)original_size);
+    info->kernel_size = (int32_t)original_size;
 }
 
 preset_t *get_preset(const char *kimg, int kimg_len)
@@ -207,6 +221,9 @@ int parse_image_patch_info(const char *kimg, int kimg_len, patched_kimg_t *pimg)
     while (search_len > 0) {
         old_preset = get_preset(search_ptr, search_len);
         if (!old_preset) break;
+        if (imgend - (const char *)old_preset < (ptrdiff_t)sizeof(*old_preset)) {
+            tools_loge_exit("truncated patch metadata\n");
+        }
 
         saved_kimg_len = old_preset->setup.kimg_size;
         if (is_be() ^ kinfo->is_be) saved_kimg_len = i32swp(saved_kimg_len);
@@ -236,7 +253,7 @@ int parse_image_patch_info(const char *kimg, int kimg_len, patched_kimg_t *pimg)
     tools_logi("patched kernel image ...\n");
     pimg->ori_kimg_len = saved_kimg_len;
 
-    memcpy((char *)kimg, old_preset->setup.header_backup, sizeof(old_preset->setup.header_backup));
+    restore_image_header((char *)kimg, kinfo, &old_preset->setup);
 
     // extra
     int extra_offset = align_kimg_len + old_preset->setup.kpimg_size;
@@ -382,7 +399,10 @@ int patch_update_img(const char *kimg_path, const char *kpimg_path, const char *
 
     // kimg base info
     kernel_info_t *kinfo = &pimg.kinfo;
-    int align_kernel_size = align_ceil(kinfo->kernel_size, SZ_4K);
+    if (kinfo->kernel_size < 0) tools_loge_exit("invalid ARM64 Image size\n");
+    uint64_t aligned_size = align_ceil(kinfo->kernel_size, SZ_4K);
+    if (aligned_size > INT32_MAX) tools_loge_exit("ARM64 Image size is too large\n");
+    int align_kernel_size = (int)aligned_size;
 
     // kimg kallsym
     char *kallsym_kimg = (char *)malloc(pimg.ori_kimg_len);
@@ -627,6 +647,16 @@ int patch_update_img(const char *kimg_path, const char *kpimg_path, const char *
     patch_extra_item_t empty_item = { 0 };
     extra_append(out_kernel_file.kimg, (void *)&empty_item, sizeof(empty_item), &current_offset);
 
+    // Reserve the relocated payload in the loader's memory footprint.
+    if (kinfo->kernel_size > 0) {
+        uint64_t page_size = 1ULL << kinfo->page_shift;
+        uint64_t relocated_end = (uint64_t)start_offset + kpimg_len + extra_size;
+        uint64_t image_size = align_ceil(relocated_end, page_size);
+        if (image_size > INT32_MAX) tools_loge_exit("patched ARM64 Image size is too large\n");
+        kernel_resize(kinfo, out_kernel_file.kimg, (int32_t)image_size);
+        tools_logi("ARM64 Image size: %d -> %u\n", kinfo->kernel_size, (unsigned int)image_size);
+    }
+
     write_kernel_file(&out_kernel_file, out_path);
 
     // free
@@ -652,10 +682,22 @@ int unpatch_img(const char *kimg_path, const char *out_path)
     preset_t *preset = get_preset(kernel_file.kimg, kernel_file.kimg_len);
     if (!preset) tools_loge_exit("not patched kernel image\n");
 
-    // todo: check whether the endian is different or not
-    memcpy(kernel_file.kimg, preset->setup.header_backup, sizeof(preset->setup.header_backup));
-    int kimg_size = preset->setup.kimg_size ?: ((char *)preset - kernel_file.kimg);
-    update_kernel_file_img_len(&kernel_file, kimg_size, false);
+    if (kernel_file.kimg + kernel_file.kimg_len - (char *)preset < (ptrdiff_t)sizeof(*preset)) {
+        tools_loge_exit("truncated patch metadata\n");
+    }
+    kernel_info_t kinfo;
+    if (get_kernel_info(&kinfo, kernel_file.kimg, kernel_file.kimg_len)) {
+        tools_loge_exit("parse kernel image error\n");
+    }
+    bool different_endian = is_be() ^ kinfo.is_be;
+    int64_t kimg_size = different_endian ? i64swp(preset->setup.kimg_size) : preset->setup.kimg_size;
+    ptrdiff_t preset_offset = (char *)preset - kernel_file.kimg;
+    if (kimg_size == 0) kimg_size = preset_offset;
+    if (kimg_size < KP_HEADER_SIZE || kimg_size > preset_offset) {
+        tools_loge_exit("invalid saved kernel image length\n");
+    }
+    restore_image_header(kernel_file.kimg, &kinfo, &preset->setup);
+    update_kernel_file_img_len(&kernel_file, (int32_t)kimg_size, different_endian);
 
     write_kernel_file(&kernel_file, out_path);
     free_kernel_file(&kernel_file);

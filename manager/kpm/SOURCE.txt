@@ -6,9 +6,12 @@ license and copyright notices are retained. MortisSU builds the ARM64 payload
 with the Android NDK. The early boot copy in kernel/base/map.c is written as a
 local byte loop so Clang does not emit a call to an external memcpy.
 The diagnostic addresses in tools/kallsym.c use the portable uint64_t format.
+The payload reserves ARM64 x18 for Android's kernel ShadowCallStack.
 
 The MortisSU KPM release version is defined in CMakeLists.txt. It is independent
 of the upstream packed version. The bundled client reads it through an opt-in
 form of the existing version query. Other clients continue to see the upstream
 version. The Manager stamps the release in the patched image metadata and
 verifies the replacement kernel before handing the image to the installer.
+On ARM64 the output Image declaration covers the relocated payload. The preset
+retains the original declaration for restoration.

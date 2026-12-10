@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(MortisKpm VERSION 0.1.0 LANGUAGES C)
+project(MortisKpm VERSION 0.1.2 LANGUAGES C)
 
 if(PROJECT_VERSION_MAJOR GREATER 255 OR PROJECT_VERSION_MINOR GREATER 255 OR PROJECT_VERSION_PATCH GREATER 255)
     message(FATAL_ERROR "MortisSU KPM version components must fit in one byte")
@@ -35,6 +35,7 @@ set_target_properties(kpatch PROPERTIES OUTPUT_NAME libmortis_kpatch SUFFIX .so 
 
 # The boot payload is freestanding AArch64. The Android toolchain is used only
 # for the two Android executables above.
+# Reserve x18 in the payload to preserve Android's kernel shadow call stack.
 set(kernel "${upstream}/kernel")
 set(payload_build "${CMAKE_CURRENT_BINARY_DIR}/payload")
 get_filename_component(llvm_bin "${CMAKE_C_COMPILER}" DIRECTORY)
@@ -65,7 +66,7 @@ foreach(src IN LISTS payload_sources patch_sources)
         OUTPUT "${payload_build}/${obj}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${obj_dir}"
         COMMAND "${CMAKE_C_COMPILER}" --target=aarch64-none-elf -nostdinc -fno-builtin
-            -mgeneral-regs-only -fno-stack-protector -std=gnu11 ${opt}
+            -mgeneral-regs-only -ffixed-x18 -fno-stack-protector -std=gnu11 ${opt}
             "-DMORTISSU_KPM_RELEASE=${mortis_release}" "-I${CMAKE_CURRENT_SOURCE_DIR}"
             "-I${kernel}" "-I${kernel}/include" "-I${kernel}/patch/include"
             "-I${kernel}/linux" "-I${kernel}/linux/include"
