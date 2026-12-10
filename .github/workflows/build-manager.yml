@@ -38,7 +38,16 @@ on:
       - 'Cargo.toml'
       - 'scripts/ksubot.py'
   workflow_call:
+    inputs:
+      build_macos:
+        type: boolean
+        default: false
   workflow_dispatch:
+    inputs:
+      build_macos:
+        description: Include Intel and Apple Silicon macOS ksud artifacts
+        type: boolean
+        default: false
 
 jobs:
   generate-key:
@@ -143,14 +152,28 @@ jobs:
         include:
           - target: x86_64-pc-windows-gnu # windows pc
             os: ubuntu-latest
-          - target: x86_64-apple-darwin # Intel mac
-            os: macos-latest
-          - target: aarch64-apple-darwin # M chip mac
-            os: macos-latest
           - target: aarch64-unknown-linux-musl # arm64 Linux
             os: ubuntu-latest
           - target: x86_64-unknown-linux-musl # x86 Linux
             os: ubuntu-latest
+    uses: ./.github/workflows/ksud-extra.yml
+    with:
+      target: ${{ matrix.target }}
+      os: ${{ matrix.os }}
+      pack_lkm: true
+      pack_ksuinit: true
+
+  build-ksud-macos:
+    if: inputs.build_macos
+    needs: [build-lkm, build-ksuinit]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+          - target: aarch64-apple-darwin
+            os: macos-latest
     uses: ./.github/workflows/ksud-extra.yml
     with:
       target: ${{ matrix.target }}

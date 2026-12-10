@@ -8,6 +8,8 @@ on:
 jobs:
   build-manager:
     uses: ./.github/workflows/build-manager.yml
+    with:
+      build_macos: true
     secrets: inherit
   release:
     needs:
