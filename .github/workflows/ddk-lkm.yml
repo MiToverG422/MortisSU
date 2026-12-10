@@ -39,15 +39,26 @@ jobs:
     steps:
     - name: Checkout source code
       uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Determine KernelSU version
+      id: ksu-version
+      run: |
+        checkout="$(pwd -P)"
+        count="$(git -c safe.directory="$checkout" rev-list --count HEAD)"
+        case "$count" in
+          ''|0|*[!0-9]*) echo "::error::Could not determine the KernelSU commit count"; exit 1 ;;
+        esac
+        echo "code=$((30000 + count))" >> "$GITHUB_OUTPUT"
 
     - name: Build kernelsu.ko
       env:
         PACKAGE_NAME: ${{ inputs.package_name }}
         EXPECTED_SIZE: ${{ inputs.expected_size }}
         EXPECTED_HASH: ${{ inputs.expected_hash }}
+        KSU_VERSION_CODE: ${{ steps.ksu-version.outputs.code }}
       run: |
-        git config --global --add safe.directory /__w/KernelSU/KernelSU
-
         cd kernel
 
         echo "=== Building kernelsu.ko for KMI: ${{ inputs.kmi }} ==="
@@ -65,7 +76,7 @@ jobs:
         if [ "${{ github.event_name }}" = "pull_request" ]; then
           EXTRA_ARGS="$EXTRA_ARGS KSU_IS_PR_BUILD=1"
         fi
-        CONFIG_KSU=m CC=clang make $EXTRA_ARGS
+        CONFIG_KSU=m CC=clang make KSU_VERSION="$KSU_VERSION_CODE" $EXTRA_ARGS
         
         echo "=== Build completed ==="
 
@@ -94,6 +105,7 @@ jobs:
         PACKAGE_NAME: ${{ inputs.package_name }}
         EXPECTED_SIZE: ${{ inputs.expected_size }}
         EXPECTED_HASH: ${{ inputs.expected_hash }}
+        KSU_VERSION_CODE: ${{ steps.ksu-version.outputs.code }}
       run: |
         cd kernel
         make clean
@@ -146,9 +158,9 @@ jobs:
         MDIR=$(realpath .)
 
         if [ "$kmi" == "android17-6.18" ]; then
-          make -C $KDIR M=$MDIR MO=$MDIR compile_commands.json modules CONFIG_KSU=m CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y $EXTRA_ARGS
+          make -C $KDIR M=$MDIR MO=$MDIR compile_commands.json modules CONFIG_KSU=m CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y KSU_VERSION="$KSU_VERSION_CODE" $EXTRA_ARGS
         else
-          make -C $KDIR M=$MDIR src=$MDIR compile_commands.json modules CONFIG_KSU=m CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y $EXTRA_ARGS
+          make -C $KDIR M=$MDIR src=$MDIR compile_commands.json modules CONFIG_KSU=m CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y KSU_VERSION="$KSU_VERSION_CODE" $EXTRA_ARGS
         fi
         
         echo "=== Build completed ==="
