@@ -14,10 +14,27 @@ extra["androidSourceCompatibility"] = JavaVersion.VERSION_21
 extra["androidTargetCompatibility"] = JavaVersion.VERSION_21
 
 val managerVersionCode = 30000 + gitOutput("rev-list", "--count", "HEAD").toInt()
-val releaseTag = gitOutput("tag", "--list", "v[0-9]*", "--points-at", "HEAD", "--sort=-version:refname")
-    .lineSequence().firstOrNull().orEmpty()
 extra["managerVersionCode"] = managerVersionCode
-extra["managerVersionName"] = releaseTag.ifEmpty { managerVersionCode.toString() }
+extra["managerVersionName"] = getManagerVersionName()
+
+fun getManagerVersionName(): String {
+    val described = gitOutput("describe", "--tags", "--match", "v[0-9]*", "--always")
+    if (described.startsWith("v")) return described
+
+    // Fork checkouts do not inherit KowSU's tags. Use the upstream tag commit
+    // already in the shared history to keep the same format without fetching.
+    val upstreamTag = "v3.3.0"
+    val upstreamTagCommit = "932014ab5b2c9b74a3d11e2ec4d17dd10fc9442e"
+    val tagInHistory = providers.exec {
+        workingDir(rootDir)
+        commandLine("git", "merge-base", "--is-ancestor", upstreamTagCommit, "HEAD")
+        isIgnoreExitValue = true
+    }.result.get().exitValue == 0
+    if (!tagInHistory) return described
+
+    val distance = gitOutput("rev-list", "--count", "$upstreamTagCommit..HEAD")
+    return if (distance == "0") upstreamTag else "$upstreamTag-$distance-g$described"
+}
 
 fun gitOutput(vararg args: String): String = providers.exec {
     workingDir(rootDir)
