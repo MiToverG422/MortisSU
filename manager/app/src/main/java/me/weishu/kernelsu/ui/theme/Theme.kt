@@ -4,7 +4,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
@@ -68,6 +71,7 @@ data class AppSettings(
     val classicUi: Boolean,
     val showSwitchIcon: Boolean,
     val scrollAnimation: Boolean,
+    val cardCornerRadius: Int?,
 )
 
 val PaletteStyle.supportsSpec2025: Boolean
@@ -120,7 +124,17 @@ object ThemeController {
         val showSwitchIcon = repo.showSwitchIcon
         val scrollAnimation = repo.scrollAnimation
 
-        return AppSettings(colorMode, keyColor, paletteStyle, colorSpec, enableOfficialLauncher, classicUi, showSwitchIcon, scrollAnimation)
+        return AppSettings(
+            colorMode,
+            keyColor,
+            paletteStyle,
+            colorSpec,
+            enableOfficialLauncher,
+            classicUi,
+            showSwitchIcon,
+            scrollAnimation,
+            repo.cardCornerRadius,
+        )
     }
 }
 
@@ -136,6 +150,7 @@ fun KernelSUTheme(
         LocalClassicUi provides appSettings.classicUi,
         LocalShowSwitchIcon provides appSettings.showSwitchIcon,
         LocalScrollAnimation provides appSettings.scrollAnimation,
+        LocalCardCornerRadius provides appSettings.cardCornerRadius?.dp,
     ) {
         when (uiMode) {
             UiMode.Miuix -> MiuixKernelSUTheme(
@@ -178,3 +193,6 @@ val LocalEnableMaterialFloatingBottomBar = staticCompositionLocalOf { false }
 val LocalEnableNavigationBadge = staticCompositionLocalOf { true }
 
 val LocalModuleDescriptionMaxLines = staticCompositionLocalOf { 4 }
+
+internal val CARD_CORNER_RADIUS_RANGE = 0..40
+internal val LocalCardCornerRadius = compositionLocalOf<Dp?> { null }

@@ -12,6 +12,7 @@ import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.magica.BootCompletedReceiver
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.screen.modulerepo.RepoSort
+import me.weishu.kernelsu.ui.theme.CARD_CORNER_RADIUS_RANGE
 import me.weishu.kernelsu.ui.theme.PaletteStyle
 import me.weishu.kernelsu.ui.util.execKsud
 import me.weishu.kernelsu.ui.util.getFeaturePersistValue
@@ -21,6 +22,7 @@ import java.security.SecureRandom
 
 private const val SETTINGS_PREFS = "settings"
 private const val KEY_USE_SOFT_REBOOT = "soft_reboot"
+internal const val CARD_CORNER_RADIUS_PREF = "card_corner_radius"
 
 /** Prefer soft reboot: always in jailbreak mode, or when the setting is enabled. */
 fun isSoftRebootPreferred(): Boolean =
@@ -129,6 +131,16 @@ class SettingsRepositoryImpl : SettingsRepository {
     override var pageScale: Float
         get() = prefs.getFloat("page_scale", 1.0f)
         set(value) = prefs.edit { putFloat("page_scale", value) }
+
+    override var cardCornerRadius: Int?
+        get() = prefs.getInt(CARD_CORNER_RADIUS_PREF, -1).takeIf { it in CARD_CORNER_RADIUS_RANGE }
+        set(value) = prefs.edit {
+            if (value == null) {
+                remove(CARD_CORNER_RADIUS_PREF)
+            } else {
+                putInt(CARD_CORNER_RADIUS_PREF, value.coerceIn(CARD_CORNER_RADIUS_RANGE))
+            }
+        }
 
     override var moduleDescriptionMaxLines: Int
         get() = prefs.getInt("module_description_max_lines", 4)

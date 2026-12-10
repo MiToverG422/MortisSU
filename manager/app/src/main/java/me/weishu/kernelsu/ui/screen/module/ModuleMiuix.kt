@@ -95,6 +95,7 @@ import me.weishu.kernelsu.ui.component.bottombar.miuixPageHorizontalInsets
 import me.weishu.kernelsu.ui.component.bottombar.miuixPageTopBarInsets
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
+import me.weishu.kernelsu.ui.component.miuix.Card
 import me.weishu.kernelsu.ui.component.miuix.GlassMenuButton
 import me.weishu.kernelsu.ui.component.miuix.GlassSearchButton
 import me.weishu.kernelsu.ui.component.miuix.SearchPager
@@ -112,7 +113,6 @@ import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import me.weishu.kernelsu.ui.util.rememberTopBarOverlap
 import me.weishu.kernelsu.ui.util.shouldShowSplitPane
 import me.weishu.kernelsu.ui.util.withContentPadding
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton

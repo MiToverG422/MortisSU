@@ -60,7 +60,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -78,23 +77,22 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
-import me.weishu.kernelsu.ui.component.material.LocalListItemShapes
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.TonalCard
+import me.weishu.kernelsu.ui.component.material.materialCardShape
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopup
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.theme.LocalClassicUi
 import me.weishu.kernelsu.ui.util.getModuleCount
 import me.weishu.kernelsu.ui.util.getSuperuserCount
-import androidx.compose.material3.SegmentedListItem as StaticSegmentedListItem
 
 @Composable
 fun HomePagerMaterial(
     state: HomeUiState,
     actions: HomeActions,
-    corePatchVersion: String,
+    corePatchVersion: String?,
     zygiskVersion: String,
     metamoduleVersion: String,
     bottomInnerPadding: Dp,
@@ -287,7 +285,7 @@ private fun StatusCard(
             modifier = Modifier.fillMaxWidth(),
             color = containerColor,
             contentColor = contentColor,
-            shape = MaterialTheme.shapes.large,
+            shape = materialCardShape(),
             onClick = {
                 if (!state.isLateLoadMode) {
                     actions.onInstallClick()
@@ -431,7 +429,7 @@ private fun ClassicStatusCard(
             modifier = Modifier.fillMaxWidth(),
             color = containerColor,
             contentColor = contentColor,
-            shape = MaterialTheme.shapes.large
+            shape = materialCardShape()
         ) {
             SegmentedListItem(
                 onClick = {
@@ -598,7 +596,7 @@ private data class HomeInfoItem(
 @Composable
 private fun InfoCard(
     systemInfo: SystemInfo,
-    corePatchVersion: String,
+    corePatchVersion: String?,
     zygiskVersion: String,
     metamoduleVersion: String,
     onCorePatchInstallClick: (() -> Unit)? = null,
@@ -618,7 +616,9 @@ private fun InfoCard(
     }
     val manager = HomeInfoItem(stringResource(R.string.home_manager_version), systemInfo.managerVersion)
     val kernel = HomeInfoItem(stringResource(R.string.home_kernel), systemInfo.kernelVersion)
-    val corePatch = HomeInfoItem(stringResource(R.string.kpm_version), corePatchVersion, onCorePatchInstallClick)
+    val corePatch = corePatchVersion?.let {
+        HomeInfoItem(stringResource(R.string.kpm_version), it, onCorePatchInstallClick)
+    }
     val metamodule = HomeInfoItem(stringResource(R.string.home_metamodule), metamoduleVersion)
     val zygisk = HomeInfoItem(stringResource(R.string.home_zygisk_implementation), zygiskVersion)
     val device = HomeInfoItem(stringResource(R.string.home_device_model), systemInfo.deviceModel)
@@ -630,7 +630,7 @@ private fun InfoCard(
 
     if (LocalClassicUi.current) {
         TonalCard(modifier = Modifier.fillMaxWidth()) {
-            val items = listOf(kernel, corePatch, metamodule, zygisk, device, manager, fingerprint) + securityInfo
+            val items = listOfNotNull(kernel, corePatch, metamodule, zygisk, device, manager, fingerprint) + securityInfo
             items.forEach { info ->
                 val action = if (info.onClick != null) {
                     Modifier.clickable(
@@ -648,7 +648,7 @@ private fun InfoCard(
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
-            HomeInfoGroup(listOf(manager, kernel, corePatch, metamodule, zygisk, device, fingerprint))
+            HomeInfoGroup(listOfNotNull(manager, kernel, corePatch, metamodule, zygisk, device, fingerprint))
             HomeInfoGroup(securityInfo)
         }
     }
@@ -659,22 +659,10 @@ private fun HomeInfoGroup(items: List<HomeInfoItem>) {
     SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
         items.forEach { info ->
             item {
-                if (info.onClick == null) {
-                    val shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1)
-                    StaticSegmentedListItem(
-                        modifier = Modifier.clip(shapes.shape).infoPressFeedback(),
-                        shapes = shapes,
-                        colors = ListItemDefaults.segmentedColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceBright,
-                        ),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) { HomeInfoRow(info) }
-                } else {
-                    SegmentedListItem(
-                        onClick = info.onClick,
-                        headlineContent = { HomeInfoRow(info) },
-                    )
-                }
+                SegmentedListItem(
+                    onClick = info.onClick,
+                    headlineContent = { HomeInfoRow(info) },
+                )
             }
         }
     }

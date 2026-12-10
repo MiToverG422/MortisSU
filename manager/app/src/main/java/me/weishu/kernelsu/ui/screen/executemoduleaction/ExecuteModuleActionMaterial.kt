@@ -53,6 +53,7 @@ import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
+import me.weishu.kernelsu.ui.component.material.materialCardShape
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
@@ -176,6 +177,7 @@ private fun ResultNoticeMaterial(notice: ActionResultNotice) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
+        shape = materialCardShape(default = CardDefaults.shape),
     ) {
         Text(
             text = notice.text,

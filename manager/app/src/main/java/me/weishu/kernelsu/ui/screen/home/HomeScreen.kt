@@ -22,6 +22,7 @@ import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.navigation3.Navigator
 import me.weishu.kernelsu.ui.navigation3.Route
+import me.weishu.kernelsu.ui.util.KPM_UI_ENABLED
 import me.weishu.kernelsu.ui.util.KpmStatus
 import me.weishu.kernelsu.ui.viewmodel.HomeViewModel
 import kotlin.time.Duration.Companion.milliseconds
@@ -48,9 +49,9 @@ fun HomePager(
 
     val versions = componentVersions
     val corePatch = versions?.corePatch?.takeIf { it.status == KpmStatus.Active }
-    val corePatchVersion = versions?.let {
-        corePatch?.version ?: stringResource(R.string.kpm_version_unpatched)
-    }.orEmpty()
+    val corePatchVersion = if (KPM_UI_ENABLED) {
+        versions?.let { corePatch?.version ?: stringResource(R.string.kpm_version_unpatched) }.orEmpty()
+    } else null
     val moduleNotDetected = stringResource(R.string.home_module_not_detected)
     val zygiskVersion = versions?.let { it.zygisk ?: moduleNotDetected }.orEmpty()
     val metamoduleVersion = versions?.let { it.metamodule ?: moduleNotDetected }.orEmpty()
@@ -59,7 +60,7 @@ fun HomePager(
         onInstallClick = { navigator.push(Route.Install()) },
         onOpenUrl = uriHandler::openUri,
         onCorePatchInstallClick = openCorePatchInstall.takeIf {
-            corePatch?.canPatch == true && !uiState.isLateLoadMode
+            KPM_UI_ENABLED && corePatch?.canPatch == true && !uiState.isLateLoadMode
         },
         onJailbreakClick = {
             loadingDialog.showLoading()

@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.script.PreparedScript
 import me.weishu.kernelsu.data.script.ScriptParam
+import me.weishu.kernelsu.ui.component.miuix.Card
 import me.weishu.kernelsu.ui.component.miuix.EditText
 import me.weishu.kernelsu.ui.component.miuix.GlassMenuItem
 import me.weishu.kernelsu.ui.component.miuix.GlassMenuLayer
@@ -71,7 +72,6 @@ import me.weishu.kernelsu.ui.util.rememberShellHighlight
 import me.weishu.kernelsu.ui.util.shouldShowSplitPane
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.DropdownArrowEndAction
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator

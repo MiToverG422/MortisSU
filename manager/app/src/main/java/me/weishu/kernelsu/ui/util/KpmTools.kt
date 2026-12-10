@@ -19,6 +19,8 @@ import java.util.Date
 import java.util.Locale
 import kotlin.io.path.createTempDirectory
 
+internal const val KPM_UI_ENABLED = false
+
 internal val kpatchClient: File
     get() = File(ksuApp.applicationInfo.nativeLibraryDir, "libmortis_kpatch.so")
 internal val kptools: File

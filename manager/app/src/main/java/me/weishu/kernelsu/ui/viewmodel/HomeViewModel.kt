@@ -31,6 +31,7 @@ import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.screen.home.HomeUiState
 import me.weishu.kernelsu.ui.screen.home.SystemInfo
 import me.weishu.kernelsu.ui.screen.home.getManagerVersion
+import me.weishu.kernelsu.ui.util.KPM_UI_ENABLED
 import me.weishu.kernelsu.ui.util.KpmBackend
 import me.weishu.kernelsu.ui.util.checkNewVersion
 import me.weishu.kernelsu.ui.util.getKpmBackend
@@ -115,14 +116,16 @@ class HomeViewModel(
                 if (!_uiState.value.isRootAvailable) return@async emptyList()
                 moduleRepo.getModules().getOrNull().orEmpty().filter { it.enabled && !it.remove }
             }
-            val corePatch = try {
-                getKpmBackend(checkAutoExtract = false)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w("HomeViewModel", "Failed to read the kernel patch version", e)
-                null
-            }
+            val corePatch = if (KPM_UI_ENABLED) {
+                try {
+                    getKpmBackend(checkAutoExtract = false)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("HomeViewModel", "Failed to read the kernel patch version", e)
+                    null
+                }
+            } else null
             val enabledModules = modules.await()
             _componentVersions.value = HomeComponentVersions(
                 corePatch = corePatch,

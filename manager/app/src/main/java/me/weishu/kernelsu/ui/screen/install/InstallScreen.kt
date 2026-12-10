@@ -36,6 +36,7 @@ import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.screen.flash.FlashIt
+import me.weishu.kernelsu.ui.util.KPM_UI_ENABLED
 import me.weishu.kernelsu.ui.util.LkmSelection
 import me.weishu.kernelsu.ui.util.KpmBackend
 import me.weishu.kernelsu.ui.util.KpmImageAction
@@ -83,7 +84,7 @@ fun InstallScreen(openKpm: Boolean = false) {
     var selectedKpmAction by rememberSaveable {
         mutableStateOf(if (openKpm) KpmImageAction.Patch else KpmImageAction.FollowKernel)
     }
-    val showKpmOptions = installMethod !is InstallMethod.AnyKernel
+    val showKpmOptions = KPM_UI_ENABLED && installMethod !is InstallMethod.AnyKernel
     val kpmAction = if (showKpmOptions) selectedKpmAction else KpmImageAction.FollowKernel
     val isKpmSelected = kpmAction != KpmImageAction.FollowKernel
     val isOta = installMethod is InstallMethod.DirectInstallToInactiveSlot
@@ -157,8 +158,8 @@ fun InstallScreen(openKpm: Boolean = false) {
         val image = kpmImage
         if (image != null && canInspectKpmImage) value = image to inspectKpmImage(image)
     }
-    val kpmImageName by produceState<String?>(null, kpmImage) {
-        value = kpmImage?.let { uri ->
+    val kpmImageName by produceState<String?>(null, kpmImage, showKpmOptions) {
+        value = kpmImage?.takeIf { showKpmOptions }?.let { uri ->
             withContext(Dispatchers.IO) {
                 runCatching { uri.getFileName(context) }.getOrNull() ?: uri.lastPathSegment ?: "boot.img"
             }

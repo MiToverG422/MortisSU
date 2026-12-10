@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import me.weishu.kernelsu.ui.theme.LocalCardCornerRadius
+
+@Composable
+internal fun materialCardShape(default: Shape = MaterialTheme.shapes.large): Shape =
+    LocalCardCornerRadius.current?.let { RoundedCornerShape(it) } ?: default
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -21,7 +27,7 @@ fun TonalCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
     contentColor: Color = contentColorFor(containerColor),
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = materialCardShape(),
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,

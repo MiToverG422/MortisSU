@@ -24,6 +24,7 @@ interface SettingsRepository {
     var enableNavigationBadge: Boolean
     var navigationRailExpanded: Boolean
     var pageScale: Float
+    var cardCornerRadius: Int?
     var moduleDescriptionMaxLines: Int
     var enableWebDebugging: Boolean
     var moduleSortEnabledFirst: Boolean

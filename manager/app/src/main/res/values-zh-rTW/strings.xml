@@ -162,6 +162,8 @@
     <string name="settings_theme_mode_light">淺色</string>
     <string name="settings_theme_mode_dark">深色</string>
     <string name="settings_theme_summary">選擇應用的主題模式。</string>
+    <string name="settings_card_corner_radius">卡片圓角</string>
+    <string name="settings_card_corner_radius_reset">還原預設</string>
     <string name="settings_floating_bottom_bar">懸浮底欄</string>
     <string name="settings_floating_bottom_bar_summary">使用 Apple 風格的懸浮底欄</string>
     <string name="settings_material_floating_bottom_bar_summary">使用精簡的懸浮底欄，只顯示所選分頁的名稱</string>

@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
+import me.weishu.kernelsu.ui.theme.LocalCardCornerRadius
 import kotlin.math.roundToInt
 
 val LocalListItemShapes = compositionLocalOf<ListItemShapes?> { null }
@@ -91,11 +92,42 @@ private fun defaultSegmentedColors(): ListItemColors = ListItemDefaults.segmente
 @Composable
 private fun defaultSingleSegmentedShape(index: Int, count: Int): ListItemShapes {
     val base = ListItemDefaults.segmentedShapes(index, count)
+    val radius = LocalCardCornerRadius.current
+    if (radius != null) {
+        val innerRadius = minOf(radius, SegmentedInnerRadius)
+        val top = if (index == 0) radius else innerRadius
+        val bottom = if (index == count - 1) radius else innerRadius
+        return base.withCardShape(
+            shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
+            radius = radius,
+        )
+    }
     return if (count == 1) {
         base.copy(shape = MaterialTheme.shapes.large)
     } else {
         base
     }
+}
+
+@Composable
+private fun standaloneSegmentedShape(): ListItemShapes {
+    val base = ListItemDefaults.segmentedShapes(0, 1)
+    val radius = LocalCardCornerRadius.current ?: return base
+    return base.withCardShape(RoundedCornerShape(radius), radius)
+}
+
+private fun ListItemShapes.withCardShape(shape: Shape, radius: Dp?): ListItemShapes {
+    if (radius == null) return copy(shape = shape)
+    val activeShape = RoundedCornerShape(radius)
+    val pressedShape = RoundedCornerShape(radius * 0.75f)
+    return copy(
+        shape = shape,
+        selectedShape = activeShape,
+        pressedShape = pressedShape,
+        focusedShape = activeShape,
+        hoveredShape = pressedShape,
+        draggedShape = activeShape,
+    )
 }
 
 @Composable
@@ -184,6 +216,9 @@ fun SegmentedColumn(
 
         val firstVisible = entries.indexOfFirst { it.visible }
         val lastVisible = entries.indexOfLast { it.visible }
+        val radius = LocalCardCornerRadius.current
+        val outerRadius = radius ?: SegmentedOuterRadius
+        val innerRadius = minOf(outerRadius, SegmentedInnerRadius)
 
         Layout(
             content = {
@@ -193,11 +228,11 @@ fun SegmentedColumn(
                         val isLast = if (lastVisible == -1) index == entries.lastIndex else index == lastVisible
 
                         val topRadius by animateDpAsState(
-                            if (isFirst) SegmentedOuterRadius else SegmentedInnerRadius,
+                            if (isFirst) outerRadius else innerRadius,
                             dpSpring, label = "SegmentedTopRadius"
                         )
                         val bottomRadius by animateDpAsState(
-                            if (isLast) SegmentedOuterRadius else SegmentedInnerRadius,
+                            if (isLast) outerRadius else innerRadius,
                             dpSpring, label = "SegmentedBottomRadius"
                         )
                         val gap by animateDpAsState(
@@ -227,7 +262,7 @@ fun SegmentedColumn(
                                 }
                         ) {
                             CompositionLocalProvider(
-                                LocalListItemShapes provides ListItemDefaults.segmentedShapes(0, 1).copy(shape = shape)
+                                LocalListItemShapes provides ListItemDefaults.segmentedShapes(0, 1).withCardShape(shape, radius)
                             ) {
                                 Column(modifier = Modifier.padding(top = gap)) {
                                     entry.content()
@@ -272,7 +307,7 @@ fun SegmentedItemContainer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1)
+    val shapes = LocalListItemShapes.current ?: standaloneSegmentedShape()
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = colorScheme.surfaceBright,
@@ -304,7 +339,7 @@ fun SegmentedListItem(
         enabled = enabled,
         colors = colors,
         interactionSource = interactionSource,
-        shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1),
+        shapes = LocalListItemShapes.current ?: standaloneSegmentedShape(),
         modifier = modifier,
         leadingContent = leadingContent,
         trailingContent = trailingContent,
@@ -333,7 +368,7 @@ fun SegmentedListItem(
     SegmentedListItem(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1),
+        shapes = LocalListItemShapes.current ?: standaloneSegmentedShape(),
         modifier = modifier,
         enabled = enabled,
         colors = colors,
@@ -366,7 +401,7 @@ fun SegmentedListItem(
     SegmentedListItem(
         selected = selected,
         onClick = onClick,
-        shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1),
+        shapes = LocalListItemShapes.current ?: standaloneSegmentedShape(),
         modifier = modifier,
         enabled = enabled,
         colors = colors,

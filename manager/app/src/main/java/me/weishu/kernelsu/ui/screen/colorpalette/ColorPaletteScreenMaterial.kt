@@ -70,12 +70,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,6 +94,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
@@ -109,6 +114,7 @@ import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
+import me.weishu.kernelsu.ui.theme.CARD_CORNER_RADIUS_RANGE
 import me.weishu.kernelsu.ui.theme.ColorMode
 import me.weishu.kernelsu.ui.theme.PaletteStyle
 import me.weishu.kernelsu.ui.theme.keyColorOptions
@@ -122,6 +128,7 @@ fun ColorPaletteScreenMaterial(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val uiState = state.uiState
+    var cardCornerRadius by remember(uiState.cardCornerRadius) { mutableStateOf(uiState.cardCornerRadius) }
     val currentColorMode = state.currentColorMode
     val currentKeyColor = uiState.keyColor
     val colorStyle = state.currentPaletteStyle
@@ -166,6 +173,19 @@ fun ColorPaletteScreenMaterial(
                     classicUi = uiState.classicUi,
                     floatingBottomBar = uiState.enableMaterialFloatingBottomBar,
                     showNavigationBadges = uiState.enableNavigationBadge,
+                    cardCornerRadius = cardCornerRadius,
+                )
+            }
+
+            item {
+                CardCornerRadiusSettingMaterial(
+                    radius = cardCornerRadius,
+                    onRadiusChange = { cardCornerRadius = it },
+                    onFinished = { cardCornerRadius?.let(actions.onSetCardCornerRadius) },
+                    onReset = {
+                        cardCornerRadius = null
+                        actions.onSetCardCornerRadius(null)
+                    },
                 )
             }
 
@@ -572,6 +592,42 @@ fun ColorPaletteScreenMaterial(
     }
 }
 
+@Composable
+private fun CardCornerRadiusSettingMaterial(
+    radius: Int?,
+    onRadiusChange: (Int) -> Unit,
+    onFinished: () -> Unit,
+    onReset: () -> Unit,
+) {
+    val title = stringResource(R.string.settings_card_corner_radius)
+    TonalCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = radius?.let { "$it dp" } ?: stringResource(R.string.profile_default),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Slider(
+                value = (radius ?: 12).toFloat(),
+                onValueChange = { onRadiusChange(it.roundToInt()) },
+                onValueChangeFinished = onFinished,
+                valueRange = CARD_CORNER_RADIUS_RANGE.first.toFloat()..CARD_CORNER_RADIUS_RANGE.last.toFloat(),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
+            )
+            TextButton(onClick = onReset, enabled = radius != null, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.settings_card_corner_radius_reset))
+            }
+        }
+    }
+}
+
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 private fun ThemePreviewCard(
@@ -584,6 +640,7 @@ private fun ThemePreviewCard(
     classicUi: Boolean = false,
     floatingBottomBar: Boolean = false,
     showNavigationBadges: Boolean = false,
+    cardCornerRadius: Int? = null,
 ) {
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.toFloat()
@@ -591,6 +648,7 @@ private fun ThemePreviewCard(
     val screenRatio = screenWidth / screenHeight
     val useRail = useNavigationRail(enableFloatingBottomBar = false)
     val previewScale = 0.4f
+    val previewCardShape = RoundedCornerShape(cardCornerRadius?.let { (it * previewScale).dp } ?: 8.dp)
 
     val colorScheme = rememberKernelSUColorScheme(
         seedColor = if (keyColor == 0) Color.Unspecified else Color(keyColor),
@@ -644,7 +702,7 @@ private fun ThemePreviewCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(if (classicUi) 64.dp else 40.dp),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = previewCardShape,
                             content = { }
                         )
                         if (showInfoCard) {
@@ -653,7 +711,7 @@ private fun ThemePreviewCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = previewCardShape,
                                 content = { }
                             )
                         }

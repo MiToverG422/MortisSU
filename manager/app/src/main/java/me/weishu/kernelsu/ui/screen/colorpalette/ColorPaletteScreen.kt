@@ -64,6 +64,7 @@ fun ColorPaletteScreen() {
         onSetEnableSwipeDismiss = viewModel::setEnableSwipeDismiss,
         onSetPagerInterceptionMode = viewModel::setPagerInterceptionMode,
         onSetPageScale = viewModel::setPageScale,
+        onSetCardCornerRadius = viewModel::setCardCornerRadius,
         onSetModuleDescriptionMaxLines = viewModel::setModuleDescriptionMaxLines,
     )
 

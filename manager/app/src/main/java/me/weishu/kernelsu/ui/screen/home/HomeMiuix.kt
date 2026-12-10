@@ -56,6 +56,7 @@ import me.weishu.kernelsu.ui.component.bottombar.LocalRailTitleAlpha
 import me.weishu.kernelsu.ui.component.bottombar.miuixPageHorizontalInsets
 import me.weishu.kernelsu.ui.component.bottombar.miuixPageTopBarInsets
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
+import me.weishu.kernelsu.ui.component.miuix.Card
 import me.weishu.kernelsu.ui.component.miuix.WarningCard
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopupMiuix
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
@@ -67,7 +68,6 @@ import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import me.weishu.kernelsu.ui.util.shouldShowSplitPane
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
@@ -94,7 +94,7 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 fun HomePagerMiuix(
     state: HomeUiState,
     actions: HomeActions,
-    corePatchVersion: String,
+    corePatchVersion: String?,
     zygiskVersion: String,
     metamoduleVersion: String,
     bottomInnerPadding: Dp,
@@ -482,7 +482,7 @@ private fun SupportLinks(
 @Composable
 private fun InfoCard(
     systemInfo: SystemInfo,
-    corePatchVersion: String,
+    corePatchVersion: String?,
     zygiskVersion: String,
     metamoduleVersion: String,
     onCorePatchInstallClick: (() -> Unit)? = null,
@@ -563,11 +563,13 @@ private fun InfoCard(
                 title = stringResource(R.string.home_kernel),
                 content = systemInfo.kernelVersion,
             )
-            InfoText(
-                title = stringResource(R.string.kpm_version),
-                content = corePatchVersion,
-                onClick = onCorePatchInstallClick,
-            )
+            if (corePatchVersion != null) {
+                InfoText(
+                    title = stringResource(R.string.kpm_version),
+                    content = corePatchVersion,
+                    onClick = onCorePatchInstallClick,
+                )
+            }
             InfoText(
                 title = stringResource(R.string.home_metamodule),
                 content = metamoduleVersion,

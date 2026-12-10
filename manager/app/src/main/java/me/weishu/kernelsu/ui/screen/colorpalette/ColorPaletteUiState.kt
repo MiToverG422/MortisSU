@@ -36,5 +36,6 @@ data class ColorPaletteScreenActions(
     val onSetEnableSwipeDismiss: (Boolean) -> Unit,
     val onSetPagerInterceptionMode: (Int) -> Unit,
     val onSetPageScale: (Float) -> Unit,
+    val onSetCardCornerRadius: (Int?) -> Unit,
     val onSetModuleDescriptionMaxLines: (Int) -> Unit,
 )

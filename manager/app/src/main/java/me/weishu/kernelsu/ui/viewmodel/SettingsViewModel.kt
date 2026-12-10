@@ -24,7 +24,7 @@ class SettingsViewModel(
     private val repo: SettingsRepository = SettingsRepositoryImpl()
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SettingsUiState())
+    private val _uiState = MutableStateFlow(SettingsUiState(cardCornerRadius = repo.cardCornerRadius))
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
     init {
@@ -124,6 +124,7 @@ class SettingsViewModel(
                     enableMaterialFloatingBottomBar = enableMaterialFloatingBottomBar,
                     enableNavigationBadge = enableNavigationBadge,
                     pageScale = pageScale,
+                    cardCornerRadius = repo.cardCornerRadius,
                     moduleDescriptionMaxLines = moduleDescriptionMaxLines,
                     enableWebDebugging = enableWebDebugging,
                     colorStyle = colorStyle,
@@ -256,6 +257,11 @@ class SettingsViewModel(
     fun setScrollAnimation(enabled: Boolean) {
         repo.scrollAnimation = enabled
         _uiState.update { it.copy(scrollAnimation = enabled) }
+    }
+
+    fun setCardCornerRadius(value: Int?) {
+        repo.cardCornerRadius = value
+        _uiState.update { it.copy(cardCornerRadius = repo.cardCornerRadius) }
     }
 
     fun setEnablePredictiveBack(enabled: Boolean) {

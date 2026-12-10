@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.onEach
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.miuix.effect.BgEffectBackground
+import me.weishu.kernelsu.ui.theme.LocalCardCornerRadius
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.ui.util.overScrollTopAppBar
@@ -392,6 +393,7 @@ private fun AboutContent(
                 ) {
                     GlassCard(
                         modifier = Modifier.padding(horizontal = 12.dp),
+                        cornerRadius = LocalCardCornerRadius.current ?: GlassCardDefaults.CornerRadius,
                         colors = GlassCardDefaults.colors(
                             color = if (effectBackground) GlassCardDefaults.color() else colorScheme.surfaceContainer,
                         ),

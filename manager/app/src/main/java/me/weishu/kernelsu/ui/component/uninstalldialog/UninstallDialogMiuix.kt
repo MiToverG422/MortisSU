@@ -29,9 +29,11 @@ import me.weishu.kernelsu.ui.screen.flash.FlashIt
 import me.weishu.kernelsu.ui.screen.flash.UninstallType
 import me.weishu.kernelsu.ui.screen.flash.UninstallType.PERMANENT
 import me.weishu.kernelsu.ui.screen.flash.UninstallType.RESTORE_STOCK_IMAGE
+import me.weishu.kernelsu.ui.theme.LocalCardCornerRadius
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassCard
+import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.DeletedApps
@@ -91,6 +93,7 @@ fun UninstallDialogMiuix(
             )
             GlassCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                cornerRadius = LocalCardCornerRadius.current ?: GlassCardDefaults.CornerRadius,
                 insideMargin = PaddingValues(0.dp),
             ) {
                 uninstallActions.forEach { (type, action) ->

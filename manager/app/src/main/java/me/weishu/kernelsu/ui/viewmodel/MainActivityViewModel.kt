@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import me.weishu.kernelsu.data.repository.CARD_CORNER_RADIUS_PREF
 import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ksuApp
@@ -70,6 +71,7 @@ class MainActivityViewModel(
             "show_switch_icon",
             "scroll_animation",
             "page_scale",
+            CARD_CORNER_RADIUS_PREF,
             "module_description_max_lines",
             "enable_blur",
             "enable_floating_bottom_bar",

@@ -24,11 +24,13 @@ import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.dialog.LoadingDialogHandle
+import me.weishu.kernelsu.ui.theme.LocalCardCornerRadius
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.getBugreportFile
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassCard
+import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -86,6 +88,7 @@ fun SendLogDialog(
             )
             GlassCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                cornerRadius = LocalCardCornerRadius.current ?: GlassCardDefaults.CornerRadius,
                 insideMargin = PaddingValues(0.dp),
             ) {
                 ArrowPreference(

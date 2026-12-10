@@ -93,6 +93,7 @@ import me.weishu.kernelsu.ui.screen.about.AboutScreen
 import me.weishu.kernelsu.ui.screen.appprofile.AppProfileScreen
 import me.weishu.kernelsu.ui.screen.colorpalette.ColorPaletteScreen
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreen
+import me.weishu.kernelsu.ui.screen.flash.FlashIt
 import me.weishu.kernelsu.ui.screen.flash.FlashScreen
 import me.weishu.kernelsu.ui.screen.home.HomePager
 import me.weishu.kernelsu.ui.screen.install.InstallScreen
@@ -115,6 +116,7 @@ import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBarBlur
 import me.weishu.kernelsu.ui.theme.LocalEnableMaterialFloatingBottomBar
 import me.weishu.kernelsu.ui.theme.LocalEnableNavigationBadge
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
+import me.weishu.kernelsu.ui.util.KPM_UI_ENABLED
 import me.weishu.kernelsu.ui.util.KpmStatus
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.getSuperuserCount
@@ -177,7 +179,9 @@ open class MainActivity : ComponentActivity() {
                 initialValue = homeViewModel.componentVersions.value?.corePatch?.status == KpmStatus.Active,
             )
             val destinations = remember(kpmActive) {
-                BottomBarDestination.entries.filter { kpmActive || it != BottomBarDestination.Kpm }
+                BottomBarDestination.entries.filter {
+                    it != BottomBarDestination.Kpm || (KPM_UI_ENABLED && kpmActive)
+                }
             }
             val appSettings = uiState.appSettings
             val uiMode = uiState.uiMode
@@ -302,16 +306,24 @@ open class MainActivity : ComponentActivity() {
                             }
                             entry<Route.Install>(swipeDismiss = swipeDismiss) { InstallScreen(openKpm = it.openKpm) }
                             entry<Route.Flash>(swipeDismiss = if (flashBackEnabled) swipeDismiss else NavSwipeDirection.None) { key ->
-                                FlashScreen(
-                                    key.flashIt,
-                                    onBackEnabledChange = { enabled ->
-                                        if (navigator.current() == key) flashBackEnabled = enabled
-                                    },
-                                    onModuleFlashFinished = {
-                                        moduleViewModel.markNeedRefresh()
-                                        moduleViewModel.fetchModuleList()
-                                    },
-                                )
+                                if (!KPM_UI_ENABLED && key.flashIt is FlashIt.PatchKpm) {
+                                    if (navigator.current() == key) {
+                                        LaunchedEffect(key) {
+                                            if (navigator.current() == key) navigator.pop()
+                                        }
+                                    }
+                                } else {
+                                    FlashScreen(
+                                        key.flashIt,
+                                        onBackEnabledChange = { enabled ->
+                                            if (navigator.current() == key) flashBackEnabled = enabled
+                                        },
+                                        onModuleFlashFinished = {
+                                            moduleViewModel.markNeedRefresh()
+                                            moduleViewModel.fetchModuleList()
+                                        },
+                                    )
+                                }
                             }
                             entry<Route.ExecuteModuleAction>(swipeDismiss = swipeDismiss) { key ->
                                 ExecuteModuleActionScreen(
