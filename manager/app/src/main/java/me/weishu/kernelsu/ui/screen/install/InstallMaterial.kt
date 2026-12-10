@@ -255,7 +255,7 @@ internal fun InstallScreenMaterial(
                 enabled = uiState.canContinue,
                 onClick = actions.onNext
             ) {
-                val label = if (uiState.installMethod != null) R.string.install_next else uiState.kpm.action.startLabel
+                val label = if (uiState.installMethod != null) R.string.install_next else uiState.kpm.startLabel
                 Text(stringResource(label))
             }
         }
@@ -270,12 +270,14 @@ internal fun kpmModeSummary(kpm: KpmInstallUiState): String {
         kpm.requireBootTarget -> stringResource(R.string.kpm_boot_target_required)
         kpm.sameBoot && kpm.backend?.canPatch == false -> kpmAutoExtractSummary(kpm)
         kpm.ota && kpm.backend?.canAutoExtract == false -> stringResource(R.string.kpm_ota_unavailable)
-        kpm.flashSameBoot && kpm.backend?.canAutoExtract == false -> kpmAutoExtractSummary(kpm)
+        kpm.sameBoot && kpm.directInstall && kpm.backend?.canAutoExtract == false -> kpmAutoExtractSummary(kpm)
         kpm.sameBoot && kpm.ota -> stringResource(R.string.kpm_same_boot_ota)
-        kpm.flashSameBoot -> stringResource(R.string.kpm_same_boot_install)
+        kpm.sameBoot && kpm.directInstall -> stringResource(R.string.kpm_same_boot_install)
         kpm.sameBoot -> stringResource(R.string.kpm_same_boot_export)
         kpm.ota && kpm.combinesInitBoot -> stringResource(R.string.kpm_ota_install)
+        kpm.directInstall && kpm.combinesInitBoot -> stringResource(R.string.kpm_combined_install)
         kpm.combinesInitBoot -> stringResource(R.string.kpm_combined_export)
+        kpm.standalone && !kpm.installsBootOnly -> stringResource(R.string.kpm_file_export_summary)
         else -> null
     }
     val packageSource = if (kpm.fromPackage) {

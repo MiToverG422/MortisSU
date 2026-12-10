@@ -103,7 +103,7 @@ private fun Shell.kpmBootDevice(ota: Boolean, slotSuffix: String? = null): Strin
         "" -> if (ota) return null else ""
         else -> return null
     }
-    if (slotSuffix != null && (!ota || slotSuffix != suffix)) return null
+    if (slotSuffix != null && slotSuffix != suffix.ifEmpty { "none" }) return null
     return listOf("/dev/block/by-name/boot$suffix", "/dev/block/bootdevice/by-name/boot$suffix")
         .firstOrNull { ShellUtils.fastCmdResult(this, "test -b ${it.shellQuote()}") }
 }

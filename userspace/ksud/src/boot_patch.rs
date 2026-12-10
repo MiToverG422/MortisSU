@@ -241,7 +241,7 @@ mod android {
             excluded_devices: &[u64],
             backup_dir: &Path,
         ) -> Result<Self> {
-            let path = Path::new("/dev/block/by-name").join(&name);
+            let path = prepared_boot_device(&name)?;
             let mut device = OpenOptions::new().read(true).write(true).open(&path)?;
             let device_meta = device.metadata()?;
             ensure!(
@@ -344,7 +344,7 @@ mod android {
     }
 
     fn partition_device_id(name: &str) -> std::io::Result<Option<u64>> {
-        let path = Path::new("/dev/block/by-name").join(name);
+        let path = prepared_boot_device(name)?;
         match std::fs::metadata(path) {
             Ok(metadata) if metadata.file_type().is_block_device() => Ok(Some(metadata.rdev())),
             Ok(_) => Err(std::io::Error::other(format!(
@@ -353,6 +353,57 @@ mod android {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
             Err(error) => Err(error),
         }
+    }
+
+    fn prepared_boot_device(name: &str) -> std::io::Result<PathBuf> {
+        let path = Path::new("/dev/block/by-name").join(name);
+        if path.try_exists()? {
+            return Ok(path);
+        }
+        Ok(Path::new("/dev/block/bootdevice/by-name").join(name))
+    }
+
+    fn prepare_boot_images(
+        suffix: &str,
+        init_boot_img: Option<&Path>,
+        boot_img: &Path,
+        excluded_devices: &[u64],
+        backup_dir: &Path,
+    ) -> Result<Vec<PreparedBootPartition>> {
+        let boot = PreparedBootPartition::prepare(
+            format!("boot{suffix}"),
+            boot_img,
+            false,
+            excluded_devices,
+            backup_dir,
+        )?;
+        let mut partitions = Vec::with_capacity(2);
+        if let Some(init_boot_img) = init_boot_img {
+            let init_boot = PreparedBootPartition::prepare(
+                format!("init_boot{suffix}"),
+                init_boot_img,
+                true,
+                excluded_devices,
+                backup_dir,
+            )?;
+            ensure!(
+                init_boot.device.metadata()?.rdev() != boot.device.metadata()?.rdev(),
+                "The init_boot and boot paths refer to the same device"
+            );
+            partitions.push(init_boot);
+        }
+        partitions.push(boot);
+        Ok(partitions)
+    }
+
+    fn restore_boot_images(partitions: &mut [PreparedBootPartition]) -> Vec<String> {
+        let mut errors = Vec::new();
+        for partition in partitions.iter_mut().rev() {
+            if let Err(error) = partition.restore() {
+                errors.push(format!("Could not restore {}: {error:#}", partition.name));
+            }
+        }
+        errors
     }
 
     pub fn install_ota_pair(
@@ -367,6 +418,7 @@ mod android {
         expected_slot: &str,
         prepared_boot_img: &Path,
         ota: bool,
+        init_boot_img: Option<&Path>,
     ) -> Result<()> {
         if ota {
             return install_ota_images(expected_slot, None, prepared_boot_img);
@@ -394,7 +446,9 @@ mod android {
             _ => bail!("The requested slot is not the running slot"),
         };
         let mut excluded_devices = Vec::new();
-        excluded_devices.extend(partition_device_id(&format!("init_boot{current_suffix}"))?);
+        if init_boot_img.is_none() {
+            excluded_devices.extend(partition_device_id(&format!("init_boot{current_suffix}"))?);
+        }
         if let Some(other) = other_suffix {
             excluded_devices.extend(partition_device_id(&format!("boot{other}"))?);
             excluded_devices.extend(partition_device_id(&format!("init_boot{other}"))?);
@@ -402,27 +456,33 @@ mod android {
         let backups = tempfile::Builder::new()
             .prefix("boot-install-")
             .tempdir_in(KSU_BACKUP_DIR)?;
-        let mut boot = PreparedBootPartition::prepare(
-            format!("boot{current_suffix}"),
+        let mut partitions = prepare_boot_images(
+            &current_suffix,
+            init_boot_img,
             prepared_boot_img,
-            false,
             &excluded_devices,
             backups.path(),
         )?;
         ensure!(
             get_slot_suffix(false) == current_suffix,
-            "The running slot changed while preparing the image"
+            "The running slot changed while preparing the images"
         );
-        if let Err(error) = boot.install() {
-            if let Err(failure) = boot.restore() {
+        let mut attempted = 0;
+        let result = partitions.iter_mut().try_for_each(|partition| {
+            attempted += 1;
+            partition.install()
+        });
+        if let Err(error) = result {
+            let recovery_errors = restore_boot_images(&mut partitions[..attempted]);
+            if !recovery_errors.is_empty() {
                 let kept = backups.keep();
                 bail!(
-                    "{error:#}; could not restore {}: {failure:#}; backup retained in {}",
-                    boot.name,
+                    "{error:#}; {}; backups retained in {}",
+                    recovery_errors.join("; "),
                     kept.display()
                 );
             }
-            return Err(error.context(format!("Restored the original {}", boot.name)));
+            return Err(error.context("Current-slot installation rolled back"));
         }
         Ok(())
     }
@@ -474,29 +534,13 @@ mod android {
             .into_iter()
             .flatten()
             .collect();
-        let boot = PreparedBootPartition::prepare(
-            format!("boot{target_suffix}"),
+        let mut partitions = prepare_boot_images(
+            target_suffix,
+            init_boot_img,
             boot_img,
-            false,
             &active_devices,
             backups.path(),
         )?;
-        let mut partitions = Vec::with_capacity(2);
-        if let Some(init_boot_img) = init_boot_img {
-            let init_boot = PreparedBootPartition::prepare(
-                format!("init_boot{target_suffix}"),
-                init_boot_img,
-                true,
-                &active_devices,
-                backups.path(),
-            )?;
-            ensure!(
-                init_boot.device.metadata()?.rdev() != boot.device.metadata()?.rdev(),
-                "The inactive init_boot and boot paths refer to the same device"
-            );
-            partitions.push(init_boot);
-        }
-        partitions.push(boot);
         ensure!(
             bootctl(&["get-current-slot"])? == current,
             "The running slot changed while preparing the images"
@@ -533,12 +577,7 @@ mod android {
                     "Could not reactivate slot {current_suffix}: {failure:#}"
                 ));
             }
-            for partition in partitions[..attempted].iter_mut().rev() {
-                if let Err(failure) = partition.restore() {
-                    recovery_errors
-                        .push(format!("Could not restore {}: {failure:#}", partition.name));
-                }
-            }
+            recovery_errors.extend(restore_boot_images(&mut partitions[..attempted]));
             if !recovery_errors.is_empty() {
                 let kept = backups.keep();
                 bail!(
@@ -582,6 +621,12 @@ mod android {
 
     pub fn get_slot_suffix(ota: bool) -> String {
         let mut slot_suffix = utils::getprop("ro.boot.slot_suffix").unwrap_or_default();
+        if slot_suffix.is_empty()
+            && let Some(slot) =
+                utils::getprop("ro.boot.slot").filter(|slot| matches!(slot.as_str(), "a" | "b"))
+        {
+            slot_suffix = format!("_{slot}");
+        }
         if !slot_suffix.is_empty() && ota {
             if slot_suffix == "_a" {
                 slot_suffix = "_b".to_string();

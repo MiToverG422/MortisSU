@@ -114,7 +114,14 @@ sealed class FlashIt : Parcelable {
         val image: Uri?,
         val action: KpmImageAction = KpmImageAction.Patch,
         val ksuStage: FlashIt? = null,
-    ) : FlashIt()
+        val installBootOnly: Boolean = false,
+    ) : FlashIt() {
+        val directBootStage: FlashBoot?
+            get() = (ksuStage as? FlashBoot)?.takeIf { it.boot == null }
+
+        val writesBoot: Boolean
+            get() = directBootStage != null || (ksuStage == null && installBootOnly && image == null)
+    }
 
     @Parcelize
     data object FlashRestore : FlashIt()
@@ -227,6 +234,10 @@ private fun FlashIt.PatchKpm.processKpm(
         return ksuStage.processOtaKpm(action, onStdout, onStderr)
     }
 
+    if (writesBoot) {
+        return processCurrentKpm(directBootStage, onStdout, onStderr)
+    }
+
     if (ksuStage != null) {
         onStdout(ksuApp.getString(R.string.kpm_processing_init_boot))
         val result = if (ksuStage is FlashIt.FlashBoot) {
@@ -251,6 +262,42 @@ private fun FlashIt.PatchKpm.processKpm(
         }
     }
     return patchKpmImage(image, action, onStdout, onStderr)
+}
+
+private fun FlashIt.PatchKpm.processCurrentKpm(
+    initBootStage: FlashIt.FlashBoot?,
+    onStdout: (String) -> Unit,
+    onStderr: (String) -> Unit,
+): FlashResult = withKpmWorkDir { workDir ->
+    val slot = bootInstallSlot(ota = false)
+        ?: return@withKpmWorkDir FlashResult(1, ksuApp.getString(R.string.kpm_boot_slot_unavailable), false)
+    val initBoot = initBootStage?.let {
+        val output = File(workDir, "init_boot.img")
+        onStdout(ksuApp.getString(R.string.kpm_processing_init_boot))
+        val result = it.processBoot(onStdout, onStderr, outputFile = output)
+        if (result.code != 0) return@withKpmWorkDir result
+        if (output.length() == 0L) {
+            return@withKpmWorkDir FlashResult(1, ksuApp.getString(R.string.kpm_image_unreadable), false)
+        }
+        output
+    }
+
+    val boot = File(workDir, "boot.img")
+    onStdout(ksuApp.getString(R.string.kpm_processing_boot))
+    val result = patchKpmImage(image, action, onStdout, onStderr, outputFile = boot, slotSuffix = slot)
+    if (result.code != 0) return@withKpmWorkDir result
+
+    val message = if (initBoot == null) R.string.kpm_installing_final_boot else R.string.kpm_installing_boot_pair
+    onStdout(ksuApp.getString(message))
+    installPreparedBootImage(
+        slot,
+        boot,
+        ota = false,
+        onStdout = onStdout,
+        onStderr = onStderr,
+        initBoot = initBoot,
+        refreshKsu = initBoot != null,
+    )
 }
 
 private fun FlashIt.processSameBoot(
@@ -284,7 +331,7 @@ private fun FlashIt.processSameBoot(
         onStderr,
         outputFile = finalImage.takeIf { localInstall != null },
     )
-    if (second.code != 0 || targetSlot == null || localInstall == null) {
+    if (second.code != 0 || targetSlot == null) {
         return@withKpmWorkDir second
     }
 

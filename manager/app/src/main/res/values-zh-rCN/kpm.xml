@@ -35,6 +35,8 @@
     <string name="kpm_processing_ksu_boot">开始修补 boot 的 KSU Root</string>
     <string name="kpm_installing_final_boot">开始写入最终 boot 镜像</string>
     <string name="kpm_combined_export">先修补 init_boot，再处理 boot，两个镜像均保存至下载目录</string>
+    <string name="kpm_combined_install">先修补 init_boot，再处理 boot，两份镜像就绪后写入当前槽位</string>
+    <string name="kpm_installing_boot_pair">正在写入当前槽位的 init_boot 和 boot</string>
     <string name="kpm_ota_install">先修补非活动槽位的 init_boot，再处理同槽位的 boot，两份镜像就绪后再写入并切换槽位</string>
     <string name="kpm_ota_unavailable">无法读取非活动槽位的 boot 分区</string>
     <string name="kpm_boot_from_package">从同一个 OTA 包提取 boot 镜像</string>
@@ -46,6 +48,8 @@
     <string name="kpm_install_unsupported">KPM 核心修补需要 ARM64 设备</string>
     <string name="kpm_auto_extract">自动提取启动镜像</string>
     <string name="kpm_auto_extract_summary">操作时读取当前槽位的 boot 分区</string>
+    <string name="kpm_auto_install_summary">读取当前槽位的 boot 分区，处理完成后写回同一分区</string>
+    <string name="kpm_file_export_summary">手动选择的 boot 镜像在处理完成后保存至下载目录</string>
     <string name="kpm_auto_extract_inactive">操作时读取非活动槽位的 boot 分区</string>
     <string name="kpm_auto_extract_unavailable">所选槽位的 boot 分区不可用，请手动选择 boot.img</string>
     <string name="kpm_auto_extract_root">授予 Root 权限后可自动提取，也可以手动选择 boot.img</string>
@@ -53,6 +57,8 @@
     <string name="kpm_select_image">选择 boot.img</string>
     <string name="kpm_start_patch">开始修补</string>
     <string name="kpm_start_unpatch">开始撤销修补</string>
+    <string name="kpm_start_install_patch">修补并写入</string>
+    <string name="kpm_start_install_unpatch">撤销修补并写入</string>
     <string name="kpm_source_unavailable">KPM 镜像工具或所选 boot 来源不可用</string>
     <string name="kpm_extracting_image">正在提取所选槽位的 boot 镜像…</string>
     <string name="kpm_extract_failed">无法读取所选槽位的 boot 分区，请手动选择镜像</string>

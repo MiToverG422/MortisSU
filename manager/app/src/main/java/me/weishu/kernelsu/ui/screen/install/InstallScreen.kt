@@ -175,7 +175,8 @@ fun InstallScreen(openKpm: Boolean = false) {
         checkingImage = canInspectKpmImage && kpmImage != null && selectedKpmImageDetails == null,
         combinesInitBoot = combinesInitBoot,
         sameBoot = sameBoot,
-        flashSameBoot = sameBoot && isDirectInstall,
+        directInstall = isDirectInstall,
+        standalone = installMethod == null,
         bootTargetReady = bootTargetReady,
         requireBootTarget = isKpmSelected && !bootTargetReady && (localBootImage == null || selectedLocalImage != null),
         ota = isOta,
@@ -218,7 +219,12 @@ fun InstallScreen(openKpm: Boolean = false) {
         }
         val operation = if (isKpmSelected) {
             val image = if (sameBoot || kpm.useAutomaticSource) null else kpmImage ?: return@install
-            FlashIt.PatchKpm(image = image, action = kpmAction, ksuStage = kernelOperation)
+            FlashIt.PatchKpm(
+                image = image,
+                action = kpmAction,
+                ksuStage = kernelOperation,
+                installBootOnly = kpm.installsBootOnly,
+            )
         } else {
             kernelOperation ?: return@install
         }

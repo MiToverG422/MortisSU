@@ -322,7 +322,7 @@ internal fun InstallScreenMiuix(
                             }
                         }
                     }
-                    val nextLabel = if (uiState.installMethod != null) R.string.install_next else uiState.kpm.action.startLabel
+                    val nextLabel = if (uiState.installMethod != null) R.string.install_next else uiState.kpm.startLabel
                     TextButton(
                         modifier = Modifier
                             .fillMaxWidth()

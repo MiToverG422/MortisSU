@@ -198,6 +198,9 @@ enum BootInfo {
         prepared_boot_img: PathBuf,
         #[arg(long)]
         ota: bool,
+        /// Install a prepared init_boot image to the current slot as part of the same write.
+        #[arg(long, conflicts_with = "ota")]
+        init_boot: Option<PathBuf>,
     },
 }
 
@@ -850,7 +853,13 @@ pub fn run() -> Result<()> {
                 expected_slot,
                 prepared_boot_img,
                 ota,
-            } => crate::boot_patch::install_boot_image(&expected_slot, &prepared_boot_img, ota),
+                init_boot,
+            } => crate::boot_patch::install_boot_image(
+                &expected_slot,
+                &prepared_boot_img,
+                ota,
+                init_boot.as_deref(),
+            ),
         },
         Commands::BootRestore(boot_restore) => crate::boot_patch::restore(boot_restore),
         Commands::BootPatchV2(patch) => crate::lkm_image::patch_boot(&patch),

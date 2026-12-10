@@ -35,6 +35,8 @@
     <string name="kpm_processing_ksu_boot">Starting KSU Root patch on boot</string>
     <string name="kpm_installing_final_boot">Writing the final boot image</string>
     <string name="kpm_combined_export">Patch init_boot first, then process boot and save both images to Downloads</string>
+    <string name="kpm_combined_install">Patch init_boot first, then process boot and write both prepared images to the current slot</string>
+    <string name="kpm_installing_boot_pair">Writing init_boot and boot to the current slot</string>
     <string name="kpm_ota_install">Prepare init_boot and then boot from the inactive slot, write both images and switch slots when ready</string>
     <string name="kpm_ota_unavailable">Unable to read the inactive slot’s boot partition</string>
     <string name="kpm_boot_from_package">Extract boot from the same OTA package</string>
@@ -46,6 +48,8 @@
     <string name="kpm_install_unsupported">KPM kernel patching requires an ARM64 device</string>
     <string name="kpm_auto_extract">Automatically extract boot image</string>
     <string name="kpm_auto_extract_summary">Read the current slot’s boot partition when you start</string>
+    <string name="kpm_auto_install_summary">Read the current slot’s boot partition and write the processed image back to it</string>
+    <string name="kpm_file_export_summary">A manually selected boot image is saved to Downloads after processing</string>
     <string name="kpm_auto_extract_inactive">Read the inactive slot’s boot partition when you start</string>
     <string name="kpm_auto_extract_unavailable">The selected slot’s boot partition is unavailable. Select boot.img</string>
     <string name="kpm_auto_extract_root">Grant Root access to extract boot automatically, or select boot.img</string>
@@ -53,6 +57,8 @@
     <string name="kpm_select_image">Select boot.img</string>
     <string name="kpm_start_patch">Start patching</string>
     <string name="kpm_start_unpatch">Start undoing patch</string>
+    <string name="kpm_start_install_patch">Patch and install</string>
+    <string name="kpm_start_install_unpatch">Undo patch and install</string>
     <string name="kpm_source_unavailable">KPM image tools or the selected boot source are unavailable</string>
     <string name="kpm_extracting_image">Extracting boot image from the selected slot…</string>
     <string name="kpm_extract_failed">Can’t read boot from the selected slot. Select a boot image</string>

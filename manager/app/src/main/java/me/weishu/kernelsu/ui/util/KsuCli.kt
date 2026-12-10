@@ -526,7 +526,11 @@ fun installBoot(
             if (flashPartition) append(" -f")
             bootFile?.let { append(" -b ").append(it.absolutePath.shellQuote()) }
             append(bootPatchFlags(allowShell, enableAdb, forceBackup))
-            if (stageOnly && bootUri == null && partition == "boot") append(" --backup-if-clean")
+            if (stageOnly && bootUri == null &&
+                (partition == "boot" || (partition == "init_boot" && !ota && outputFile != null))
+            ) {
+                append(" --backup-if-clean")
+            }
             if (ota) append(" -u")
             if (moduleFile != null) {
                 append(" -m ").append(moduleFile.absolutePath.shellQuote())
@@ -579,14 +583,17 @@ internal fun installPreparedBootImage(
     ota: Boolean,
     onStdout: (String) -> Unit,
     onStderr: (String) -> Unit,
+    initBoot: File? = null,
+    refreshKsu: Boolean = true,
 ): FlashResult {
     val cmd = buildString {
         append(getKsuDaemonPath().shellQuote()).append(" boot-info install-boot-image ")
         append(slot.shellQuote()).append(' ').append(boot.absolutePath.shellQuote())
         if (ota) append(" --ota")
+        initBoot?.let { append(" --init-boot ").append(it.absolutePath.shellQuote()) }
     }
     val result = flashWithIO(cmd, onStdout, onStderr)
-    if (result.isSuccess) install()
+    if (result.isSuccess && refreshKsu) install()
     return FlashResult(result)
 }
 

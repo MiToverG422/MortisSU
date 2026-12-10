@@ -46,7 +46,8 @@ internal data class KpmInstallUiState(
     val checkingImage: Boolean,
     val combinesInitBoot: Boolean,
     val sameBoot: Boolean,
-    val flashSameBoot: Boolean,
+    val directInstall: Boolean,
+    val standalone: Boolean,
     val bootTargetReady: Boolean,
     val requireBootTarget: Boolean,
     val ota: Boolean,
@@ -58,10 +59,20 @@ internal data class KpmInstallUiState(
     val useAutomaticSource: Boolean
         get() = !sameBoot && (fromPackage || ((ota || (showAutoExtract && autoExtract)) && backend?.canAutoExtract == true))
 
+    val installsBootOnly: Boolean
+        get() = standalone && useAutomaticSource
+
+    val startLabel: Int
+        get() = when (action) {
+            KpmImageAction.FollowKernel -> R.string.install_next
+            KpmImageAction.Patch -> if (installsBootOnly) R.string.kpm_start_install_patch else R.string.kpm_start_patch
+            KpmImageAction.Unpatch -> if (installsBootOnly) R.string.kpm_start_install_unpatch else R.string.kpm_start_unpatch
+        }
+
     val canStart: Boolean
         get() = action != KpmImageAction.FollowKernel && bootTargetReady && backend?.canPatch == true &&
             when {
-                sameBoot -> !flashSameBoot || backend.canAutoExtract
+                sameBoot -> !directInstall || backend.canAutoExtract
                 useAutomaticSource -> true
                 ota -> false
                 else -> imageInfo?.patched == (action == KpmImageAction.Unpatch)
@@ -75,13 +86,6 @@ internal val KpmImageAction.label: Int
         KpmImageAction.Unpatch -> R.string.kpm_undo_patch
     }
 
-internal val KpmImageAction.startLabel: Int
-    get() = when (this) {
-        KpmImageAction.FollowKernel -> R.string.install_next
-        KpmImageAction.Patch -> R.string.kpm_start_patch
-        KpmImageAction.Unpatch -> R.string.kpm_start_unpatch
-    }
-
 @Composable
 internal fun kpmAutoExtractSummary(state: KpmInstallUiState): String {
     val backend = state.backend
@@ -92,6 +96,7 @@ internal fun kpmAutoExtractSummary(state: KpmInstallUiState): String {
             !backend.canPatch -> R.string.kpm_patch_tools_missing
             backend.status == KpmStatus.RootRequired -> R.string.kpm_auto_extract_root
             backend.canAutoExtract && state.ota -> R.string.kpm_auto_extract_inactive
+            backend.canAutoExtract && state.standalone -> R.string.kpm_auto_install_summary
             backend.canAutoExtract -> R.string.kpm_auto_extract_summary
             else -> R.string.kpm_auto_extract_unavailable
         },
