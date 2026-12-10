@@ -7,6 +7,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -39,7 +45,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.SegmentedListItem as StaticSegmentedListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,14 +52,18 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
@@ -69,9 +78,9 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
+import me.weishu.kernelsu.ui.component.material.LocalListItemShapes
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
-import me.weishu.kernelsu.ui.component.material.LocalListItemShapes
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopup
@@ -79,6 +88,7 @@ import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.theme.LocalClassicUi
 import me.weishu.kernelsu.ui.util.getModuleCount
 import me.weishu.kernelsu.ui.util.getSuperuserCount
+import androidx.compose.material3.SegmentedListItem as StaticSegmentedListItem
 
 @Composable
 fun HomePagerMaterial(
@@ -628,7 +638,7 @@ private fun InfoCard(
                         onClick = info.onClick,
                     )
                 } else {
-                    Modifier
+                    Modifier.infoPressFeedback()
                 }
                 HomeInfoRow(
                     item = info,
@@ -650,8 +660,10 @@ private fun HomeInfoGroup(items: List<HomeInfoItem>) {
         items.forEach { info ->
             item {
                 if (info.onClick == null) {
+                    val shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1)
                     StaticSegmentedListItem(
-                        shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1),
+                        modifier = Modifier.clip(shapes.shape).infoPressFeedback(),
+                        shapes = shapes,
                         colors = ListItemDefaults.segmentedColors(
                             containerColor = MaterialTheme.colorScheme.surfaceBright,
                         ),
@@ -663,6 +675,26 @@ private fun HomeInfoGroup(items: List<HomeInfoItem>) {
                         headlineContent = { HomeInfoRow(info) },
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.infoPressFeedback(): Modifier {
+    val interactionSource = remember { MutableInteractionSource() }
+    return indication(interactionSource, ripple()).pointerInput(interactionSource) {
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            val press = PressInteraction.Press(down.position)
+            interactionSource.tryEmit(press)
+            var released = false
+            try {
+                released = waitForUpOrCancellation() != null
+            } finally {
+                interactionSource.tryEmit(
+                    if (released) PressInteraction.Release(press) else PressInteraction.Cancel(press),
+                )
             }
         }
     }
