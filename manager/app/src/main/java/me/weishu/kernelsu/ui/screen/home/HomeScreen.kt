@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,6 +34,7 @@ fun HomePager(
 ) {
     val viewModel = viewModel<HomeViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val componentVersions by viewModel.componentVersions.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val loadingDialog = rememberLoadingDialog()
@@ -44,9 +46,20 @@ fun HomePager(
         }
     }
 
+    val versions = componentVersions
+    val corePatchVersion = versions?.let {
+        it.corePatch?.version ?: stringResource(R.string.kpm_version_unpatched)
+    }.orEmpty()
+    val moduleNotDetected = stringResource(R.string.home_module_not_detected)
+    val zygiskVersion = versions?.let { it.zygisk ?: moduleNotDetected }.orEmpty()
+    val metamoduleVersion = versions?.let { it.metamodule ?: moduleNotDetected }.orEmpty()
+    val openCorePatchInstall: () -> Unit = { navigator.push(Route.Install(openKpm = true)) }
     val actions = HomeActions(
-        onInstallClick = { navigator.push(Route.Install) },
+        onInstallClick = { navigator.push(Route.Install()) },
         onOpenUrl = uriHandler::openUri,
+        onCorePatchInstallClick = openCorePatchInstall.takeIf {
+            versions?.corePatch?.canPatch == true && !uiState.isLateLoadMode
+        },
         onJailbreakClick = {
             loadingDialog.showLoading()
             context.startService(Intent(context, MagicaService::class.java))
@@ -66,12 +79,18 @@ fun HomePager(
         UiMode.Miuix -> HomePagerMiuix(
             state = uiState,
             actions = actions,
+            corePatchVersion = corePatchVersion,
+            zygiskVersion = zygiskVersion,
+            metamoduleVersion = metamoduleVersion,
             bottomInnerPadding = bottomInnerPadding,
         )
 
         UiMode.Material -> HomePagerMaterial(
             state = uiState,
             actions = actions,
+            corePatchVersion = corePatchVersion,
+            zygiskVersion = zygiskVersion,
+            metamoduleVersion = metamoduleVersion,
             bottomInnerPadding = bottomInnerPadding,
         )
     }

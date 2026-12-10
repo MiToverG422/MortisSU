@@ -22,16 +22,18 @@ use crate::feature_id::{FeatureId, parse_feature_id};
 #[cfg(target_os = "android")]
 mod android {
     use super::Result;
+    use crate::assets::BOOTCTL_PATH;
     pub(super) use crate::defs::{BACKUP_FILENAME, KSU_BACKUP_DIR, KSU_BACKUP_FILE_PREFIX};
     use crate::defs::{DEFAULT_PACKAGE_NAME, KSU_TEMP_BACKUP_DIR_NAME};
     use android_bootimg::cpio::{Cpio, CpioEntry};
+    use android_bootimg::parser::{BootImage, BootImageVersion};
     use anyhow::{Context, anyhow, bail, ensure};
     use regex_lite::Regex;
     use rustix::process::getuid;
     use std::fs::{File, OpenOptions};
-    use std::io::Write;
+    use std::io::{Read, Seek, SeekFrom, Write};
     use std::os::fd::AsRawFd;
-    use std::os::unix::fs::PermissionsExt;
+    use std::os::unix::fs::{FileTypeExt, MetadataExt, OpenOptionsExt, PermissionsExt};
     use std::path::{Path, PathBuf};
     use std::process::Command;
 
@@ -207,15 +209,348 @@ mod android {
             .create(false)
             .open(partition)
             .with_context(|| format!("open {partition}"))?;
+        write_partition(&mut blk, data)
+    }
+
+    fn write_partition(blk: &mut File, data: &[u8]) -> Result<()> {
         unsafe {
             const BLKROSET: i32 = libc::_IO(0x12, 93);
             let mut val: libc::c_int = 0;
             if libc::ioctl(blk.as_raw_fd(), BLKROSET, &raw mut val) != 0 {
-                bail!("Failed to set rw for {partition}: {}", *libc::__errno());
+                bail!("Failed to set partition read-write: {}", *libc::__errno());
             }
         }
+        blk.seek(SeekFrom::Start(0))?;
         blk.write_all(data).context("flash boot failed")?;
         blk.sync_all().context("sync boot failed")?;
+        Ok(())
+    }
+
+    struct PreparedBootPartition {
+        name: String,
+        device: File,
+        image: Vec<u8>,
+        backup: PathBuf,
+    }
+
+    impl PreparedBootPartition {
+        fn prepare(
+            name: String,
+            image: &Path,
+            is_init_boot: bool,
+            excluded_devices: &[u64],
+            backup_dir: &Path,
+        ) -> Result<Self> {
+            let path = Path::new("/dev/block/by-name").join(&name);
+            let mut device = OpenOptions::new().read(true).write(true).open(&path)?;
+            let device_meta = device.metadata()?;
+            ensure!(
+                device_meta.file_type().is_block_device(),
+                "{name} is not a block device"
+            );
+            ensure!(
+                !excluded_devices.contains(&device_meta.rdev()),
+                "{name} refers to another slot's partition"
+            );
+            let capacity = device.seek(SeekFrom::End(0))?;
+
+            let file = File::open(image)?;
+            let meta = file.metadata()?;
+            ensure!(
+                meta.is_file() && meta.len() > 0 && meta.len() <= capacity,
+                "Invalid image size for {name}"
+            );
+            let mut data = Vec::new();
+            file.take(meta.len() + 1).read_to_end(&mut data)?;
+            ensure!(
+                data.len() as u64 == meta.len(),
+                "Image size changed for {name}"
+            );
+            let boot =
+                BootImage::parse(&data).with_context(|| format!("Invalid image for {name}"))?;
+            let version = boot.get_header().get_version();
+            let blocks = boot.get_blocks();
+            if is_init_boot {
+                ensure!(
+                    matches!(version, BootImageVersion::Android(4))
+                        && blocks.get_kernel().is_none()
+                        && blocks.get_ramdisk().is_some(),
+                    "Expected a ramdisk-only Android v4 image for {name}"
+                );
+            } else {
+                ensure!(
+                    matches!(version, BootImageVersion::Android(3 | 4))
+                        && blocks.get_kernel().is_some(),
+                    "Expected an Android boot image containing a kernel for {name}"
+                );
+            }
+
+            let backup = backup_dir.join(&name);
+            let mut backup_file = File::create_new(&backup)?;
+            device.seek(SeekFrom::Start(0))?;
+            let mut source = (&mut device).take(meta.len());
+            let copied = std::io::copy(&mut source, &mut backup_file)?;
+            ensure!(copied == meta.len(), "Short read when backing up {name}");
+            backup_file.sync_all()?;
+            Ok(Self {
+                name,
+                device,
+                image: data,
+                backup,
+            })
+        }
+
+        fn verify(&mut self, data: &[u8]) -> Result<()> {
+            self.device.seek(SeekFrom::Start(0))?;
+            let mut buffer = vec![0u8; 64 * 1024];
+            for chunk in data.chunks(buffer.len()) {
+                let bytes = &mut buffer[..chunk.len()];
+                self.device.read_exact(bytes)?;
+                ensure!(bytes == chunk, "Readback mismatch for {}", self.name);
+            }
+            Ok(())
+        }
+
+        fn install(&mut self) -> Result<()> {
+            let data = std::mem::take(&mut self.image);
+            println!("- Writing {}", self.name);
+            write_partition(&mut self.device, &data)
+                .with_context(|| format!("Write {}", self.name))?;
+            self.verify(&data)?;
+            println!("- Verified {}", self.name);
+            Ok(())
+        }
+
+        fn restore(&mut self) -> Result<()> {
+            let data = super::map_file(&self.backup)?;
+            write_partition(&mut self.device, &data)?;
+            self.verify(&data)?;
+            println!("- Restored {}", self.name);
+            Ok(())
+        }
+    }
+
+    fn lock_boot_install() -> Result<File> {
+        utils::ensure_dir_exists(KSU_BACKUP_DIR)?;
+        let lock = OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .mode(0o600)
+            .open(Path::new(KSU_BACKUP_DIR).join("ota-pair.lock"))?;
+        let locked = unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0;
+        ensure!(locked, "Another boot installation is in progress");
+        Ok(lock)
+    }
+
+    fn partition_device_id(name: &str) -> std::io::Result<Option<u64>> {
+        let path = Path::new("/dev/block/by-name").join(name);
+        match std::fs::metadata(path) {
+            Ok(metadata) if metadata.file_type().is_block_device() => Ok(Some(metadata.rdev())),
+            Ok(_) => Err(std::io::Error::other(format!(
+                "{name} is not a block device"
+            ))),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
+    pub fn install_ota_pair(
+        expected_slot_suffix: &str,
+        init_boot_img: &Path,
+        boot_img: &Path,
+    ) -> Result<()> {
+        install_ota_images(expected_slot_suffix, Some(init_boot_img), boot_img)
+    }
+
+    pub fn install_boot_image(
+        expected_slot: &str,
+        prepared_boot_img: &Path,
+        ota: bool,
+    ) -> Result<()> {
+        if ota {
+            return install_ota_images(expected_slot, None, prepared_boot_img);
+        }
+
+        ensure!(
+            rustix::process::geteuid().as_raw() == 0,
+            "Boot installation requires root"
+        );
+        let _lock = lock_boot_install()?;
+        let current_suffix = get_slot_suffix(false);
+        let other_suffix = match current_suffix.as_str() {
+            "_a" if expected_slot == "_a" => Some("_b"),
+            "_b" if expected_slot == "_b" => Some("_a"),
+            "" if expected_slot == "none" => {
+                ensure!(
+                    utils::getprop("ro.boot.slot").is_none_or(|value| value.is_empty())
+                        && utils::getprop("ro.build.ab_update").as_deref() != Some("true")
+                        && partition_device_id("boot_a")?.is_none()
+                        && partition_device_id("boot_b")?.is_none(),
+                    "Unable to confirm an unslotted boot partition"
+                );
+                None
+            }
+            _ => bail!("The requested slot is not the running slot"),
+        };
+        let mut excluded_devices = Vec::new();
+        excluded_devices.extend(partition_device_id(&format!("init_boot{current_suffix}"))?);
+        if let Some(other) = other_suffix {
+            excluded_devices.extend(partition_device_id(&format!("boot{other}"))?);
+            excluded_devices.extend(partition_device_id(&format!("init_boot{other}"))?);
+        }
+        let backups = tempfile::Builder::new()
+            .prefix("boot-install-")
+            .tempdir_in(KSU_BACKUP_DIR)?;
+        let mut boot = PreparedBootPartition::prepare(
+            format!("boot{current_suffix}"),
+            prepared_boot_img,
+            false,
+            &excluded_devices,
+            backups.path(),
+        )?;
+        ensure!(
+            get_slot_suffix(false) == current_suffix,
+            "The running slot changed while preparing the image"
+        );
+        if let Err(error) = boot.install() {
+            if let Err(failure) = boot.restore() {
+                let kept = backups.keep();
+                bail!(
+                    "{error:#}; could not restore {}: {failure:#}; backup retained in {}",
+                    boot.name,
+                    kept.display()
+                );
+            }
+            return Err(error.context(format!("Restored the original {}", boot.name)));
+        }
+        Ok(())
+    }
+
+    fn install_ota_images(
+        expected_slot_suffix: &str,
+        init_boot_img: Option<&Path>,
+        boot_img: &Path,
+    ) -> Result<()> {
+        ensure!(
+            rustix::process::geteuid().as_raw() == 0,
+            "OTA installation requires root"
+        );
+        let current_suffix = get_slot_suffix(false);
+        let (current, target, target_suffix) = match current_suffix.as_str() {
+            "_a" => ("0", "1", "_b"),
+            "_b" => ("1", "0", "_a"),
+            _ => bail!("Unable to determine the current A/B slot"),
+        };
+        ensure!(
+            expected_slot_suffix == target_suffix,
+            "The requested slot is not the inactive A/B slot"
+        );
+        if !Path::new(BOOTCTL_PATH).is_file() {
+            let bootctl = crate::assets::get_asset_data("bootctl")?;
+            utils::ensure_binary(BOOTCTL_PATH, &bootctl, true)?;
+        }
+        ensure!(
+            bootctl(&["get-number-slots"])? == "2",
+            "The boot control HAL did not report two slots"
+        );
+        ensure!(
+            bootctl(&["get-current-slot"])? == current,
+            "Boot control and the kernel disagree on the current slot"
+        );
+
+        let _lock = lock_boot_install()?;
+        let backups = tempfile::Builder::new()
+            .prefix("boot-ota-")
+            .tempdir_in(KSU_BACKUP_DIR)?;
+        let active_init = partition_device_id(&format!("init_boot{current_suffix}"))?;
+        let active_boot = partition_device_id(&format!("boot{current_suffix}"))?
+            .context("Could not find the active boot partition")?;
+        ensure!(
+            init_boot_img.is_none() || active_init.is_some(),
+            "Could not find the active init_boot partition"
+        );
+        let active_devices: Vec<_> = [Some(active_boot), active_init]
+            .into_iter()
+            .flatten()
+            .collect();
+        let boot = PreparedBootPartition::prepare(
+            format!("boot{target_suffix}"),
+            boot_img,
+            false,
+            &active_devices,
+            backups.path(),
+        )?;
+        let mut partitions = Vec::with_capacity(2);
+        if let Some(init_boot_img) = init_boot_img {
+            let init_boot = PreparedBootPartition::prepare(
+                format!("init_boot{target_suffix}"),
+                init_boot_img,
+                true,
+                &active_devices,
+                backups.path(),
+            )?;
+            ensure!(
+                init_boot.device.metadata()?.rdev() != boot.device.metadata()?.rdev(),
+                "The inactive init_boot and boot paths refer to the same device"
+            );
+            partitions.push(init_boot);
+        }
+        partitions.push(boot);
+        ensure!(
+            bootctl(&["get-current-slot"])? == current,
+            "The running slot changed while preparing the images"
+        );
+
+        // Preserve the running slot for the next boot while either inactive partition can be incomplete.
+        let active = bootctl(&["get-active-boot-slot"])?;
+        ensure!(
+            matches!(active.as_str(), "0" | "1"),
+            "Unexpected next boot slot: {active}"
+        );
+        if active != current {
+            set_active_boot_slot(current).context("Could not keep the current slot active")?;
+        }
+        let mut attempted = 0;
+        let result = (|| -> Result<()> {
+            for partition in &mut partitions {
+                attempted += 1;
+                partition.install()?;
+            }
+            println!("- Activating slot {target_suffix}");
+            post_ota_to_slot(target)?;
+            ensure!(
+                bootctl(&["get-active-boot-slot"])? == target,
+                "Could not verify activation of slot {target_suffix}"
+            );
+            println!("- Slot {target_suffix} is active for the next boot");
+            Ok(())
+        })();
+        if let Err(error) = result {
+            let mut recovery_errors = Vec::new();
+            if let Err(failure) = set_active_boot_slot(current) {
+                recovery_errors.push(format!(
+                    "Could not reactivate slot {current_suffix}: {failure:#}"
+                ));
+            }
+            for partition in partitions[..attempted].iter_mut().rev() {
+                if let Err(failure) = partition.restore() {
+                    recovery_errors
+                        .push(format!("Could not restore {}: {failure:#}", partition.name));
+                }
+            }
+            if !recovery_errors.is_empty() {
+                let kept = backups.keep();
+                bail!(
+                    "{error:#}; {}; backups retained in {}",
+                    recovery_errors.join("; "),
+                    kept.display()
+                );
+            }
+            return Err(error.context(format!(
+                "Inactive-slot installation rolled back; slot {current_suffix} remains active"
+            )));
+        }
         Ok(())
     }
 
@@ -279,39 +614,64 @@ mod android {
     }
 
     pub(super) fn post_ota() -> Result<()> {
-        use crate::assets::BOOTCTL_PATH;
-        use crate::defs::ADB_DIR;
         let status = Command::new(BOOTCTL_PATH).arg("hal-info").status()?;
         if !status.success() {
             return Ok(());
         }
+        let current_slot = bootctl(&["get-current-slot"])?;
+        let target_slot = match current_slot.as_str() {
+            "0" => "1",
+            "1" => "0",
+            _ => bail!("Unexpected current slot: {current_slot}"),
+        };
+        post_ota_to_slot(target_slot)
+    }
 
-        let current_slot = Command::new(BOOTCTL_PATH)
-            .arg("get-current-slot")
-            .output()?
-            .stdout;
-        let current_slot = String::from_utf8(current_slot)?;
-        let current_slot = current_slot.trim();
-        let target_slot = i32::from(current_slot == "0");
+    fn bootctl(args: &[&str]) -> Result<String> {
+        let result = Command::new(BOOTCTL_PATH)
+            .args(args)
+            .output()
+            .context("Run bootctl")?;
+        ensure!(
+            result.status.success(),
+            "bootctl {} failed: {}",
+            args.join(" "),
+            String::from_utf8_lossy(&result.stderr).trim()
+        );
+        Ok(String::from_utf8(result.stdout)?.trim().to_owned())
+    }
 
-        Command::new(BOOTCTL_PATH)
-            .arg(format!("set-active-boot-slot {target_slot}"))
-            .status()?;
+    fn set_active_boot_slot(slot: &str) -> Result<()> {
+        bootctl(&["set-active-boot-slot", slot])?;
+        ensure!(
+            bootctl(&["get-active-boot-slot"])? == slot,
+            "Could not verify active boot slot {slot}"
+        );
+        Ok(())
+    }
 
-        let post_fs_data = Path::new(ADB_DIR).join("post-fs-data.d");
+    fn post_ota_to_slot(target_slot: &str) -> Result<()> {
+        let post_fs_data = Path::new(crate::defs::ADB_DIR).join("post-fs-data.d");
         utils::ensure_dir_exists(&post_fs_data)?;
-        let post_ota_sh = post_fs_data.join("post_ota.sh");
 
         let sh_content = format!(
-            r"
-{BOOTCTL_PATH} mark-boot-successful
+            r#"
+if [ "$({BOOTCTL_PATH} get-current-slot)" = "{target_slot}" ]; then
+    {BOOTCTL_PATH} mark-boot-successful
+fi
 rm -f {BOOTCTL_PATH}
 rm -f /data/adb/post-fs-data.d/post_ota.sh
-"
+"#
         );
 
-        std::fs::write(&post_ota_sh, sh_content)?;
-        std::fs::set_permissions(post_ota_sh, std::fs::Permissions::from_mode(0o755))?;
+        let mut script = tempfile::NamedTempFile::new_in(&post_fs_data)?;
+        script.write_all(sh_content.as_bytes())?;
+        script
+            .as_file()
+            .set_permissions(std::fs::Permissions::from_mode(0o755))?;
+        script.as_file().sync_all()?;
+        script.persist(post_fs_data.join("post_ota.sh"))?;
+        bootctl(&["set-active-boot-slot", target_slot])?;
 
         Ok(())
     }
@@ -327,6 +687,30 @@ fn map_file(file: &Path) -> Result<Mmap> {
         .with_context(|| format!("seek end of {}", file.display()))? as usize;
     let mmap = unsafe { MmapOptions::new().len(len).map(&f)? };
     Ok(mmap)
+}
+
+pub fn unpack_kernel(image: &Path, output: &Path) -> Result<()> {
+    let data = map_file(image)?;
+    let boot = BootImage::parse(&data)?;
+    enforce_bootimage_version(&boot)?;
+    let blocks = boot.get_blocks();
+    let kernel = blocks.get_kernel().context("boot image has no kernel")?;
+    let mut output = File::options().write(true).create_new(true).open(output)?;
+    kernel.dump(&mut output, false)
+}
+
+pub fn repack_kernel(image: &Path, kernel: &Path, output: &Path) -> Result<()> {
+    let data = map_file(image)?;
+    let boot = BootImage::parse(&data)?;
+    enforce_bootimage_version(&boot)?;
+    ensure!(
+        boot.get_blocks().get_kernel().is_some(),
+        "boot image has no kernel"
+    );
+    let mut patcher = BootImagePatchOption::new(&boot);
+    patcher.replace_kernel(Box::new(File::open(kernel)?), false);
+    let mut output = File::options().write(true).create_new(true).open(output)?;
+    patcher.patch(&mut output)
 }
 
 pub fn parse_kmi(buffer: &[u8]) -> Result<String> {
@@ -449,6 +833,11 @@ pub struct BootPatchArgs {
     #[cfg(target_os = "android")]
     #[arg(long, default_value = "false")]
     pub backup: bool,
+
+    /// Save a stock-image backup for an unpatched input even when staging the output.
+    #[cfg(target_os = "android")]
+    #[arg(long, default_value = "false")]
+    pub backup_if_clean: bool,
 
     /// Output path. If not specified, will use current directory.
     /// If specified, the boot image will be written to the directory
@@ -646,6 +1035,8 @@ pub fn patch(args: BootPatchArgs) -> Result<()> {
             #[cfg(target_os = "android")]
             backup,
             #[cfg(target_os = "android")]
+            backup_if_clean,
+            #[cfg(target_os = "android")]
             partition,
             #[cfg(not(target_os = "android"))]
             arch,
@@ -830,7 +1221,7 @@ pub fn patch(args: BootPatchArgs) -> Result<()> {
             cpio.add("kernelsu.ko", CpioEntry::regular(0o755, kernelsu_ko))?;
 
             #[cfg(target_os = "android")]
-            if (backup || (!is_kernelsu_patched && flash))
+            if (backup || (!is_kernelsu_patched && (flash || backup_if_clean)))
                 && let Err(e) = do_backup(&mut cpio, &boot_image_file)
             {
                 println!("- Backup stock image failed: {e:?}");

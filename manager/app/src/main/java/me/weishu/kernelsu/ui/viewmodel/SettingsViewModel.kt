@@ -44,6 +44,7 @@ class SettingsViewModel(
             val enableBlur = repo.enableBlur
             val enableFloatingBottomBar = repo.enableFloatingBottomBar
             val enableFloatingBottomBarBlur = repo.enableFloatingBottomBarBlur
+            val enableMaterialFloatingBottomBar = repo.enableMaterialFloatingBottomBar
             val enableNavigationBadge = repo.enableNavigationBadge
             val pageScale = repo.pageScale
             val moduleDescriptionMaxLines = repo.moduleDescriptionMaxLines
@@ -58,7 +59,6 @@ class SettingsViewModel(
 
             // WebUI modules shortcut entry
             val isToolkitInstalled = isWebuiModuleInstalled("ksu_toolkit")
-            val isKpatchNextInstalled = isWebuiModuleInstalled("KPatch-Next")
 
             // Async loading for natives/features
             val suCompatStatus = repo.getSuCompatStatus()
@@ -121,6 +121,7 @@ class SettingsViewModel(
                     enableBlur = enableBlur,
                     enableFloatingBottomBar = enableFloatingBottomBar,
                     enableFloatingBottomBarBlur = enableFloatingBottomBarBlur,
+                    enableMaterialFloatingBottomBar = enableMaterialFloatingBottomBar,
                     enableNavigationBadge = enableNavigationBadge,
                     pageScale = pageScale,
                     moduleDescriptionMaxLines = moduleDescriptionMaxLines,
@@ -128,7 +129,6 @@ class SettingsViewModel(
                     colorStyle = colorStyle,
                     colorSpec = colorSpec,
                     isToolkitInstalled = isToolkitInstalled,
-                    isKpatchNextInstalled = isKpatchNextInstalled,
                     suCompatStatus = suCompatStatus,
                     suCompatMode = suCompatMode,
                     isSuEnabled = isSuEnabled,
@@ -287,6 +287,11 @@ class SettingsViewModel(
     fun setEnableFloatingBottomBarBlur(enabled: Boolean) {
         repo.enableFloatingBottomBarBlur = enabled
         _uiState.update { it.copy(enableFloatingBottomBarBlur = enabled) }
+    }
+
+    fun setEnableMaterialFloatingBottomBar(enabled: Boolean) {
+        repo.enableMaterialFloatingBottomBar = enabled
+        _uiState.update { it.copy(enableMaterialFloatingBottomBar = enabled) }
     }
 
     fun setEnableNavigationBadge(enabled: Boolean) {

@@ -58,6 +58,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.DesignServices
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Pin
+import androidx.compose.material.icons.rounded.SpaceBar
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.ToggleOn
@@ -73,6 +74,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,15 +85,19 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.bottombar.FloatingBottomBarMaterial
+import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
 import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.ExpressiveToggleButton
@@ -158,6 +164,8 @@ fun ColorPaletteScreenMaterial(
                     colorSpec = colorSpec,
                     officialIcon = uiState.enableOfficialLauncher,
                     classicUi = uiState.classicUi,
+                    floatingBottomBar = uiState.enableMaterialFloatingBottomBar,
+                    showNavigationBadges = uiState.enableNavigationBadge,
                 )
             }
 
@@ -382,6 +390,15 @@ fun ColorPaletteScreenMaterial(
                     content = listOf(
                         {
                             SegmentedSwitchItem(
+                                icon = Icons.Rounded.SpaceBar,
+                                title = stringResource(R.string.settings_floating_bottom_bar),
+                                summary = stringResource(R.string.settings_material_floating_bottom_bar_summary),
+                                checked = uiState.enableMaterialFloatingBottomBar,
+                                onCheckedChange = actions.onSetEnableMaterialFloatingBottomBar
+                            )
+                        },
+                        {
+                            SegmentedSwitchItem(
                                 icon = Icons.Rounded.Pin,
                                 title = stringResource(id = R.string.settings_navigation_badge),
                                 summary = stringResource(id = R.string.settings_navigation_badge_summary),
@@ -565,12 +582,15 @@ private fun ThemePreviewCard(
     colorSpec: ColorSpec.SpecVersion = ColorSpec.SpecVersion.SPEC_2025,
     officialIcon: Boolean = false,
     classicUi: Boolean = false,
+    floatingBottomBar: Boolean = false,
+    showNavigationBadges: Boolean = false,
 ) {
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.toFloat()
     val screenHeight = configuration.screenHeightDp.toFloat()
     val screenRatio = screenWidth / screenHeight
     val useRail = useNavigationRail(enableFloatingBottomBar = false)
+    val previewScale = 0.4f
 
     val colorScheme = rememberKernelSUColorScheme(
         seedColor = if (keyColor == 0) Color.Unspecified else Color(keyColor),
@@ -583,7 +603,7 @@ private fun ThemePreviewCard(
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth(0.4f)
+                .fillMaxWidth(previewScale)
                 .aspectRatio(screenRatio),
             color = colorScheme.surfaceContainer,
             shape = RoundedCornerShape(20.dp),
@@ -663,19 +683,30 @@ private fun ThemePreviewCard(
                 Column {
                     content()
 
-                    // bottom bar
-                    Surface(
-                        color = colorScheme.surfaceContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .height(40.dp)
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                    if (floatingBottomBar) {
+                        val density = LocalDensity.current
+                        CompositionLocalProvider(
+                            LocalDensity provides Density(density.density * previewScale, density.fontScale),
                         ) {
-                            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            MaterialTheme(colorScheme = colorScheme) {
+                                FloatingBottomBarMaterial(
+                                    selectedIndex = 0,
+                                    onSelect = null,
+                                    navigationBadge = if (showNavigationBadges) {
+                                        NavigationBadgeState(superuserCount = 2, moduleUpdatableCount = 1)
+                                    } else {
+                                        NavigationBadgeState()
+                                    },
+                                    windowInsets = WindowInsets(0, 0, 0, 0),
+                                )
+                            }
+                        }
+                    } else {
+                        Surface(color = colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier.height(40.dp).fillMaxWidth(),
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 Icon(Icons.Filled.Home, null, tint = colorScheme.primary)
                             }
                         }

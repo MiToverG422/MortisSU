@@ -1,6 +1,18 @@
 package me.weishu.kernelsu.ui.component.bottombar
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -10,16 +22,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.util.shouldShowSplitPane
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.AppSettings
+import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
+import top.yukonga.miuix.kmp.icon.symbol.OuterScreenApps
+import top.yukonga.miuix.kmp.icon.symbol.PrivacySecurity
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
+
+internal enum class BottomBarDestination(
+    @get:StringRes val label: Int,
+    val materialSelected: ImageVector,
+    val materialUnselected: ImageVector,
+    val miuixIcon: ImageVector,
+) {
+    Home(R.string.home, Icons.Filled.Home, Icons.Outlined.Home, MiuixIcons.Symbol.HomeScreen.toImageVector()),
+    Kpm(R.string.kpm, Icons.Filled.Memory, Icons.Outlined.Memory, Icons.Outlined.Memory),
+    SuperUser(R.string.superuser, Icons.Filled.Shield, Icons.Outlined.Shield, MiuixIcons.Symbol.PrivacySecurity.toImageVector()),
+    Module(R.string.module, Icons.Filled.Extension, Icons.Outlined.Extension, MiuixIcons.Symbol.OuterScreenApps.toImageVector(weight = SymbolWeights.Max)),
+    Setting(R.string.settings, Icons.Filled.Settings, Icons.Outlined.Settings, MiuixIcons.Symbol.AppSettings.toImageVector()),
+}
 
 class MainPagerState(
     val pagerState: PagerState,

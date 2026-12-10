@@ -11,6 +11,7 @@ import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.component.bottombar.BottomBarDestination
 import me.weishu.kernelsu.ui.theme.ThemeController
 
 class MainActivityViewModel(
@@ -49,6 +50,7 @@ class MainActivityViewModel(
             enableBlur = settingRepo.enableBlur,
             enableFloatingBottomBar = settingRepo.enableFloatingBottomBar,
             enableFloatingBottomBarBlur = settingRepo.enableFloatingBottomBarBlur,
+            enableMaterialFloatingBottomBar = settingRepo.enableMaterialFloatingBottomBar,
             enableNavigationBadge = settingRepo.enableNavigationBadge,
             enableSwipeDismiss = settingRepo.enableSwipeDismiss,
             pagerInterceptionMode = settingRepo.pagerInterceptionMode,
@@ -72,6 +74,7 @@ class MainActivityViewModel(
             "enable_blur",
             "enable_floating_bottom_bar",
             "enable_floating_bottom_bar_blur",
+            "enable_material_floating_bottom_bar",
             "enable_navigation_badge",
             "enable_swipe_dismiss",
             "pager_interception_mode",
@@ -80,12 +83,18 @@ class MainActivityViewModel(
     }
 }
 
-private const val SELECTED_MAIN_PAGE_KEY = "selected_main_page"
+private const val SELECTED_MAIN_PAGE_KEY = "selected_main_page_index"
 
 private class MainPageState(
     private val savedStateHandle: SavedStateHandle,
 ) {
-    val selectedPage: StateFlow<Int> = savedStateHandle.getStateFlow(SELECTED_MAIN_PAGE_KEY, 0)
+    private val restoredPage = when (savedStateHandle.get<Int>("selected_main_page")) {
+        1 -> BottomBarDestination.SuperUser
+        2 -> BottomBarDestination.Module
+        3 -> BottomBarDestination.Setting
+        else -> BottomBarDestination.Home
+    }
+    val selectedPage: StateFlow<Int> = savedStateHandle.getStateFlow(SELECTED_MAIN_PAGE_KEY, restoredPage.ordinal)
 
     fun updateSelectedPage(page: Int) {
         savedStateHandle[SELECTED_MAIN_PAGE_KEY] = MainPagerConfig.coercePage(page)
@@ -93,8 +102,7 @@ private class MainPageState(
 }
 
 object MainPagerConfig {
-    const val PAGE_COUNT = 4
-    const val LAST_PAGE_INDEX = PAGE_COUNT - 1
+    val pageCount = BottomBarDestination.entries.size
 
-    fun coercePage(page: Int): Int = page.coerceIn(0, LAST_PAGE_INDEX)
+    fun coercePage(page: Int): Int = page.coerceIn(0, pageCount - 1)
 }

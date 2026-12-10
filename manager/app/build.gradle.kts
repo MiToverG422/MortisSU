@@ -1,6 +1,8 @@
 @file:Suppress("UnstableApiUsage")
 
 import com.google.protobuf.gradle.id
+import org.gradle.process.ExecOperations
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.agp.app)
@@ -23,8 +25,8 @@ val managerVersionCode = rootProject.extra["managerVersionCode"] as Int
 val managerVersionName = rootProject.extra["managerVersionName"] as String
 
 val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
-val defaultManagerPackageName = if (isPrBuild) "me.weishu.kernelsu.pr" else "me.weishu.kernelsu"
-val defaultManagerName = if (isPrBuild) "KernelSU PR" else "KernelSU"
+val defaultManagerPackageName = "org.mitoverg.mortissu"
+val defaultManagerName = if (isPrBuild) "MortisSU PR" else "MortisSU"
 val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
 
@@ -59,6 +61,61 @@ val baseCFlags = listOf(
     "-Wno-builtin-macro-redefined", "-Wno-unused-value", "-D__FILE__=__FILE_NAME__"
 )
 val baseCppFlags = baseCFlags + "-fno-rtti"
+val nativeCmakeVersion = "3.22.1"
+
+abstract class BuildKPatchNext : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sourcesDir: DirectoryProperty
+
+    @get:Input abstract val cmakeVersion: Property<String>
+    @get:Input abstract val ndkVersion: Property<String>
+    @get:Input abstract val minSdk: Property<Int>
+    @get:Internal abstract val sdkDir: DirectoryProperty
+    @get:Internal abstract val ndkDir: DirectoryProperty
+    @get:LocalState abstract val nativeBuildDir: DirectoryProperty
+    @get:OutputDirectory abstract val jniOutput: DirectoryProperty
+    @get:OutputDirectory abstract val assetOutput: DirectoryProperty
+
+    @get:Inject abstract val execOperations: ExecOperations
+
+    @TaskAction
+    fun compileSources() {
+        val suffix = if (System.getProperty("os.name").startsWith("Windows")) ".exe" else ""
+        val toolDir = sdkDir.dir("cmake/${cmakeVersion.get()}/bin").get().asFile
+        val cmake = toolDir.resolve("cmake$suffix")
+        val ninja = toolDir.resolve("ninja$suffix")
+        val nativeBuild = nativeBuildDir.get().asFile
+        check(cmake.isFile && ninja.isFile) { "Android SDK CMake ${cmakeVersion.get()} is required." }
+        execOperations.exec {
+            executable(cmake)
+            args(
+                "-S", sourcesDir.get().asFile, "-B", nativeBuild, "-G", "Ninja",
+                "-DCMAKE_MAKE_PROGRAM=$ninja",
+                "-DCMAKE_TOOLCHAIN_FILE=${ndkDir.file("build/cmake/android.toolchain.cmake").get().asFile}",
+                "-DANDROID_ABI=arm64-v8a", "-DANDROID_PLATFORM=android-${minSdk.get()}",
+                "-DANDROID_STL=none", "-DCMAKE_BUILD_TYPE=Release",
+                "-DKPM_JNI_DIR=${jniOutput.get().asFile}", "-DKPM_ASSET_DIR=${assetOutput.get().asFile}",
+            )
+        }
+        execOperations.exec {
+            executable(cmake)
+            args("--build", nativeBuild, "--parallel", Runtime.getRuntime().availableProcessors().coerceAtMost(8))
+        }
+    }
+}
+
+val buildKPatchNext = tasks.register<BuildKPatchNext>("buildKPatchNext") {
+    sourcesDir.set(rootProject.layout.projectDirectory.dir("kpm"))
+    cmakeVersion.set(nativeCmakeVersion)
+    ndkVersion.set(androidCompileNdkVersion)
+    minSdk.set(androidMinSdkVersion)
+    sdkDir.set(androidComponents.sdkComponents.sdkDirectory)
+    ndkDir.set(androidComponents.sdkComponents.ndkDirectory)
+    nativeBuildDir.set(layout.buildDirectory.dir("kpatch-next/cmake"))
+    jniOutput.set(layout.buildDirectory.dir("kpatch-next/jniLibs"))
+    assetOutput.set(layout.buildDirectory.dir("kpatch-next/assets"))
+}
 
 android {
     namespace = "me.weishu.kernelsu"
@@ -121,6 +178,7 @@ android {
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
+            version = nativeCmakeVersion
         }
     }
 
@@ -177,6 +235,10 @@ android {
 }
 
 androidComponents {
+    onVariants {
+        it.sources.jniLibs?.addGeneratedSourceDirectory(buildKPatchNext, BuildKPatchNext::jniOutput)
+        it.sources.assets?.addGeneratedSourceDirectory(buildKPatchNext, BuildKPatchNext::assetOutput)
+    }
     onVariants(selector().withBuildType("release")) {
         it.packaging.resources.excludes.addAll(listOf("META-INF/*.version", "kotlin/**", "**.bin"))
     }

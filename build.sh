@@ -49,6 +49,7 @@ export ORG_GRADLE_PROJECT_KEYSTORE_FILE="$KEYSTORE_FILE"
 export ORG_GRADLE_PROJECT_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
 export ORG_GRADLE_PROJECT_KEY_ALIAS="$KEY_ALIAS"
 export ORG_GRADLE_PROJECT_KEY_PASSWORD="$KEY_PASSWORD"
+export KSU_PACKAGE_NAME="${KSU_PACKAGE_NAME:-$(sed -n 's/^KSU_PACKAGE_NAME=//p' manager/gradle.properties | tr -d '\r')}"
 
 # Find ndk
 if [ -z "$ANDROID_NDK_HOME" ]; then
@@ -94,6 +95,7 @@ build_lkm() {
 
         [ -z "$CONTAINER" ] && echo "Error: No container found." && return 1
         $CONTAINER run --rm --privileged -v "$DIR:/workspace:z" -w /workspace \
+            -e KSU_PACKAGE_NAME -e KSU_EXPECTED_SIZE -e KSU_EXPECTED_HASH \
             ghcr.io/ylarod/ddk-min:$kmi-$DDK_RELEASE /bin/bash -c "
                 set -e
                 git config --global --add safe.directory /workspace
@@ -162,6 +164,37 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Bind the LKM to the certificate used by the final repacked APK.
+if [[ -n "$BUILD_LKM" ]]; then
+    read -r KSU_EXPECTED_SIZE KSU_EXPECTED_HASH < <(
+        LOCAL_CERT_STORE="$KEYSTORE_FILE" LOCAL_CERT_ALIAS="$KEY_ALIAS" LOCAL_CERT_PASS="$KEYSTORE_PASSWORD" python3 - <<'PY'
+import hashlib
+import os
+import subprocess
+from pathlib import Path
+from repack_apk import load_jsonc
+
+config = Path("repack-config.json")
+if config.is_file():
+    signing = load_jsonc(config)["signing"]
+    keystore = signing["keystore_path"]
+    alias = signing["key_alias"]
+    store_pass = signing["keystore_pass"]
+else:
+    keystore = os.environ["LOCAL_CERT_STORE"]
+    alias = os.environ["LOCAL_CERT_ALIAS"]
+    store_pass = os.environ["LOCAL_CERT_PASS"]
+
+certificate = subprocess.check_output(
+    ["keytool", "-exportcert", "-keystore", keystore, "-alias", alias, "-storepass:env", "CERT_STORE_PASS"],
+    env={**os.environ, "CERT_STORE_PASS": store_pass},
+)
+print(hex(len(certificate)), hashlib.sha256(certificate).hexdigest())
+PY
+    )
+    export KSU_EXPECTED_SIZE KSU_EXPECTED_HASH
+fi
+
 declare -A PIDS
 declare -A LOGS
 
@@ -227,7 +260,7 @@ fi
 (
     echo "=== Building manager ==="
     cd "$DIR/manager"
-    ./gradlew aRelease
+    ./gradlew aRelease "-PKSU_PACKAGE_NAME=$KSU_PACKAGE_NAME"
 ) &
 PIDS[manager]=$!
 

@@ -41,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +72,7 @@ import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.bottombar.BottomBar
+import me.weishu.kernelsu.ui.component.bottombar.BottomBarDestination
 import me.weishu.kernelsu.ui.component.bottombar.MainPagerState
 import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
 import me.weishu.kernelsu.ui.component.bottombar.NavigationRailMaterial
@@ -93,6 +95,7 @@ import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScree
 import me.weishu.kernelsu.ui.screen.flash.FlashScreen
 import me.weishu.kernelsu.ui.screen.home.HomePager
 import me.weishu.kernelsu.ui.screen.install.InstallScreen
+import me.weishu.kernelsu.ui.screen.kpm.KpmPager
 import me.weishu.kernelsu.ui.screen.module.ModulePager
 import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoDetailScreen
 import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoScreen
@@ -108,6 +111,7 @@ import me.weishu.kernelsu.ui.theme.LocalColorMode
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBar
 import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBarBlur
+import me.weishu.kernelsu.ui.theme.LocalEnableMaterialFloatingBottomBar
 import me.weishu.kernelsu.ui.theme.LocalEnableNavigationBadge
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
@@ -205,6 +209,7 @@ open class MainActivity : ComponentActivity() {
                 LocalEnableBlur provides uiState.enableBlur,
                 LocalEnableFloatingBottomBar provides uiState.enableFloatingBottomBar,
                 LocalEnableFloatingBottomBarBlur provides uiState.enableFloatingBottomBarBlur,
+                LocalEnableMaterialFloatingBottomBar provides uiState.enableMaterialFloatingBottomBar,
                 LocalEnableNavigationBadge provides uiState.enableNavigationBadge,
                 LocalModuleDescriptionMaxLines provides uiState.moduleDescriptionMaxLines,
                 LocalUiMode provides uiMode,
@@ -275,7 +280,7 @@ open class MainActivity : ComponentActivity() {
                                     moduleViewModel
                                 )
                             }
-                            entry<Route.Install>(swipeDismiss = swipeDismiss) { InstallScreen() }
+                            entry<Route.Install>(swipeDismiss = swipeDismiss) { InstallScreen(openKpm = it.openKpm) }
                             entry<Route.Flash>(swipeDismiss = if (flashBackEnabled) swipeDismiss else NavSwipeDirection.None) { key ->
                                 FlashScreen(
                                     key.flashIt,
@@ -369,7 +374,9 @@ fun MainScreen(
         null
     }
     val scrollAnimation = LocalScrollAnimation.current
-    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { MainPagerConfig.PAGE_COUNT })
+    val pagerState = key(MainPagerConfig.pageCount) {
+        rememberPagerState(initialPage = initialPage, pageCount = { MainPagerConfig.pageCount })
+    }
     val mainPagerState = rememberMainPagerState(
         pagerState = pagerState,
         initialPage = initialPage,
@@ -486,7 +493,7 @@ fun MainScreen(
                             )
                             .then(if (enableFloatingBottomBar && enableFloatingBottomBarBlur) Modifier.layerBackdrop(backdrop) else Modifier),
                         state = mainPagerState.pagerState,
-                        beyondViewportPageCount = if (contentReady) 3 else 0,
+                        beyondViewportPageCount = if (contentReady) MainPagerConfig.pageCount - 1 else 0,
                         overscrollEffect = null,
                         userScrollEnabled = userScrollEnabled && !interceptPagerGestures,
                         pageNestedScrollConnection = if (interceptPagerGestures) {
@@ -594,11 +601,12 @@ fun MainPage(
 ) {
     if (!contentReady && !isCurrentPage) return
 
-    when (page) {
-        0 -> HomePager(navigator, bottomInnerPadding, isCurrentPage)
-        1 -> SuperUserPager(navigator, bottomInnerPadding, isCurrentPage)
-        2 -> ModulePager(bottomInnerPadding, isCurrentPage, moduleViewModel)
-        3 -> SettingPager(navigator, bottomInnerPadding, isCurrentPage)
+    when (BottomBarDestination.entries[page]) {
+        BottomBarDestination.Home -> HomePager(navigator, bottomInnerPadding, isCurrentPage)
+        BottomBarDestination.Kpm -> KpmPager(bottomInnerPadding, isCurrentPage)
+        BottomBarDestination.SuperUser -> SuperUserPager(navigator, bottomInnerPadding, isCurrentPage)
+        BottomBarDestination.Module -> ModulePager(bottomInnerPadding, isCurrentPage, moduleViewModel)
+        BottomBarDestination.Setting -> SettingPager(navigator, bottomInnerPadding, isCurrentPage)
     }
 }
 @Composable

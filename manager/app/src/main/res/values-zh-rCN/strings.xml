@@ -15,6 +15,9 @@
     <string name="home_kernel">内核版本</string>
     <string name="home_manager_version">管理器版本</string>
     <string name="home_fingerprint">系统指纹</string>
+    <string name="home_zygisk_implementation">Zygisk 实现</string>
+    <string name="home_metamodule">元模块</string>
+    <string name="home_module_not_detected">未检测到</string>
     <string name="home_selinux_status">SELinux 状态</string>
     <string name="selinux_status_disabled">被禁用</string>
     <string name="selinux_status_enforcing">强制执行</string>
@@ -136,8 +139,6 @@
     <string name="module_changelog">更新日志</string>
     <string name="settings_kernelsu_toolkit">KernelSU 工具箱</string>
     <string name="settings_kernelsu_toolkit_summary">KernelSU 的附加功能。</string>
-    <string name="settings_kpatch_next">KPatch Next</string>
-    <string name="settings_kpatch_next_summary">KPM 支持的独立实现。</string>
     <string name="settings_profile_template">App Profile 模板</string>
     <string name="settings_profile_template_summary">管理本地和在线的 App Profile 模板</string>
     <string name="app_profile_template_create">创建模板</string>
@@ -293,6 +294,7 @@
     <string name="settings_enable_blur_summary">启用顶栏和底栏的模糊效果</string>
     <string name="settings_floating_bottom_bar">悬浮底栏</string>
     <string name="settings_floating_bottom_bar_summary">使用 Apple 风格的悬浮底栏</string>
+    <string name="settings_material_floating_bottom_bar_summary">使用紧凑的悬浮底栏，仅为当前标签页显示名称</string>
     <string name="settings_enable_glass">液态玻璃</string>
     <string name="settings_enable_glass_summary">启用悬浮底栏的液态玻璃效果</string>
     <string name="show_only_primary_user_apps">只显示主用户应用</string>

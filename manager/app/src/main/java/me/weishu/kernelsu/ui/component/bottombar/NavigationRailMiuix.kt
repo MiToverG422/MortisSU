@@ -102,7 +102,7 @@ internal fun NavigationRailMiuix(
         GlassNavigationRail(
             items = BottomBarDestination.entries.mapIndexed { index, destination ->
                 GlassNavigationItem(
-                    icon = destination.icon,
+                    icon = destination.miuixIcon,
                     label = stringResource(destination.label),
                     badge = rememberNavigationBadge(index, navigationBadge),
                 )

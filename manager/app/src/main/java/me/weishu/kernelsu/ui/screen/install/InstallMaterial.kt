@@ -49,9 +49,11 @@ import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.SegmentedRadioItem
+import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
+import me.weishu.kernelsu.ui.util.KpmImageAction
 import me.weishu.kernelsu.ui.util.LkmSelection
 
 /**
@@ -74,7 +76,7 @@ internal fun InstallScreenMaterial(
             )
         },
         snackbarHost = { SnackBarHost(hostState = snackBarHost, modifier = Modifier.safeDrawingPadding()) },
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+        contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -91,6 +93,43 @@ internal fun InstallScreenMaterial(
                 onSelectBootImage = actions.onSelectBootImage,
                 onSelectAnyKernel = actions.onSelectAnyKernel,
             )
+
+            AnimatedVisibility(
+                visible = uiState.showKpmOptions,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                val kpm = uiState.kpm
+                SegmentedColumn(Modifier.padding(horizontal = 16.dp)) {
+                    item {
+                        SegmentedDropdownItem(
+                            title = stringResource(R.string.kpm),
+                            summary = kpmModeSummary(kpm),
+                            items = KpmImageAction.entries.map { stringResource(it.label) },
+                            selectedIndex = kpm.action.ordinal,
+                            onItemSelected = { actions.onSelectKpmAction(KpmImageAction.entries[it]) },
+                        )
+                    }
+                    item(visible = kpm.showSourceOptions && kpm.showAutoExtract) {
+                        SegmentedSwitchItem(
+                            title = stringResource(R.string.kpm_auto_extract),
+                            summary = kpmAutoExtractSummary(kpm),
+                            checked = kpm.autoExtract,
+                            onCheckedChange = actions.onToggleKpmAutoExtract,
+                        )
+                    }
+                    item(visible = kpm.showSourceOptions && !kpm.fromPackage && !kpm.useAutomaticSource) {
+                        val summary = kpmSelectedImageSummary(kpm)
+                        SegmentedListItem(
+                            onClick = actions.onSelectKpmImage,
+                            enabled = kpm.backend?.canPatch == true,
+                            headlineContent = { Text(stringResource(R.string.kpm_select_image)) },
+                            supportingContent = summary?.let { { Text(it) } },
+                            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                        )
+                    }
+                }
+            }
 
             AnimatedVisibility(
                 visible = uiState.showInstallOptions,
@@ -213,11 +252,38 @@ internal fun InstallScreenMaterial(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                enabled = uiState.installMethod != null,
+                enabled = uiState.canContinue,
                 onClick = actions.onNext
-            ) { Text(stringResource(R.string.install_next)) }
+            ) {
+                val label = if (uiState.installMethod != null) R.string.install_next else uiState.kpm.action.startLabel
+                Text(stringResource(label))
+            }
         }
     }
+}
+
+@Composable
+internal fun kpmModeSummary(kpm: KpmInstallUiState): String {
+    val description = stringResource(R.string.kpm_patch_summary)
+    if (kpm.action == KpmImageAction.FollowKernel) return description
+    val guidance = when {
+        kpm.requireBootTarget -> stringResource(R.string.kpm_boot_target_required)
+        kpm.sameBoot && kpm.backend?.canPatch == false -> kpmAutoExtractSummary(kpm)
+        kpm.ota && kpm.backend?.canAutoExtract == false -> stringResource(R.string.kpm_ota_unavailable)
+        kpm.flashSameBoot && kpm.backend?.canAutoExtract == false -> kpmAutoExtractSummary(kpm)
+        kpm.sameBoot && kpm.ota -> stringResource(R.string.kpm_same_boot_ota)
+        kpm.flashSameBoot -> stringResource(R.string.kpm_same_boot_install)
+        kpm.sameBoot -> stringResource(R.string.kpm_same_boot_export)
+        kpm.ota && kpm.combinesInitBoot -> stringResource(R.string.kpm_ota_install)
+        kpm.combinesInitBoot -> stringResource(R.string.kpm_combined_export)
+        else -> null
+    }
+    val packageSource = if (kpm.fromPackage) {
+        stringResource(R.string.kpm_boot_from_package)
+    } else {
+        null
+    }
+    return listOfNotNull(description, guidance, packageSource).joinToString("\n")
 }
 
 @Composable

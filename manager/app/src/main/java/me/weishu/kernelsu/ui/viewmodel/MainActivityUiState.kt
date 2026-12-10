@@ -11,6 +11,7 @@ data class MainActivityUiState(
     val enableBlur: Boolean,
     val enableFloatingBottomBar: Boolean,
     val enableFloatingBottomBarBlur: Boolean,
+    val enableMaterialFloatingBottomBar: Boolean,
     val enableNavigationBadge: Boolean,
     val enableSwipeDismiss: Boolean,
     val pagerInterceptionMode: Int,

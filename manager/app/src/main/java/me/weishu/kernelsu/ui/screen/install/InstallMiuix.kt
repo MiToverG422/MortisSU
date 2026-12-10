@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -44,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
+import me.weishu.kernelsu.ui.util.KpmImageAction
 import me.weishu.kernelsu.ui.util.LkmSelection
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.overScrollTopAppBar
@@ -74,6 +73,7 @@ import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
 import top.yukonga.miuix.kmp.icon.symbol.ExpandMore1
 import top.yukonga.miuix.kmp.icon.symbol.MoveFile
 import top.yukonga.miuix.kmp.preference.CheckboxPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -133,6 +133,46 @@ internal fun InstallScreenMiuix(
                             onSelectBootImage = actions.onSelectBootImage,
                             onSelectAnyKernel = actions.onSelectAnyKernel,
                         )
+                    }
+                    AnimatedVisibility(
+                        visible = uiState.showKpmOptions,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut(),
+                    ) {
+                        val kpm = uiState.kpm
+                        Card(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                            GlassDropdownPreference(
+                                backdrop = LocalPageBackdrop.current,
+                                title = stringResource(R.string.kpm),
+                                summary = kpmModeSummary(kpm),
+                                items = KpmImageAction.entries.map { stringResource(it.label) },
+                                selectedIndex = kpm.action.ordinal,
+                                onSelectedIndexChange = { actions.onSelectKpmAction(KpmImageAction.entries[it]) },
+                            )
+                            AnimatedVisibility(
+                                visible = kpm.showSourceOptions && kpm.showAutoExtract,
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut(),
+                            ) {
+                                SwitchPreference(
+                                    title = stringResource(R.string.kpm_auto_extract),
+                                    summary = kpmAutoExtractSummary(kpm),
+                                    checked = kpm.autoExtract,
+                                    onCheckedChange = actions.onToggleKpmAutoExtract,
+                                )
+                            }
+                            AnimatedVisibility(
+                                visible = kpm.showSourceOptions && !kpm.fromPackage && !kpm.useAutomaticSource,
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut(),
+                            ) {
+                                BasicComponent(
+                                    title = stringResource(R.string.kpm_select_image),
+                                    summary = kpmSelectedImageSummary(kpm),
+                                    onClick = actions.onSelectKpmImage.takeIf { kpm.backend?.canPatch == true },
+                                )
+                            }
+                        }
                     }
                     AnimatedVisibility(
                         visible = uiState.canSelectPartition,
@@ -244,7 +284,7 @@ internal fun InstallScreenMiuix(
                             }
                         }
                     }
-                    Card(
+                    if (uiState.installMethod != null || uiState.kpm.action == KpmImageAction.FollowKernel) Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 12.dp),
@@ -282,12 +322,13 @@ internal fun InstallScreenMiuix(
                             }
                         }
                     }
+                    val nextLabel = if (uiState.installMethod != null) R.string.install_next else uiState.kpm.action.startLabel
                     TextButton(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 12.dp),
-                        text = stringResource(id = R.string.install_next),
-                        enabled = uiState.installMethod != null,
+                        text = stringResource(nextLabel),
+                        enabled = uiState.canContinue,
                         colors = ButtonDefaults.textButtonColorsPrimary(),
                         onClick = actions.onNext
                     )
@@ -317,7 +358,7 @@ private fun SelectInstallMethod(
         }
     )
     val dialogTitle = stringResource(id = android.R.string.dialog_alert_title)
-    val dialogContent = stringResource(id = R.string.install_inactive_slot_warning)
+    val dialogContent = stringResource(R.string.install_inactive_slot_warning)
 
     val onClick = { option: InstallMethod ->
         when (option) {

@@ -286,8 +286,6 @@
     <string name="tab_info">Informasi</string>
     <string name="settings_kernelsu_toolkit">KernelSU Toolkit</string>
     <string name="settings_kernelsu_toolkit_summary">Alat bantu untuk fitur tambahan KernelSU</string>
-    <string name="settings_kpatch_next">KPatch Next</string>
-    <string name="settings_kpatch_next_summary">Implementasi mandiri dukungan KPM</string>
     <string name="module_shortcut_title">Buat pintasan</string>
     <string name="module_shortcut_name_label">Nama pintasan</string>
     <string name="module_shortcut_icon_pick">Pilih ikon kustom</string>

@@ -178,6 +178,27 @@ enum BootInfo {
         #[arg(short = 'u', long, default_value = "false")]
         ota: bool,
     },
+    /// Extract the decompressed kernel from a boot image to a new file.
+    UnpackKernel { image: PathBuf, output: PathBuf },
+    /// Replace the kernel in a boot image and write the result to a new file.
+    RepackKernel {
+        image: PathBuf,
+        kernel: PathBuf,
+        output: PathBuf,
+    },
+    /// Install prepared init_boot and boot images to the inactive A/B slot.
+    InstallOtaPair {
+        expected_slot_suffix: String,
+        init_boot_img: PathBuf,
+        boot_img: PathBuf,
+    },
+    /// Install a prepared boot image to the expected current or inactive slot.
+    InstallBootImage {
+        expected_slot: String,
+        prepared_boot_img: PathBuf,
+        #[arg(long)]
+        ota: bool,
+    },
 }
 
 #[derive(clap::Subcommand, Debug)]
@@ -808,6 +829,28 @@ pub fn run() -> Result<()> {
                 }
                 return Ok(());
             }
+            BootInfo::UnpackKernel { image, output } => {
+                crate::boot_patch::unpack_kernel(&image, &output)
+            }
+            BootInfo::RepackKernel {
+                image,
+                kernel,
+                output,
+            } => crate::boot_patch::repack_kernel(&image, &kernel, &output),
+            BootInfo::InstallOtaPair {
+                expected_slot_suffix,
+                init_boot_img,
+                boot_img,
+            } => crate::boot_patch::install_ota_pair(
+                &expected_slot_suffix,
+                &init_boot_img,
+                &boot_img,
+            ),
+            BootInfo::InstallBootImage {
+                expected_slot,
+                prepared_boot_img,
+                ota,
+            } => crate::boot_patch::install_boot_image(&expected_slot, &prepared_boot_img, ota),
         },
         Commands::BootRestore(boot_restore) => crate::boot_patch::restore(boot_restore),
         Commands::BootPatchV2(patch) => crate::lkm_image::patch_boot(&patch),

@@ -6,7 +6,9 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,22 +17,18 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.DeveloperBoard
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -55,11 +53,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -83,6 +82,9 @@ import me.weishu.kernelsu.ui.util.getSuperuserCount
 fun HomePagerMaterial(
     state: HomeUiState,
     actions: HomeActions,
+    corePatchVersion: String,
+    zygiskVersion: String,
+    metamoduleVersion: String,
     bottomInnerPadding: Dp,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
@@ -139,7 +141,13 @@ fun HomePagerMaterial(
                 state = state,
                 actions = actions,
             )
-            InfoCard(systemInfo = state.systemInfo)
+            InfoCard(
+                systemInfo = state.systemInfo,
+                corePatchVersion = corePatchVersion,
+                zygiskVersion = zygiskVersion,
+                metamoduleVersion = metamoduleVersion,
+                onCorePatchInstallClick = actions.onCorePatchInstallClick,
+            )
             SupportLinks(onOpenUrl = actions.onOpenUrl)
             Spacer(
                 Modifier.height(
@@ -569,97 +577,79 @@ private fun SupportLinkContent(title: String, description: String) {
     }
 }
 
+private data class HomeInfoItem(
+    val label: String,
+    val value: String,
+    val onClick: (() -> Unit)? = null,
+)
+
 @Composable
 private fun InfoCard(
     systemInfo: SystemInfo,
-    modifier: Modifier = Modifier,
+    corePatchVersion: String,
+    zygiskVersion: String,
+    metamoduleVersion: String,
+    onCorePatchInstallClick: (() -> Unit)? = null,
 ) {
+    val selinuxDisplay = when (systemInfo.selinuxStatus) {
+        "Enforcing" -> stringResource(R.string.selinux_status_enforcing)
+        "Permissive" -> stringResource(R.string.selinux_status_permissive)
+        "Disabled" -> stringResource(R.string.selinux_status_disabled)
+        else -> stringResource(R.string.selinux_status_unknown)
+    }
+    val seccompDisplay = when (systemInfo.seccompStatus) {
+        -1 -> stringResource(R.string.seccomp_status_not_supported)
+        0 -> stringResource(R.string.seccomp_status_disabled)
+        1 -> stringResource(R.string.seccomp_status_strict)
+        2 -> stringResource(R.string.seccomp_status_filter)
+        else -> stringResource(R.string.seccomp_status_unknown)
+    }
+    val manager = HomeInfoItem(stringResource(R.string.home_manager_version), systemInfo.managerVersion)
+    val kernel = HomeInfoItem(stringResource(R.string.home_kernel), systemInfo.kernelVersion)
+    val corePatch = HomeInfoItem(stringResource(R.string.kpm_version), corePatchVersion, onCorePatchInstallClick)
+    val metamodule = HomeInfoItem(stringResource(R.string.home_metamodule), metamoduleVersion)
+    val zygisk = HomeInfoItem(stringResource(R.string.home_zygisk_implementation), zygiskVersion)
+    val device = HomeInfoItem(stringResource(R.string.home_device_model), systemInfo.deviceModel)
+    val fingerprint = HomeInfoItem(stringResource(R.string.home_fingerprint), systemInfo.fingerprint)
+    val securityInfo = listOf(
+        HomeInfoItem(stringResource(R.string.home_selinux_status), selinuxDisplay),
+        HomeInfoItem(stringResource(R.string.home_seccomp_status), seccompDisplay),
+    )
+
     if (LocalClassicUi.current) {
-        ClassicInfoCard(systemInfo, modifier)
-        return
-    }
-    @Composable
-    fun InfoCardItem(
-        icon: ImageVector,
-        label: String,
-        content: String,
-        modifier: Modifier = Modifier,
-    ) {
-        SegmentedListItem(
-            modifier = modifier,
-            headlineContent = { Text(text = label, style = MaterialTheme.typography.bodyLarge) },
-            leadingContent = { Icon(imageVector = icon, contentDescription = label) },
-            supportingContent = {
-                Text(
-                    text = content,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        )
-    }
-
-    val selinuxDisplay = when (systemInfo.selinuxStatus) {
-        "Enforcing" -> stringResource(R.string.selinux_status_enforcing)
-        "Permissive" -> stringResource(R.string.selinux_status_permissive)
-        "Disabled" -> stringResource(R.string.selinux_status_disabled)
-        else -> stringResource(R.string.selinux_status_unknown)
-    }
-    val seccompDisplay = when (systemInfo.seccompStatus) {
-        -1 -> stringResource(R.string.seccomp_status_not_supported)
-        0 -> stringResource(R.string.seccomp_status_disabled)
-        1 -> stringResource(R.string.seccomp_status_strict)
-        2 -> stringResource(R.string.seccomp_status_filter)
-        else -> stringResource(R.string.seccomp_status_unknown)
-    }
-
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(13.dp),
-    ) {
-        SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
-            item {
-                InfoCardItem(
-                    icon = Icons.Filled.Tag,
-                    label = stringResource(R.string.home_manager_version),
-                    content = systemInfo.managerVersion,
-                )
-            }
-            item {
-                InfoCardItem(
-                    icon = Icons.Filled.DeveloperBoard,
-                    label = stringResource(R.string.home_kernel),
-                    content = systemInfo.kernelVersion,
-                )
-            }
-            item {
-                InfoCardItem(
-                    icon = Icons.Filled.Smartphone,
-                    label = stringResource(R.string.home_device_model),
-                    content = systemInfo.deviceModel,
-                )
-            }
-            item {
-                InfoCardItem(
-                    icon = Icons.Filled.Fingerprint,
-                    label = stringResource(R.string.home_fingerprint),
-                    content = systemInfo.fingerprint,
+        TonalCard(modifier = Modifier.fillMaxWidth()) {
+            val items = listOf(kernel, corePatch, metamodule, zygisk, device, manager, fingerprint) + securityInfo
+            items.forEach { info ->
+                val action = if (info.onClick != null) {
+                    Modifier.clickable(
+                        onClickLabel = stringResource(R.string.kpm_patch),
+                        onClick = info.onClick,
+                    )
+                } else {
+                    Modifier
+                }
+                HomeInfoRow(
+                    item = info,
+                    modifier = action.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
                 )
             }
         }
-        SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            HomeInfoGroup(listOf(manager, kernel, corePatch, metamodule, zygisk, device, fingerprint))
+            HomeInfoGroup(securityInfo)
+        }
+    }
+}
+
+@Composable
+private fun HomeInfoGroup(items: List<HomeInfoItem>) {
+    SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
+        items.forEach { info ->
             item {
-                InfoCardItem(
-                    icon = Icons.Filled.Security,
-                    label = stringResource(R.string.home_selinux_status),
-                    content = selinuxDisplay,
-                )
-            }
-            item {
-                InfoCardItem(
-                    icon = Icons.Filled.FilterList,
-                    label = stringResource(R.string.home_seccomp_status),
-                    content = seccompDisplay,
+                SegmentedListItem(
+                    onClick = info.onClick,
+                    headlineContent = { HomeInfoRow(info) },
                 )
             }
         }
@@ -667,49 +657,32 @@ private fun InfoCard(
 }
 
 @Composable
-private fun ClassicInfoCard(
-    systemInfo: SystemInfo,
-    modifier: Modifier = Modifier,
-) {
-    val selinuxDisplay = when (systemInfo.selinuxStatus) {
-        "Enforcing" -> stringResource(R.string.selinux_status_enforcing)
-        "Permissive" -> stringResource(R.string.selinux_status_permissive)
-        "Disabled" -> stringResource(R.string.selinux_status_disabled)
-        else -> stringResource(R.string.selinux_status_unknown)
-    }
-    val seccompDisplay = when (systemInfo.seccompStatus) {
-        -1 -> stringResource(R.string.seccomp_status_not_supported)
-        0 -> stringResource(R.string.seccomp_status_disabled)
-        1 -> stringResource(R.string.seccomp_status_strict)
-        2 -> stringResource(R.string.seccomp_status_filter)
-        else -> stringResource(R.string.seccomp_status_unknown)
-    }
-    TonalCard(modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+private fun HomeInfoRow(item: HomeInfoItem, modifier: Modifier = Modifier) {
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
+    ) {
+        val titleMaxWidth = maxWidth * 0.38f
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ClassicInfoCardItem(stringResource(R.string.home_kernel), systemInfo.kernelVersion)
-            ClassicInfoCardItem(stringResource(R.string.home_device_model), systemInfo.deviceModel)
-            ClassicInfoCardItem(stringResource(R.string.home_manager_version), systemInfo.managerVersion)
-            ClassicInfoCardItem(stringResource(R.string.home_fingerprint), systemInfo.fingerprint)
-            ClassicInfoCardItem(stringResource(R.string.home_selinux_status), selinuxDisplay)
-            ClassicInfoCardItem(stringResource(R.string.home_seccomp_status), seccompDisplay)
+            Text(
+                text = item.label,
+                modifier = Modifier.widthIn(max = titleMaxWidth),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = item.value,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.End,
+            )
         }
-    }
-}
-
-@Composable
-private fun ClassicInfoCardItem(label: String, content: String) {
-    Column {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Text(
-            content,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -783,7 +756,12 @@ private fun HomeScreenPreviewContent(
                 ),
                 actions = actions
             )
-            InfoCard(previewSystemInfo.copy(selinuxStatus = selinuxStatus))
+            InfoCard(
+                systemInfo = previewSystemInfo.copy(selinuxStatus = selinuxStatus),
+                corePatchVersion = "0.13.5",
+                zygiskVersion = "Zygisk Next 1.2.3",
+                metamoduleVersion = "Meta Overlayfs 1.0.0",
+            )
             SupportLinks(onOpenUrl = {})
         }
     }

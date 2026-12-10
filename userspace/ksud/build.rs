@@ -233,9 +233,10 @@ fn main() {
             (0, "0.0.0".to_string())
         }
     };
-    if env::var("KSU_PACKAGE_NAME").is_err() {
-        println!("cargo:rustc-env=KSU_PACKAGE_NAME=com.kowx712.supermanager");
-    }
+    let package_name =
+        env::var("KSU_PACKAGE_NAME").unwrap_or_else(|_| "org.mitoverg.mortissu".to_string());
+    println!("cargo:rerun-if-env-changed=KSU_PACKAGE_NAME");
+    println!("cargo:rustc-env=KSU_PACKAGE_NAME={package_name}");
     println!("cargo:rustc-env=VERSION_CODE={code}");
     println!("cargo:rustc-env=VERSION_NAME={name}");
 

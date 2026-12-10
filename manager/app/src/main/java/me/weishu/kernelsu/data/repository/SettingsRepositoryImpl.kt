@@ -38,6 +38,10 @@ class SettingsRepositoryImpl : SettingsRepository {
         ksuApp.getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE)
     }
 
+    override var autoExtractKpmBoot: Boolean
+        get() = prefs.getBoolean("auto_extract_kpm_boot", false)
+        set(value) = prefs.edit { putBoolean("auto_extract_kpm_boot", value) }
+
     override var uiMode: String
         get() = prefs.getString("ui_mode", UiMode.DEFAULT_VALUE) ?: UiMode.DEFAULT_VALUE
         set(value) = prefs.edit { putString("ui_mode", value) }
@@ -109,6 +113,10 @@ class SettingsRepositoryImpl : SettingsRepository {
     override var enableFloatingBottomBarBlur: Boolean
         get() = prefs.getBoolean("enable_floating_bottom_bar_blur", false)
         set(value) = prefs.edit { putBoolean("enable_floating_bottom_bar_blur", value) }
+
+    override var enableMaterialFloatingBottomBar: Boolean
+        get() = prefs.getBoolean("enable_material_floating_bottom_bar", false)
+        set(value) = prefs.edit { putBoolean("enable_material_floating_bottom_bar", value) }
 
     override var enableNavigationBadge: Boolean
         get() = prefs.getBoolean("enable_navigation_badge", true)

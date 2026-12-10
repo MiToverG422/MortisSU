@@ -287,7 +287,11 @@ private fun AboutContent(
                     },
             ) {
                 Image(
-                    modifier = Modifier.requiredSize(140.dp),
+                    modifier = if (state.appIconRes == R.drawable.ic_mortissu_art) {
+                        Modifier.matchParentSize()
+                    } else {
+                        Modifier.requiredSize(140.dp)
+                    },
                     painter = painterResource(id = state.appIconRes),
                     contentDescription = null,
                 )

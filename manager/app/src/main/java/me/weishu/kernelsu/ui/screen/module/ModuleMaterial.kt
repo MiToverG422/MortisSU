@@ -108,6 +108,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -139,6 +140,7 @@ import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
+import me.weishu.kernelsu.ui.theme.LocalEnableOfficialLauncher
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.util.AppInfo
 import me.weishu.kernelsu.ui.util.reboot
@@ -601,7 +603,11 @@ private fun ModuleShortcutSheet(
                     Image(
                         painter = AppInfo.appIconForeground(),
                         contentDescription = null,
-                        contentScale = FixedScale(1.5f)
+                        contentScale = if (LocalEnableOfficialLauncher.current) {
+                            FixedScale(1.5f)
+                        } else {
+                            ContentScale.Fit
+                        }
                     )
                 }
             }

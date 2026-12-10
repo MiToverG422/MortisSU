@@ -6,8 +6,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -18,11 +20,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircleOutline
@@ -33,12 +37,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -76,18 +81,12 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.BookCourseSchedule
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
-import top.yukonga.miuix.kmp.icon.symbol.Filter
-import top.yukonga.miuix.kmp.icon.symbol.FingerprintFacePassword
-import top.yukonga.miuix.kmp.icon.symbol.PhoneBackupRestore
-import top.yukonga.miuix.kmp.icon.symbol.Processor
-import top.yukonga.miuix.kmp.icon.symbol.Security2
-import top.yukonga.miuix.kmp.icon.symbol.Tags
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
+import top.yukonga.miuix.kmp.theme.MiuixTheme.textStyles
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
@@ -95,6 +94,9 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 fun HomePagerMiuix(
     state: HomeUiState,
     actions: HomeActions,
+    corePatchVersion: String,
+    zygiskVersion: String,
+    metamoduleVersion: String,
     bottomInnerPadding: Dp,
 ) {
     val scrollBehavior = MiuixScrollBehavior()
@@ -171,6 +173,10 @@ fun HomePagerMiuix(
                         )
                         InfoCard(
                             systemInfo = state.systemInfo,
+                            corePatchVersion = corePatchVersion,
+                            zygiskVersion = zygiskVersion,
+                            metamoduleVersion = metamoduleVersion,
+                            onCorePatchInstallClick = actions.onCorePatchInstallClick,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         SupportLinks(
@@ -476,41 +482,55 @@ private fun SupportLinks(
 @Composable
 private fun InfoCard(
     systemInfo: SystemInfo,
+    corePatchVersion: String,
+    zygiskVersion: String,
+    metamoduleVersion: String,
+    onCorePatchInstallClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     @Composable
     fun InfoText(
-        icon: ImageVector,
         title: String,
         content: String,
-        bottomPadding: Dp = 24.dp
+        onClick: (() -> Unit)? = null,
     ) {
-        Row(
+        val action = if (onClick != null) {
+            Modifier.clickable(
+                onClickLabel = stringResource(R.string.kpm_patch),
+                role = Role.Button,
+                onClick = onClick,
+            )
+        } else {
+            Modifier
+        }
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = bottomPadding),
-            verticalAlignment = Alignment.CenterVertically,
+                .then(action)
+                .padding(horizontal = 16.dp),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
+            val titleMaxWidth = maxWidth * 0.38f
+            Row(
                 modifier = Modifier
-                    .padding(end = 12.dp)
-                    .size(24.dp),
-                tint = colorScheme.onSurface,
-            )
-            Column {
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .padding(vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = title,
-                    fontSize = MiuixTheme.textStyles.headline1.fontSize,
+                    modifier = Modifier.widthIn(max = titleMaxWidth),
+                    fontSize = textStyles.headline1.fontSize,
                     fontWeight = FontWeight.Medium,
-                    color = colorScheme.onSurface,
+                    color = colorScheme.onSurfaceVariantSummary,
                 )
                 Text(
                     text = content,
-                    fontSize = MiuixTheme.textStyles.body2.fontSize,
-                    color = colorScheme.onSurfaceVariantSummary,
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.weight(1f),
+                    fontSize = textStyles.body2.fontSize,
+                    color = colorScheme.onSurface,
+                    textAlign = TextAlign.End,
                 )
             }
         }
@@ -535,44 +555,45 @@ private fun InfoCard(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                InfoText(
-                    icon = MiuixIcons.Symbol.Tags.toImageVector(weight = SymbolWeights.Medium),
-                    title = stringResource(R.string.home_manager_version),
-                    content = systemInfo.managerVersion,
-                )
-                InfoText(
-                    icon = MiuixIcons.Symbol.Processor.toImageVector(weight = SymbolWeights.Medium),
-                    title = stringResource(R.string.home_kernel),
-                    content = systemInfo.kernelVersion,
-                )
-                InfoText(
-                    icon = MiuixIcons.Symbol.PhoneBackupRestore.toImageVector(weight = SymbolWeights.Medium),
-                    title = stringResource(R.string.home_device_model),
-                    content = systemInfo.deviceModel,
-                )
-                InfoText(
-                    icon = MiuixIcons.Symbol.FingerprintFacePassword.toImageVector(weight = SymbolWeights.Regular),
-                    title = stringResource(R.string.home_fingerprint),
-                    content = systemInfo.fingerprint,
-                    bottomPadding = 0.dp,
-                )
-            }
+            InfoText(
+                title = stringResource(R.string.home_manager_version),
+                content = systemInfo.managerVersion,
+            )
+            InfoText(
+                title = stringResource(R.string.home_kernel),
+                content = systemInfo.kernelVersion,
+            )
+            InfoText(
+                title = stringResource(R.string.kpm_version),
+                content = corePatchVersion,
+                onClick = onCorePatchInstallClick,
+            )
+            InfoText(
+                title = stringResource(R.string.home_metamodule),
+                content = metamoduleVersion,
+            )
+            InfoText(
+                title = stringResource(R.string.home_zygisk_implementation),
+                content = zygiskVersion,
+            )
+            InfoText(
+                title = stringResource(R.string.home_device_model),
+                content = systemInfo.deviceModel,
+            )
+            InfoText(
+                title = stringResource(R.string.home_fingerprint),
+                content = systemInfo.fingerprint,
+            )
         }
         Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                InfoText(
-                    icon = MiuixIcons.Symbol.Security2.toImageVector(weight = SymbolWeights.Medium),
-                    title = stringResource(R.string.home_selinux_status),
-                    content = selinuxDisplay,
-                )
-                InfoText(
-                    icon = MiuixIcons.Symbol.Filter.toImageVector(weight = SymbolWeights.Medium),
-                    title = stringResource(R.string.home_seccomp_status),
-                    content = seccompDisplay,
-                    bottomPadding = 0.dp,
-                )
-            }
+            InfoText(
+                title = stringResource(R.string.home_selinux_status),
+                content = selinuxDisplay,
+            )
+            InfoText(
+                title = stringResource(R.string.home_seccomp_status),
+                content = seccompDisplay,
+            )
         }
     }
 }
@@ -650,6 +671,9 @@ private fun HomeScreenPreviewContent(
             )
             InfoCard(
                 systemInfo = previewSystemInfo.copy(selinuxStatus = selinuxStatus),
+                corePatchVersion = "0.13.5",
+                zygiskVersion = "Zygisk Next 1.2.3",
+                metamoduleVersion = "meta-overlayfs 1.0.0",
                 modifier = Modifier.fillMaxWidth(),
             )
             SupportLinks(

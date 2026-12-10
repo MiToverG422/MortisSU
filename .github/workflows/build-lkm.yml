@@ -18,6 +18,19 @@ on:
         default: ''
         type: string
   workflow_dispatch:
+    inputs:
+      package_name:
+        description: 'Manager package name (defaults to MortisSU)'
+        required: false
+        type: string
+      expected_size:
+        description: 'Size of the Manager signing certificate in DER format'
+        required: false
+        type: string
+      expected_hash:
+        description: 'SHA-256 of the Manager signing certificate in DER format'
+        required: false
+        type: string
 jobs:
   build-lkm:
     strategy:

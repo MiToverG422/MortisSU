@@ -16,6 +16,9 @@
     <string name="home_kernel">Kernel version</string>
     <string name="home_manager_version">Manager version</string>
     <string name="home_fingerprint">Fingerprint</string>
+    <string name="home_zygisk_implementation">Zygisk implementation</string>
+    <string name="home_metamodule">Metamodule</string>
+    <string name="home_module_not_detected">Not detected</string>
     <string name="home_selinux_status">SELinux status</string>
     <string name="selinux_status_disabled">Disabled</string>
     <string name="selinux_status_enforcing">Enforcing</string>
@@ -152,8 +155,6 @@
     <string name="module_changelog">Changelog</string>
     <string name="settings_kernelsu_toolkit">KernelSU Toolkit</string>
     <string name="settings_kernelsu_toolkit_summary">Utility tool for KernelSU extra feature.</string>
-    <string name="settings_kpatch_next">KPatch Next</string>
-    <string name="settings_kpatch_next_summary">Standalone implementation of KPM support.</string>
     <string name="settings_profile_template">App Profile template</string>
     <string name="settings_profile_template_summary">Manage local and online template of App Profile.</string>
     <string name="app_profile_template_create">Create template</string>
@@ -314,6 +315,7 @@
     <string name="settings_enable_blur_summary">Enable blur effect for top and bottom bars.</string>
     <string name="settings_floating_bottom_bar">Floating bottom bar</string>
     <string name="settings_floating_bottom_bar_summary">Use Apple style floating bottom bar.</string>
+    <string name="settings_material_floating_bottom_bar_summary">Show a compact bottom bar with a label for the selected tab.</string>
     <string name="settings_enable_glass">Liquid glass</string>
     <string name="settings_enable_glass_summary">Enable liquid glass effect for floating bottom bar.</string>
     <string name="show_only_primary_user_apps">Show only primary user apps</string>

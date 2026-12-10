@@ -5,9 +5,13 @@ import android.content.SharedPreferences
 import android.os.Build
 import android.os.SystemClock
 import android.system.Os
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +20,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.Natives
+import me.weishu.kernelsu.data.model.Module
+import me.weishu.kernelsu.data.repository.ModuleRepository
+import me.weishu.kernelsu.data.repository.ModuleRepositoryImpl
 import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.R
@@ -24,19 +31,30 @@ import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.screen.home.HomeUiState
 import me.weishu.kernelsu.ui.screen.home.SystemInfo
 import me.weishu.kernelsu.ui.screen.home.getManagerVersion
+import me.weishu.kernelsu.ui.util.KpmBackend
 import me.weishu.kernelsu.ui.util.checkNewVersion
+import me.weishu.kernelsu.ui.util.getKpmBackend
 import me.weishu.kernelsu.ui.util.getSELinuxStatusRaw
 import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
 import me.weishu.kernelsu.ui.util.resolveDeviceName
 import me.weishu.kernelsu.ui.util.rootAvailable
 
+internal data class HomeComponentVersions(
+    val corePatch: KpmBackend?,
+    val zygisk: String?,
+    val metamodule: String?,
+)
+
 class HomeViewModel(
-    private val settingsRepo: SettingsRepository = SettingsRepositoryImpl()
+    private val settingsRepo: SettingsRepository = SettingsRepositoryImpl(),
+    private val moduleRepo: ModuleRepository = ModuleRepositoryImpl(),
 ) : ViewModel() {
 
     private companion object {
         const val UPDATE_CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
         const val UPDATE_RETRY_INTERVAL_MILLIS = 5 * 60 * 1_000L
+        // Zygisk Next and NeoZygisk share the same module ID.
+        val zygiskImplementationIds = setOf("zygisksu", "rezygisk")
     }
 
     private val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -50,6 +68,9 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(buildState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+    private val _componentVersions = MutableStateFlow<HomeComponentVersions?>(null)
+    internal val componentVersions = _componentVersions.asStateFlow()
+    private var componentVersionsJob: Job? = null
     private var updateCheckInProgress = false
     private var nextUpdateCheckAt = 0L
 
@@ -63,6 +84,7 @@ class HomeViewModel(
     }
 
     fun refresh() {
+        refreshComponentVersions()
         viewModelScope.launch {
             val baseState = withContext(Dispatchers.IO) { buildState() }
             _uiState.update { baseState.copy(latestVersionInfo = it.latestVersionInfo) }
@@ -84,6 +106,39 @@ class HomeViewModel(
                 updateCheckInProgress = false
             }
         }
+    }
+
+    private fun refreshComponentVersions() {
+        if (componentVersionsJob?.isActive == true) return
+        componentVersionsJob = viewModelScope.launch {
+            val modules = async {
+                if (!_uiState.value.isRootAvailable) return@async emptyList()
+                moduleRepo.getModules().getOrNull().orEmpty().filter { it.enabled && !it.remove }
+            }
+            val corePatch = try {
+                getKpmBackend(checkAutoExtract = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("HomeViewModel", "Failed to read the kernel patch version", e)
+                null
+            }
+            val enabledModules = modules.await()
+            _componentVersions.value = HomeComponentVersions(
+                corePatch = corePatch,
+                zygisk = enabledModules.filter { it.id in zygiskImplementationIds }
+                    .sortedBy { it.id }
+                    .joinToString("\n") { it.nameAndVersion() }
+                    .ifEmpty { null },
+                metamodule = enabledModules.firstOrNull { it.metamodule }?.nameAndVersion(),
+            )
+        }
+    }
+
+    private fun Module.nameAndVersion(): String {
+        val displayName = name.trim().ifEmpty { id }
+        val displayVersion = version.trim()
+        return if (displayVersion.isEmpty()) displayName else "$displayName $displayVersion"
     }
 
     private fun buildState(): HomeUiState {

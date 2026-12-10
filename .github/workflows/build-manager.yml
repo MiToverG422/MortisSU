@@ -71,26 +71,40 @@ jobs:
 
           echo "keystore=$(base64 -w 0 pr-key.jks)" >> $GITHUB_OUTPUT
 
-      - name: Extract certificate hash and size
-        if: github.event_name == 'pull_request'
+      - name: Extract manager certificate hash and size
         id: extract
         env:
-          STORE_PASS: ${{ steps.gen.outputs.keystore_password }}
+          PR_STORE_PASS: ${{ steps.gen.outputs.keystore_password }}
+          RELEASE_KEYSTORE: ${{ github.event_name != 'pull_request' && secrets.KEYSTORE || '' }}
+          RELEASE_KEY_ALIAS: ${{ github.event_name != 'pull_request' && secrets.KEY_ALIAS || '' }}
+          RELEASE_STORE_PASS: ${{ github.event_name != 'pull_request' && secrets.KEYSTORE_PASSWORD || '' }}
         run: |
-          # Export DER certificate
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            CERT_KEYSTORE=pr-key.jks
+            CERT_ALIAS=pr-key
+            export CERT_STORE_PASS="$PR_STORE_PASS"
+          else
+            test -n "$RELEASE_KEYSTORE"
+            CERT_KEYSTORE="$RUNNER_TEMP/manager.jks"
+            printf '%s' "$RELEASE_KEYSTORE" | base64 -d > "$CERT_KEYSTORE"
+            CERT_ALIAS="$RELEASE_KEY_ALIAS"
+            export CERT_STORE_PASS="$RELEASE_STORE_PASS"
+          fi
+
+          CERT_PATH="$RUNNER_TEMP/manager-cert.der"
           keytool -exportcert \
-            -alias pr-key \
-            -keystore pr-key.jks \
-            -storepass "$STORE_PASS" \
-            -file pr-cert.der
+            -alias "$CERT_ALIAS" \
+            -keystore "$CERT_KEYSTORE" \
+            -storepass:env CERT_STORE_PASS \
+            -file "$CERT_PATH"
 
           # Calculate size in hex
-          SIZE_DEC=$(stat -c%s pr-cert.der)
+          SIZE_DEC=$(stat -c%s "$CERT_PATH")
           SIZE_HEX=$(printf '0x%04x' "$SIZE_DEC")
           echo "expected_size=$SIZE_HEX" >> $GITHUB_OUTPUT
 
           # Calculate SHA256 hash
-          HASH=$(sha256sum pr-cert.der | awk '{print $1}')
+          HASH=$(sha256sum "$CERT_PATH" | awk '{print $1}')
           echo "expected_hash=$HASH" >> $GITHUB_OUTPUT
 
           echo "Certificate size: $SIZE_HEX ($SIZE_DEC bytes)"

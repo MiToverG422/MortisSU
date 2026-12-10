@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
@@ -99,6 +100,7 @@ import me.weishu.kernelsu.ui.component.miuix.GlassSearchButton
 import me.weishu.kernelsu.ui.component.miuix.SearchPager
 import me.weishu.kernelsu.ui.component.miuix.searchPageModifier
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
+import me.weishu.kernelsu.ui.theme.LocalEnableOfficialLauncher
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.ui.util.AppInfo
@@ -558,7 +560,11 @@ private fun ModuleShortcutDialog(
                         Image(
                             painter = AppInfo.appIconForeground(),
                             contentDescription = null,
-                            contentScale = FixedScale(1.5f)
+                            contentScale = if (LocalEnableOfficialLauncher.current) {
+                                FixedScale(1.5f)
+                            } else {
+                                ContentScale.Fit
+                            }
                         )
                     }
                 }

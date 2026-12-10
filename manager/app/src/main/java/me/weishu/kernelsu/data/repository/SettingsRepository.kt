@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.data.repository
 
 interface SettingsRepository {
+    var autoExtractKpmBoot: Boolean
     var uiMode: String
     var checkUpdate: Boolean
     var checkModuleUpdate: Boolean
@@ -19,6 +20,7 @@ interface SettingsRepository {
     var enableBlur: Boolean
     var enableFloatingBottomBar: Boolean
     var enableFloatingBottomBarBlur: Boolean
+    var enableMaterialFloatingBottomBar: Boolean
     var enableNavigationBadge: Boolean
     var navigationRailExpanded: Boolean
     var pageScale: Float

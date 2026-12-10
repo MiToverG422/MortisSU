@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -81,7 +82,11 @@ fun AboutScreenMaterial(
                         Image(
                             painter = painterResource(id = state.appIconRes),
                             contentDescription = null,
-                            contentScale = FixedScale(1f)
+                            contentScale = if (state.appIconRes == R.drawable.ic_mortissu_art) {
+                                ContentScale.Fit
+                            } else {
+                                FixedScale(1f)
+                            }
                         )
                     }
                     Text(

@@ -180,13 +180,10 @@ KSU_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm6
 $(info -- KSU_NEW_DCACHE_FLUSH: $(KSU_NEW_DCACHE_FLUSH))
 
 KSU_IS_PR_BUILD ?= 0
-ifeq ($(KSU_IS_PR_BUILD),0)
-KSU_PACKAGE_NAME ?= com.kowx712.supermanager
-else
-KSU_PACKAGE_NAME ?= com.kowx712.supermanager
-endif
-KSU_EXPECTED_SIZE ?= 0x375
-KSU_EXPECTED_HASH ?= 484fcba6e6c43b1fb09700633bf2fb4758f13cb0b2f4457b80d075084b26c588
+KSU_PACKAGE_NAME ?= org.mitoverg.mortissu
+# Builds without a signing certificate have no trusted Manager.
+KSU_EXPECTED_SIZE ?= 0
+KSU_EXPECTED_HASH ?=
 
 $(info -- KernelSU Manager package name: $(KSU_PACKAGE_NAME))
 $(info -- KernelSU Manager signature size: $(KSU_EXPECTED_SIZE))

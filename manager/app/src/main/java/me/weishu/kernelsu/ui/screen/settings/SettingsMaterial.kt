@@ -177,7 +177,7 @@ fun SettingPagerMaterial(
                 )
             }
 
-            if (uiState.isToolkitInstalled || uiState.isKpatchNextInstalled) KsuIsValid {
+            if (uiState.isToolkitInstalled) KsuIsValid {
                 SegmentedColumn(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
                     content = buildList {
@@ -192,27 +192,6 @@ fun SettingPagerMaterial(
                                     Icon(
                                         Icons.Filled.Build,
                                         stringResource(R.string.settings_kernelsu_toolkit)
-                                    )
-                                },
-                                trailingContent = {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                        null
-                                    )
-                                }
-                            )
-                        }
-                        if (uiState.isKpatchNextInstalled) add {
-                            SegmentedListItem(
-                                onClick = {
-                                    actions.onOpenWebUi("KPatch-Next", "KPatch-Next")
-                                },
-                                headlineContent = { Text(stringResource(R.string.settings_kpatch_next)) },
-                                supportingContent = { Text(stringResource(R.string.settings_kpatch_next_summary)) },
-                                leadingContent = {
-                                    Icon(
-                                        Icons.Filled.Build,
-                                        stringResource(R.string.settings_kpatch_next)
                                     )
                                 },
                                 trailingContent = {

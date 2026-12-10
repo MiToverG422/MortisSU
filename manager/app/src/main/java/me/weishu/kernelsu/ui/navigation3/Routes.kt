@@ -68,7 +68,7 @@ sealed interface Route : NavKey, Parcelable {
 
     @Parcelize
     @Serializable
-    data object Install : Route
+    data class Install(val openKpm: Boolean = false) : Route
 
     @Parcelize
     @Serializable
