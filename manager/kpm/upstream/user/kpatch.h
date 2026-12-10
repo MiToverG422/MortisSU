@@ -16,6 +16,9 @@ extern "C"
 #endif
 
     uint32_t version();
+#ifdef MORTISSU_KPM_RELEASE
+    int mortis_kpm_version(void);
+#endif
 
     void hello();
     void kpv();

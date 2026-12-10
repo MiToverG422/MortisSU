@@ -1,5 +1,10 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(MortisKpm LANGUAGES C)
+project(MortisKpm VERSION 0.1.0 LANGUAGES C)
+
+if(PROJECT_VERSION_MAJOR GREATER 255 OR PROJECT_VERSION_MINOR GREATER 255 OR PROJECT_VERSION_PATCH GREATER 255)
+    message(FATAL_ERROR "MortisSU KPM version components must fit in one byte")
+endif()
+math(EXPR mortis_release "(${PROJECT_VERSION_MAJOR} << 16) | (${PROJECT_VERSION_MINOR} << 8) | ${PROJECT_VERSION_PATCH}")
 
 set(upstream "${CMAKE_CURRENT_SOURCE_DIR}/upstream")
 set(native_dir "${KPM_JNI_DIR}/${ANDROID_ABI}")
@@ -7,6 +12,7 @@ set(asset_dir "${KPM_ASSET_DIR}/kpatch-next")
 file(MAKE_DIRECTORY "${native_dir}" "${asset_dir}")
 configure_file("${upstream}/LICENSE" "${asset_dir}/LICENSE" COPYONLY)
 configure_file(SOURCE.txt "${asset_dir}/SOURCE.txt" COPYONLY)
+file(CONFIGURE OUTPUT "${asset_dir}/VERSION" CONTENT "${PROJECT_VERSION}\n")
 configure_file("${upstream}/kernel/include/preset.h" preset.h COPYONLY)
 
 add_executable(kptools
@@ -23,8 +29,8 @@ add_executable(kpatch
     upstream/user/main.c upstream/user/kpatch.c upstream/user/kpm.c
     upstream/user/kpextension.c upstream/user/rehook.c
 )
-target_include_directories(kpatch PRIVATE "${upstream}/kernel/patch/include")
-target_compile_definitions(kpatch PRIVATE ANDROID)
+target_include_directories(kpatch PRIVATE "${upstream}/kernel/patch/include" "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_definitions(kpatch PRIVATE ANDROID MORTISSU_KPM_RELEASE=${mortis_release})
 set_target_properties(kpatch PROPERTIES OUTPUT_NAME libmortis_kpatch SUFFIX .so RUNTIME_OUTPUT_DIRECTORY "${native_dir}")
 
 # The boot payload is freestanding AArch64. The Android toolchain is used only
@@ -60,11 +66,12 @@ foreach(src IN LISTS payload_sources patch_sources)
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${obj_dir}"
         COMMAND "${CMAKE_C_COMPILER}" --target=aarch64-none-elf -nostdinc -fno-builtin
             -mgeneral-regs-only -fno-stack-protector -std=gnu11 ${opt}
+            "-DMORTISSU_KPM_RELEASE=${mortis_release}" "-I${CMAKE_CURRENT_SOURCE_DIR}"
             "-I${kernel}" "-I${kernel}/include" "-I${kernel}/patch/include"
             "-I${kernel}/linux" "-I${kernel}/linux/include"
             "-I${kernel}/linux/arch/arm64/include" "-I${kernel}/linux/tools/arch/arm64/include"
             -c "${kernel}/${src}" -o "${payload_build}/${obj}"
-        DEPENDS "${kernel}/${src}" ${payload_headers} "${upstream}/version"
+        DEPENDS "${kernel}/${src}" ${payload_headers} "${upstream}/version" mortis_version.h
         VERBATIM
     )
     list(APPEND payload_objects "${payload_build}/${obj}")

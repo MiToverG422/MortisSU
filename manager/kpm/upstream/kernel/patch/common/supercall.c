@@ -35,6 +35,10 @@
 
 #include <linux/umh.h>
 
+#ifdef MORTISSU_KPM_RELEASE
+#include "mortis_version.h"
+#endif
+
 static long call_bootlog()
 {
     print_bootlog();
@@ -150,6 +154,10 @@ static long supercall(long cmd, long arg1, long arg2, long arg3, long arg4)
     case SUPERCALL_KLOG:
         return call_klog((const char *__user)arg1);
     case SUPERCALL_KERNELPATCH_VER:
+#ifdef MORTISSU_KPM_RELEASE
+        if ((uint64_t)arg1 == MORTISSU_KPM_VERSION_TAG)
+            return MORTISSU_KPM_VERSION_TAG | MORTISSU_KPM_RELEASE;
+#endif
         return kpver;
     case SUPERCALL_KERNEL_VER:
         return kver;

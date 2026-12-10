@@ -24,6 +24,9 @@ internal val kpatchClient: File
 internal val kptools: File
     get() = File(ksuApp.applicationInfo.nativeLibraryDir, "libmortis_kptools.so")
 private const val KPIMG_ASSET = "kpatch-next/kpimg"
+private const val KPM_VERSION_ASSET = "kpatch-next/VERSION"
+private const val MORTIS_VERSION_PREFIX = "mortis_kpm_version="
+private val mortisVersionPattern = Regex("[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}")
 
 enum class KpmImageAction {
     FollowKernel,
@@ -51,6 +54,7 @@ internal data class KpmBackend(
 internal data class KpmImageInfo(
     val patched: Boolean,
     val embeddedModules: List<String>,
+    val mortisVersion: String?,
 )
 
 internal fun Shell.kpmQuery(cmd: String): Shell.Result = newJob()
@@ -76,18 +80,23 @@ internal suspend fun getKpmBackend(checkAutoExtract: Boolean = true, ota: Boolea
     val backend = shell.probeKpmBackend(checkAutoExtract, ota)
     if (backend.status != KpmStatus.Active) return@withContext backend
 
-    val result = shell.kpmQuery("${kpatchClient.path.shellQuote()} kpver")
-    if (!result.isSuccess) return@withContext backend
+    val client = kpatchClient.path.shellQuote()
+    val mortisVersion = shell.kpmQuery("$client mortisver").readPackedKpmVersion()
+    val version = mortisVersion?.let { "MortisSU KPM $it" }
+        ?: shell.kpmQuery("$client kpver").readPackedKpmVersion()
+    backend.copy(version = version)
+}
 
-    // kpver prints three packed version bytes as bare hex. An errno returned
-    // as an unsigned value instead has the high byte set.
-    val packedVersion = result.out.singleOrNull()?.trim()?.toIntOrNull(16)
+private fun Shell.Result.readPackedKpmVersion(): String? {
+    if (!isSuccess) return null
+    // A version is three bytes. An errno printed as unsigned hex is outside that range.
+    val packedVersion = out.singleOrNull()?.trim()?.toIntOrNull(16)
         ?.takeIf { it in 1..0xFFFFFF }
-        ?: return@withContext backend
+        ?: return null
     val major = packedVersion ushr 16
     val minor = (packedVersion ushr 8) and 0xFF
     val patch = packedVersion and 0xFF
-    backend.copy(version = "$major.$minor.$patch")
+    return "$major.$minor.$patch"
 }
 
 private fun Shell.kpmBootDevice(ota: Boolean, slotSuffix: String? = null): String? {
@@ -146,6 +155,11 @@ internal fun patchKpmImage(
                 shell.unpackKpmBoot(workDir, input)
                 val info = shell.readKpmImageInfo(workDir)
                 info.embeddedModules.forEach(onStdout)
+                val mortisVersion = if (unpatch) null else {
+                    ksuApp.assets.open(KPM_VERSION_ASSET).bufferedReader().use { it.readText().trim() }
+                        .takeIf(mortisVersionPattern::matches)
+                        ?: throw IOException(ksuApp.getString(R.string.kpm_source_unavailable))
+                }
                 val operation = if (unpatch) {
                     if (!info.patched) throw IOException(ksuApp.getString(R.string.kpm_image_not_patched))
                     onStdout(ksuApp.getString(R.string.kpm_unpatching_image))
@@ -157,23 +171,31 @@ internal fun patchKpmImage(
                         throw IOException(ksuApp.getString(R.string.kpm_image_builtin))
                     }
                     onStdout(ksuApp.getString(R.string.kpm_patching_image))
+                    onStdout("MortisSU KPM $mortisVersion")
                     val payload = File(workDir, "kpimg")
                     ksuApp.assets.open(KPIMG_ASSET).use { src -> payload.outputStream().use { src.copyTo(it) } }
-                    "-p -i kernel -k kpimg -o kernel.updated"
+                    "-p -i kernel -k kpimg -o kernel.updated -a ${"$MORTIS_VERSION_PREFIX$mortisVersion".shellQuote()}"
                 }
                 val output = File(workDir, "boot-updated.img")
+                val daemon = getKsuDaemonPath().shellQuote()
                 val patch = shell.execWithOutput(
                     """(
                         |    cd ${workDir.path.shellQuote()} &&
                         |    export TMPDIR=${workDir.path.shellQuote()} &&
                         |    ${kptools.path.shellQuote()} $operation &&
-                        |    ${getKsuDaemonPath().shellQuote()} boot-info repack-kernel ${input.path.shellQuote()} kernel.updated ${output.path.shellQuote()} &&
-                        |    test -s ${output.path.shellQuote()}
+                        |    $daemon boot-info repack-kernel ${input.path.shellQuote()} kernel.updated ${output.path.shellQuote()} &&
+                        |    $daemon boot-info unpack-kernel ${output.path.shellQuote()} kernel.verified &&
+                        |    cmp kernel.updated kernel.verified
                         |)""".trimMargin(),
                     onStdout,
                     onStderr,
                 )
                 if (patch.isSuccess) {
+                    val verified = shell.readKpmImageInfo(workDir, "kernel.verified")
+                    if (verified.patched != !unpatch || verified.mortisVersion != mortisVersion) {
+                        onStderr("KPM output metadata does not match the selected operation")
+                        throw IOException(ksuApp.getString(R.string.kpm_image_unreadable))
+                    }
                     if (outputFile == null) {
                         val fileName = exportKpmImage(output, unpatch)
                         onStdout(ksuApp.getString(R.string.kpm_image_saved, fileName))
@@ -234,8 +256,8 @@ private fun Shell.unpackKpmBoot(workDir: File, input: File) {
 private fun kpmToolCommand(workDir: File, args: String): String =
     "(cd ${workDir.path.shellQuote()} && TMPDIR=${workDir.path.shellQuote()} ${kptools.path.shellQuote()} $args)"
 
-private fun Shell.readKpmImageInfo(workDir: File): KpmImageInfo {
-    val result = kpmQuery(kpmToolCommand(workDir, "-i kernel -l"))
+private fun Shell.readKpmImageInfo(workDir: File, kernelName: String = "kernel"): KpmImageInfo {
+    val result = kpmQuery(kpmToolCommand(workDir, "-i ${kernelName.shellQuote()} -l"))
     if (!result.isSuccess) throw IOException(ksuApp.getString(R.string.kpm_image_unreadable))
 
     val embedded = result.out.joinToString("\n").split(Regex("(?m)^\\[extra \\d+\\]\\s*$")).drop(1)
@@ -245,7 +267,13 @@ private fun Shell.readKpmImageInfo(workDir: File): KpmImageInfo {
                 .associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
             fields["name"]?.takeIf { fields["type"].equals("KPM", ignoreCase = true) }
         }
-    return KpmImageInfo(result.out.any { it.trim() == "patched=true" }, embedded)
+    val mortisVersion = result.out.asSequence().map(String::trim)
+        .dropWhile { it != "[additional]" }.drop(1)
+        .takeWhile { !it.startsWith('[') }
+        .filter { it.startsWith(MORTIS_VERSION_PREFIX) }
+        .singleOrNull()?.removePrefix(MORTIS_VERSION_PREFIX)
+        ?.takeIf(mortisVersionPattern::matches)
+    return KpmImageInfo(result.out.any { it.trim() == "patched=true" }, embedded, mortisVersion)
 }
 
 private fun exportKpmImage(file: File, unpatch: Boolean): String {

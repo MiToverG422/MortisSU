@@ -41,6 +41,9 @@ static void usage(int status)
                 "Commands:\n"
                 "hello              If KPatch-Next installed, '%s' will be echoed.\n"
                 "kpver              Print KPatch-Next version.\n"
+#ifdef MORTISSU_KPM_RELEASE
+                "mortisver          Print the running MortisSU KPM release as hex.\n"
+#endif
                 "kver               Print Kernel version.\n"
                 "kpm                KPatch-Next Module manager.\n"
                 "exclude_set        Manage the exclude list.\n"
@@ -61,6 +64,9 @@ int main(int argc, char **argv)
     if (argc == 1) usage(EXIT_FAILURE);
 
     const char *scmd = argv[1];
+#ifdef MORTISSU_KPM_RELEASE
+    if (strcmp(scmd, "mortisver") == 0) return mortis_kpm_version();
+#endif
     int cmd = -1;
 
     struct

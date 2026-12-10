@@ -19,6 +19,21 @@
 
 #include "supercall.h"
 
+#ifdef MORTISSU_KPM_RELEASE
+#include "mortis_version.h"
+
+int mortis_kpm_version(void)
+{
+    unsigned long result = syscall(__NR_supercall, NULL, compact_cmd(SUPERCALL_KERNELPATCH_VER),
+                                   MORTISSU_KPM_VERSION_TAG);
+    if ((result & ~MORTISSU_KPM_VERSION_MASK) != MORTISSU_KPM_VERSION_TAG)
+        return EXIT_FAILURE;
+
+    fprintf(stdout, "%lx\n", (unsigned long)(result & MORTISSU_KPM_VERSION_MASK));
+    return EXIT_SUCCESS;
+}
+#endif
+
 uint32_t version()
 {
     uint32_t version_code = (MAJOR << 16) + (MINOR << 8) + PATCH;
