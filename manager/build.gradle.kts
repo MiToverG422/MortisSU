@@ -12,24 +12,14 @@ extra["androidBuildToolsVersion"] = "37.0.0"
 extra["androidCompileNdkVersion"] = libs.versions.ndk.get()
 extra["androidSourceCompatibility"] = JavaVersion.VERSION_21
 extra["androidTargetCompatibility"] = JavaVersion.VERSION_21
-extra["managerVersionCode"] = getVersionCode()
-extra["managerVersionName"] = getVersionName()
 
-fun getGitCommitCount(): Int {
-    val process = Runtime.getRuntime().exec(arrayOf("git", "rev-list", "--count", "HEAD"))
-    return process.inputStream.bufferedReader().use { it.readText().trim().toInt() }
-}
+val managerVersionCode = 30000 + gitOutput("rev-list", "--count", "HEAD").toInt()
+val releaseTag = gitOutput("tag", "--list", "v[0-9]*", "--points-at", "HEAD", "--sort=-version:refname")
+    .lineSequence().firstOrNull().orEmpty()
+extra["managerVersionCode"] = managerVersionCode
+extra["managerVersionName"] = releaseTag.ifEmpty { managerVersionCode.toString() }
 
-fun getGitDescribe(): String {
-    val process = Runtime.getRuntime().exec(arrayOf("git", "describe", "--tags", "--always"))
-    return process.inputStream.bufferedReader().use { it.readText().trim() }
-}
-
-fun getVersionCode(): Int {
-    val commitCount = getGitCommitCount()
-    return 30000 + commitCount
-}
-
-fun getVersionName(): String {
-    return getGitDescribe()
-}
+fun gitOutput(vararg args: String): String = providers.exec {
+    workingDir(rootDir)
+    commandLine("git", *args)
+}.standardOutput.asText.get().trim()
