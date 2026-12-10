@@ -1,16 +1,45 @@
-[English](README.md) | [Español](README_ES.md) | [简体中文](README_CN.md) | [繁體中文](README_TW.md) | **日本語** | [한국어](README_KR.md) | [Polski](README_PL.md) | [Português (Brasil)](README_PT-BR.md) | [Türkçe](README_TR.md) | [Русский](README_RU.md) | [Tiếng Việt](README_VI.md) | [Indonesia](README_ID.md) | [עברית](README_IW.md) | [हिंदी](README_IN.md) | [Italiano](README_IT.md)
+<p align="center">
+  <img src="mortissu.png" width="128" height="128" alt="MortisSU">
+</p>
 
-# KernelSU
+<h1 align="center">MortisSU</h1>
 
-<img src="https://kernelsu.org/logo.png" style="width: 96px;" alt="logo">
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_CN.md">简体中文</a> ·
+  <a href="README_TW.md">繁體中文</a> ·
+  <strong>日本語</strong> ·
+  <a href="README_KR.md">한국어</a> ·
+  <a href="README_PL.md">Polski</a> ·
+  <a href="README_PT-BR.md">Português (Brasil)</a> ·
+  <a href="README_TR.md">Türkçe</a> ·
+  <a href="README_RU.md">Русский</a> ·
+  <a href="README_VI.md">Tiếng Việt</a> ·
+  <a href="README_ID.md">Indonesia</a> ·
+  <a href="README_IW.md">עברית</a> ·
+  <a href="README_IN.md">हिंदी</a> ·
+  <a href="README_IT.md">Italiano</a>
+</p>
 
-Android におけるカーネルベースの root ソリューションです。
+<p align="center">Android におけるカーネルベースの root ソリューションです。</p>
 
-[![Latest release](https://img.shields.io/github/v/release/tiann/KernelSU?label=Release&logo=github)](https://github.com/tiann/KernelSU/releases/latest)
-[![Weblate](https://img.shields.io/badge/Localization-Weblate-teal?logo=weblate)](https://hosted.weblate.org/engage/kernelsu)
-[![Channel](https://img.shields.io/badge/Follow-Telegram-blue.svg?logo=telegram)](https://t.me/KernelSU)
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-orange.svg?logo=gnu)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
-[![GitHub License](https://img.shields.io/github/license/tiann/KernelSU?logo=gnu)](/LICENSE)
+<p align="center">
+  <a href="https://t.me/ONextBox">@ONextBox</a> ·
+  <a href="https://t.me/ONextBox_Chat">ディスカッショングループ</a> ·
+  <a href="https://github.com/MiToverG422/MortisSU/issues">問題を報告</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MiToverG422/MortisSU/releases"><img src="https://img.shields.io/badge/Releases-MortisSU-356856?style=flat-square&amp;logo=github" alt="MortisSU releases"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-587362?style=flat-square" alt="License GPL-3.0"></a>
+  <a href="../manager/kpm/SOURCE.txt"><img src="https://img.shields.io/badge/KPatch--Next-0.13.5--2-486F72?style=flat-square" alt="KPatch-Next 0.13.5-2"></a>
+</p>
+
+## MortisSU 独自の機能
+
+- ARM64 で KPM を内蔵し、プラグインを管理できます。インストール画面では、カーネルに従う、パッチを適用する、パッチを解除する、のいずれかを選べます。対応する OTA インストールでも選べます。AnyKernel のインストールでは KPM のパッチ処理を省略します。
+- ホーム画面に、カーネルパッチ、メタモジュール、使用中の Zygisk 実装のバージョンを表示します。
 
 ## 特徴
 
@@ -33,7 +62,7 @@ WSA 、ChromeOS とコンテナ上で動作する Android でも KernelSU を統
 
 - [インストール方法はこちら](https://kernelsu.org/ja_JP/guide/installation.html)
 - [ビルド方法はこちら](https://kernelsu.org/guide/how-to-build.html)
-- [公式サイト](https://kernelsu.org/ja_JP/)
+- [KernelSU のサイト](https://kernelsu.org/ja_JP/)
 
 ## 翻訳
 
@@ -41,15 +70,22 @@ KernelSU をあなたの言語に翻訳するか、既存の翻訳を改善す�
 
 ## ディスカッション
 
+- [ONextBox チャンネル (@ONextBox)](https://t.me/ONextBox)
+- [ディスカッショングループ (@ONextBox_Chat)](https://t.me/ONextBox_Chat)
+- [問題を報告](https://github.com/MiToverG422/MortisSU/issues)
 - Telegram: [@KernelSU](https://t.me/KernelSU)
+- [KowSU チャンネル (@kowsu_build)](https://t.me/kowsu_build)
 
 ## ライセンス
 
 - `kernel` と `uapi` ディレクトリの下にあるすべてのファイル： [GPL-2-only](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)。
-- `kernel` と `uapi` ディレクトリ以外のすべてのファイル： [GPL-3.0-or-later](https://www.gnu.org/licenses/gpl-3.0.html)。
+- MortisSU · [GPL-3.0-or-later](../LICENSE)
+- KPatch-Next (`manager/kpm/upstream/`) · [GPL-2.0](../manager/kpm/upstream/LICENSE)
 
 ## クレジット
 
+- MortisSU は [KowSU](https://github.com/KOWX712/KernelSU) から直接フォークしたプロジェクトで、[KernelSU](https://github.com/tiann/KernelSU) 由来の Android 向け root 機能を継承しています。
+- ARM64 で KPM をサポートするために [KPatch-Next](https://github.com/KernelSU-Next/KPatch-Next) 0.13.5-2 のソースコードを取り込み、上流の [GPL-2.0](../manager/kpm/upstream/LICENSE) ライセンスを維持しています（[ソースの出典](../manager/kpm/SOURCE.txt)）。
 - [kernel-assisted-superuser](https://git.zx2c4.com/kernel-assisted-superuser/about/)：KernelSU のアイデア元。
 - [Magisk](https://github.com/topjohnwu/Magisk)：強力な root ツール。
 - [genuine](https://github.com/brevent/genuine/)：apk v2 の署名検証。

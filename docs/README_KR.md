@@ -1,16 +1,45 @@
-[English](README.md) | [Español](README_ES.md) | [简体中文](README_CN.md) | [繁體中文](README_TW.md) | [日本語](README_JP.md) | **한국어** | [Polski](README_PL.md) | [Português (Brasil)](README_PT-BR.md) | [Türkçe](README_TR.md) | [Русский](README_RU.md) | [Tiếng Việt](README_VI.md) | [Indonesia](README_ID.md) | [עברית](README_IW.md) | [हिंदी](README_IN.md) | [Italiano](README_IT.md)
+<p align="center">
+  <img src="mortissu.png" width="128" height="128" alt="MortisSU">
+</p>
 
-# KernelSU
+<h1 align="center">MortisSU</h1>
 
-<img src="https://kernelsu.org/logo.png" style="width: 96px;" alt="logo">
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_CN.md">简体中文</a> ·
+  <a href="README_TW.md">繁體中文</a> ·
+  <a href="README_JP.md">日本語</a> ·
+  <strong>한국어</strong> ·
+  <a href="README_PL.md">Polski</a> ·
+  <a href="README_PT-BR.md">Português (Brasil)</a> ·
+  <a href="README_TR.md">Türkçe</a> ·
+  <a href="README_RU.md">Русский</a> ·
+  <a href="README_VI.md">Tiếng Việt</a> ·
+  <a href="README_ID.md">Indonesia</a> ·
+  <a href="README_IW.md">עברית</a> ·
+  <a href="README_IN.md">हिंदी</a> ·
+  <a href="README_IT.md">Italiano</a>
+</p>
 
-안드로이드 기기에서 사용되는 커널 기반 루팅 솔루션입니다.
+<p align="center">안드로이드 기기에서 사용되는 커널 기반 루팅 솔루션입니다.</p>
 
-[![Latest release](https://img.shields.io/github/v/release/tiann/KernelSU?label=Release&logo=github)](https://github.com/tiann/KernelSU/releases/latest)
-[![Weblate](https://img.shields.io/badge/Localization-Weblate-teal?logo=weblate)](https://hosted.weblate.org/engage/kernelsu)
-[![Channel](https://img.shields.io/badge/Follow-Telegram-blue.svg?logo=telegram)](https://t.me/KernelSU)
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-orange.svg?logo=gnu)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
-[![GitHub License](https://img.shields.io/github/license/tiann/KernelSU?logo=gnu)](/LICENSE)
+<p align="center">
+  <a href="https://t.me/ONextBox">@ONextBox</a> ·
+  <a href="https://t.me/ONextBox_Chat">토론 그룹</a> ·
+  <a href="https://github.com/MiToverG422/MortisSU/issues">문제 신고</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MiToverG422/MortisSU/releases"><img src="https://img.shields.io/badge/Releases-MortisSU-356856?style=flat-square&amp;logo=github" alt="MortisSU releases"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-587362?style=flat-square" alt="License GPL-3.0"></a>
+  <a href="../manager/kpm/SOURCE.txt"><img src="https://img.shields.io/badge/KPatch--Next-0.13.5--2-486F72?style=flat-square" alt="KPatch-Next 0.13.5-2"></a>
+</p>
+
+## MortisSU에서 추가된 기능
+
+- ARM64에서 KPM과 플러그인 관리 기능을 제공합니다. 설치 화면에서 커널 설정 따르기, 패치 적용, 패치 제거 중 하나를 선택할 수 있습니다. 지원되는 OTA 설치에도 이 옵션을 사용할 수 있습니다. AnyKernel 설치에서는 KPM 패치 단계를 건너뜁니다.
+- 홈 화면에 커널 패치와 메타모듈, 사용 중인 Zygisk 구현의 버전을 표시합니다.
 
 ## 기능들
 
@@ -33,7 +62,7 @@ KernelSU는 WSA, ChromeOS, 컨테이너 기반 안드로이드 모두를 지원�
 
 - [설치 방법](https://kernelsu.org/guide/installation.html)
 - [어떻게 빌드하나요?](https://kernelsu.org/guide/how-to-build.html)
-- [공식 웹사이트](https://kernelsu.org/)
+- [KernelSU 웹사이트](https://kernelsu.org/)
 
 ## 번역
 
@@ -41,7 +70,11 @@ KernelSU 번역을 돕거나 기존 번역을 개선하려면 [Weblate](https://
 
 ## 토론
 
+- [ONextBox 채널 (@ONextBox)](https://t.me/ONextBox)
+- [토론 그룹 (@ONextBox_Chat)](https://t.me/ONextBox_Chat)
+- [문제 신고](https://github.com/MiToverG422/MortisSU/issues)
 - 텔레그램: [@KernelSU](https://t.me/KernelSU)
+- [KowSU 채널 (@kowsu_build)](https://t.me/kowsu_build)
 
 ## 보안
 
@@ -50,10 +83,13 @@ KernelSU의 보안 취약점 보고에 대한 자세한 내용은 [SECURITY.md](
 ## 저작권
 
 - `kernel` 및 `uapi` 디렉터리 아래의 파일은 [GPL-2.0 전용](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)입니다.
-- `kernel` 및 `uapi` 디렉토리를 제외한 다른 모든 부분은 [GPL-3.0-이상](https://www.gnu.org/licenses/gpl-3.0.html)입니다.
+- MortisSU · [GPL-3.0-or-later](../LICENSE)
+- KPatch-Next (`manager/kpm/upstream/`) · [GPL-2.0](../manager/kpm/upstream/LICENSE)
 
 ## 크래딧
 
+- MortisSU는 [KowSU](https://github.com/KOWX712/KernelSU)에서 직접 포크한 프로젝트이며 [KernelSU](https://github.com/tiann/KernelSU)의 Android 루트 시스템을 계승합니다.
+- ARM64에서 KPM을 지원하기 위해 [KPatch-Next](https://github.com/KernelSU-Next/KPatch-Next) 0.13.5-2의 소스 코드를 통합했으며, 업스트림의 [GPL-2.0](../manager/kpm/upstream/LICENSE) 라이선스를 유지합니다([소스 출처](../manager/kpm/SOURCE.txt)).
 - [kernel-assisted-superuser](https://git.zx2c4.com/kernel-assisted-superuser/about/): KernelSU의 아이디어.
 - [Magisk](https://github.com/topjohnwu/Magisk): 강력한 루팅 도구.
 - [genuine](https://github.com/brevent/genuine/): apk v2 서명 유효성 검사.

@@ -1,16 +1,45 @@
-[English](README.md) | [Español](README_ES.md) | [简体中文](README_CN.md) | [繁體中文](README_TW.md) | [日本語](README_JP.md) | [한국어](README_KR.md) | [Polski](README_PL.md) | [Português (Brasil)](README_PT-BR.md) | [Türkçe](README_TR.md) | [Русский](README_RU.md) | **Tiếng Việt** | [Indonesia](README_ID.md) | [עברית](README_IW.md) | [हिंदी](README_IN.md) | [Italiano](README_IT.md)
+<p align="center">
+  <img src="mortissu.png" width="128" height="128" alt="MortisSU">
+</p>
 
-# KernelSU
+<h1 align="center">MortisSU</h1>
 
-<img src="https://kernelsu.org/logo.png" style="width: 96px;" alt="logo">
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_CN.md">简体中文</a> ·
+  <a href="README_TW.md">繁體中文</a> ·
+  <a href="README_JP.md">日本語</a> ·
+  <a href="README_KR.md">한국어</a> ·
+  <a href="README_PL.md">Polski</a> ·
+  <a href="README_PT-BR.md">Português (Brasil)</a> ·
+  <a href="README_TR.md">Türkçe</a> ·
+  <a href="README_RU.md">Русский</a> ·
+  <strong>Tiếng Việt</strong> ·
+  <a href="README_ID.md">Indonesia</a> ·
+  <a href="README_IW.md">עברית</a> ·
+  <a href="README_IN.md">हिंदी</a> ·
+  <a href="README_IT.md">Italiano</a>
+</p>
 
-Giải pháp root thông qua thay đổi trên Kernel hệ điều hành cho các thiết bị Android.
+<p align="center">Giải pháp root thông qua thay đổi trên Kernel hệ điều hành cho các thiết bị Android.</p>
 
-[![Latest release](https://img.shields.io/github/v/release/tiann/KernelSU?label=Release&logo=github)](https://github.com/tiann/KernelSU/releases/latest)
-[![Weblate](https://img.shields.io/badge/Localization-Weblate-teal?logo=weblate)](https://hosted.weblate.org/engage/kernelsu)
-[![Channel](https://img.shields.io/badge/Follow-Telegram-blue.svg?logo=telegram)](https://t.me/KernelSU)
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-orange.svg?logo=gnu)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
-[![GitHub License](https://img.shields.io/github/license/tiann/KernelSU?logo=gnu)](/LICENSE)
+<p align="center">
+  <a href="https://t.me/ONextBox">@ONextBox</a> ·
+  <a href="https://t.me/ONextBox_Chat">Nhóm thảo luận</a> ·
+  <a href="https://github.com/MiToverG422/MortisSU/issues">Báo cáo sự cố</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MiToverG422/MortisSU/releases"><img src="https://img.shields.io/badge/Releases-MortisSU-356856?style=flat-square&amp;logo=github" alt="MortisSU releases"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-587362?style=flat-square" alt="License GPL-3.0"></a>
+  <a href="../manager/kpm/SOURCE.txt"><img src="https://img.shields.io/badge/KPatch--Next-0.13.5--2-486F72?style=flat-square" alt="KPatch-Next 0.13.5-2"></a>
+</p>
+
+## Tính năng riêng của MortisSU
+
+- Tích hợp sẵn KPM và trình quản lý plugin trên ARM64. Trên màn hình cài đặt, bạn có thể chọn theo cấu hình của nhân, vá hoặc gỡ bản vá. Các tùy chọn này cũng có trong những lần cài đặt OTA được hỗ trợ. Quy trình cài đặt bằng AnyKernel bỏ qua bước vá KPM.
+- Màn hình chính hiển thị phiên bản bản vá nhân, phiên bản mô-đun meta và phiên bản của triển khai Zygisk đang dùng.
 
 ## Tính năng
 
@@ -33,7 +62,7 @@ Hiện tại, các kiến trúc `arm64-v8a` và `x86_64` được hỗ trợ.
 
 - [Hướng dẫn cài đặt](https://kernelsu.org/vi_VN/guide/installation.html)
 - [Cách để build?](https://kernelsu.org/vi_VN/guide/how-to-build.html)
-- [Website Chính Thức](https://kernelsu.org/vi_VN/)
+- [Trang web KernelSU](https://kernelsu.org/vi_VN/)
 
 ## Hỗ trợ dịch
 
@@ -41,15 +70,22 @@ Nếu bạn muốn hỗ trợ dịch KernelSU sang một ngôn ngữ khác hoặ
 
 ## Thảo luận
 
+- [Kênh ONextBox (@ONextBox)](https://t.me/ONextBox)
+- [Nhóm thảo luận (@ONextBox_Chat)](https://t.me/ONextBox_Chat)
+- [Báo cáo sự cố](https://github.com/MiToverG422/MortisSU/issues)
 - Telegram: [@KernelSU](https://t.me/KernelSU)
+- [Kênh KowSU (@kowsu_build)](https://t.me/kowsu_build)
 
 ## Giấy phép
 
 - Tất cả các file trong thư mục `kernel` và `uapi` dùng giấy phép [GPL-2-only](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html).
-- Tất cả các thành phần khác ngoại trừ thư mục `kernel` và `uapi` dùng giấy phép [GPL-3-or-later](https://www.gnu.org/licenses/gpl-3.0.html).
+- MortisSU · [GPL-3.0-or-later](../LICENSE)
+- KPatch-Next (`manager/kpm/upstream/`) · [GPL-2.0](../manager/kpm/upstream/LICENSE)
 
 ## Lời cảm ơn
 
+- MortisSU là bản fork trực tiếp từ [KowSU](https://github.com/KOWX712/KernelSU) và kế thừa hệ thống root cho Android từ [KernelSU](https://github.com/tiann/KernelSU).
+- Mã nguồn [KPatch-Next](https://github.com/KernelSU-Next/KPatch-Next) 0.13.5-2 được tích hợp để hỗ trợ KPM trên ARM64 và giữ nguyên giấy phép [GPL-2.0](../manager/kpm/upstream/LICENSE) của dự án gốc ([Chi tiết nguồn](../manager/kpm/SOURCE.txt)).
 - [kernel-assisted-superuser](https://git.zx2c4.com/kernel-assisted-superuser/about/): ý tưởng cho KernelSU.
 - [Magisk](https://github.com/topjohnwu/Magisk): công cụ root mạnh mẽ.
 - [genuine](https://github.com/brevent/genuine/): phương pháp xác thực apk v2.

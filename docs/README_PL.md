@@ -1,16 +1,45 @@
-[English](README.md) | [Español](README_ES.md) | [简体中文](README_CN.md) | [繁體中文](README_TW.md) | [日本語](README_JP.md) | [한국어](README_KR.md) | **Polski** | [Português (Brasil)](README_PT-BR.md) | [Türkçe](README_TR.md) | [Русский](README_RU.md) | [Tiếng Việt](README_VI.md) | [Indonesia](README_ID.md) | [עברית](README_IW.md) | [हिंदी](README_IN.md) | [Italiano](README_IT.md)
+<p align="center">
+  <img src="mortissu.png" width="128" height="128" alt="MortisSU">
+</p>
 
-# KernelSU
+<h1 align="center">MortisSU</h1>
 
-<img src="https://kernelsu.org/logo.png" style="width: 96px;" alt="logo">
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_CN.md">简体中文</a> ·
+  <a href="README_TW.md">繁體中文</a> ·
+  <a href="README_JP.md">日本語</a> ·
+  <a href="README_KR.md">한국어</a> ·
+  <strong>Polski</strong> ·
+  <a href="README_PT-BR.md">Português (Brasil)</a> ·
+  <a href="README_TR.md">Türkçe</a> ·
+  <a href="README_RU.md">Русский</a> ·
+  <a href="README_VI.md">Tiếng Việt</a> ·
+  <a href="README_ID.md">Indonesia</a> ·
+  <a href="README_IW.md">עברית</a> ·
+  <a href="README_IN.md">हिंदी</a> ·
+  <a href="README_IT.md">Italiano</a>
+</p>
 
-Rozwiązanie root oparte na jądrze dla urządzeń z systemem Android.
+<p align="center">Rozwiązanie root oparte na jądrze dla urządzeń z systemem Android.</p>
 
-[![Latest release](https://img.shields.io/github/v/release/tiann/KernelSU?label=Release&logo=github)](https://github.com/tiann/KernelSU/releases/latest)
-[![Weblate](https://img.shields.io/badge/Localization-Weblate-teal?logo=weblate)](https://hosted.weblate.org/engage/kernelsu)
-[![Channel](https://img.shields.io/badge/Follow-Telegram-blue.svg?logo=telegram)](https://t.me/KernelSU)
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-orange.svg?logo=gnu)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
-[![GitHub License](https://img.shields.io/github/license/tiann/KernelSU?logo=gnu)](/LICENSE)
+<p align="center">
+  <a href="https://t.me/ONextBox">@ONextBox</a> ·
+  <a href="https://t.me/ONextBox_Chat">Grupa dyskusyjna</a> ·
+  <a href="https://github.com/MiToverG422/MortisSU/issues">Zgłoś problem</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MiToverG422/MortisSU/releases"><img src="https://img.shields.io/badge/Releases-MortisSU-356856?style=flat-square&amp;logo=github" alt="MortisSU releases"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-587362?style=flat-square" alt="License GPL-3.0"></a>
+  <a href="../manager/kpm/SOURCE.txt"><img src="https://img.shields.io/badge/KPatch--Next-0.13.5--2-486F72?style=flat-square" alt="KPatch-Next 0.13.5-2"></a>
+</p>
+
+## Funkcje MortisSU
+
+- Wbudowane KPM i menedżer wtyczek są dostępne na ARM64. Na ekranie instalacji możesz zachować ustawienia jądra, zastosować poprawkę lub ją cofnąć, także podczas obsługiwanych instalacji OTA. Instalacje przez AnyKernel pomijają poprawkę KPM.
+- Ekran główny wyświetla wersje poprawki jądra, metamodułu i implementacji Zygisk.
 
 ## Cechy
 
@@ -39,7 +68,11 @@ Aby pomóc w tłumaczeniu KernelSU lub ulepszyć istniejące tłumaczenia, użyj
 
 ## Dyskusja
 
+- [Kanał ONextBox (@ONextBox)](https://t.me/ONextBox)
+- [Grupa dyskusyjna (@ONextBox_Chat)](https://t.me/ONextBox_Chat)
+- [Zgłoś problem](https://github.com/MiToverG422/MortisSU/issues)
 - Telegram: [@KernelSU](https://t.me/KernelSU)
+- [Kanał KowSU (@kowsu_build)](https://t.me/kowsu_build)
 
 ## Bezpieczeństwo
 
@@ -48,10 +81,13 @@ Informacje na temat zgłaszania luk w zabezpieczeniach w KernelSU można znaleź
 ## Licencja
 
 - Pliki w katalogu `kernel` i `uapi` są na licencji [GPL-2-only](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html).
-- Wszystkie inne części poza katalogiem `kernel` i `uapi` są na licencji [GPL-3-or-later](https://www.gnu.org/licenses/gpl-3.0.html).
+- MortisSU · [GPL-3.0-or-later](../LICENSE)
+- KPatch-Next (`manager/kpm/upstream/`) · [GPL-2.0](../manager/kpm/upstream/LICENSE)
 
 ## Podziękowania
 
+- MortisSU jest bezpośrednim forkiem [KowSU](https://github.com/KOWX712/KernelSU) i wywodzi swój mechanizm dostępu root w Androidzie z [KernelSU](https://github.com/tiann/KernelSU).
+- MortisSU zawiera kod źródłowy [KPatch-Next](https://github.com/KernelSU-Next/KPatch-Next) 0.13.5-2, zapewniający obsługę KPM na ARM64, i zachowuje licencję [GPL-2.0](../manager/kpm/upstream/LICENSE) projektu źródłowego. [Szczegóły kodu źródłowego](../manager/kpm/SOURCE.txt).
 - [kernel-assisted-superuser](https://git.zx2c4.com/kernel-assisted-superuser/about/): pomysłodawca KernelSU.
 - [Magisk](https://github.com/topjohnwu/Magisk): implementacja sepolicy.
 - [genuine](https://github.com/brevent/genuine/): walidacja podpisu apk v2.

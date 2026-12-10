@@ -1,16 +1,45 @@
-[English](README.md) | [Español](README_ES.md) | [简体中文](README_CN.md) | **繁體中文** | [日本語](README_JP.md) | [한국어](README_KR.md) | [Polski](README_PL.md) | [Português (Brasil)](README_PT-BR.md) | [Türkçe](README_TR.md) | [Русский](README_RU.md) | [Tiếng Việt](README_VI.md) | [Indonesia](README_ID.md) | [עברית](README_IW.md) | [हिंदी](README_IN.md) | [Italiano](README_IT.md)
+<p align="center">
+  <img src="mortissu.png" width="128" height="128" alt="MortisSU">
+</p>
 
-# KernelSU
+<h1 align="center">MortisSU</h1>
 
-<img src="https://kernelsu.org/logo.png" style="width: 96px;" alt="標誌">
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_CN.md">简体中文</a> ·
+  <strong>繁體中文</strong> ·
+  <a href="README_JP.md">日本語</a> ·
+  <a href="README_KR.md">한국어</a> ·
+  <a href="README_PL.md">Polski</a> ·
+  <a href="README_PT-BR.md">Português (Brasil)</a> ·
+  <a href="README_TR.md">Türkçe</a> ·
+  <a href="README_RU.md">Русский</a> ·
+  <a href="README_VI.md">Tiếng Việt</a> ·
+  <a href="README_ID.md">Indonesia</a> ·
+  <a href="README_IW.md">עברית</a> ·
+  <a href="README_IN.md">हिंदी</a> ·
+  <a href="README_IT.md">Italiano</a>
+</p>
 
-一套基於 Android 裝置核心的 Root 解決方案。
+<p align="center">MortisSU 是一套基於核心的 Android Root 解決方案。</p>
 
-[![最新版本](https://img.shields.io/github/v/release/tiann/KernelSU?label=%e7%99%bc%e8%a1%8c%e7%89%88%e6%9c%ac&logo=github)](https://github.com/tiann/KernelSU/releases/latest)
-[![Weblate](https://img.shields.io/badge/%e6%9c%ac%e5%9c%9f%e5%8c%96%e7%bf%bb%e8%ad%af-Weblate-teal?logo=weblate)](https://hosted.weblate.org/engage/kernelsu)
-[![頻道](https://img.shields.io/badge/%e8%bf%bd%e8%b9%a4-Telegram-blue.svg?logo=telegram)](https://t.me/KernelSU)
-[![授權條款：《GPL v2》](https://img.shields.io/badge/%e6%8e%88%e6%ac%8a%e6%a2%9d%e6%ac%be-%E3%80%8AGPL%20v2%E3%80%8B-orange.svg?logo=gnu)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
-[![GitHub 授權條款](https://img.shields.io/github/license/tiann/KernelSU?logo=gnu)](/LICENSE)
+<p align="center">
+  <a href="https://t.me/ONextBox">@ONextBox</a> ·
+  <a href="https://t.me/ONextBox_Chat">討論群組</a> ·
+  <a href="https://github.com/MiToverG422/MortisSU/issues">問題回報</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MiToverG422/MortisSU/releases"><img src="https://img.shields.io/badge/Releases-MortisSU-356856?style=flat-square&amp;logo=github" alt="MortisSU releases"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-587362?style=flat-square" alt="License GPL-3.0"></a>
+  <a href="../manager/kpm/SOURCE.txt"><img src="https://img.shields.io/badge/KPatch--Next-0.13.5--2-486F72?style=flat-square" alt="KPatch-Next 0.13.5-2"></a>
+</p>
+
+## 分支特色
+
+- 在 ARM64 上內建核心修補（KPM）與外掛管理。安裝頁可選擇「跟隨核心」「修補」或「撤銷修補」，適用於符合條件的 OTA 安裝。AnyKernel 安裝會略過 KPM 修補。
+- 首頁顯示核心修補、元模組及目前 Zygisk 實作的版本。
 
 ## 特色功能
 
@@ -33,7 +62,7 @@
 
 - [安裝教學](https://kernelsu.org/zh_TW/guide/installation.html)
 - [如何建置 KernelSU？](https://kernelsu.org/zh_TW/guide/how-to-build.html)
-- [官方網站](https://kernelsu.org/zh_TW/)
+- [KernelSU 官網](https://kernelsu.org/zh_TW/)
 
 ## 多語翻譯
 
@@ -41,7 +70,11 @@
 
 ## 綜合討論
 
+- [ONextBox 頻道 (@ONextBox)](https://t.me/ONextBox)
+- [討論群組 (@ONextBox_Chat)](https://t.me/ONextBox_Chat)
+- [問題回報](https://github.com/MiToverG422/MortisSU/issues)
 - Telegram：[@KernelSU](https://t.me/KernelSU)
+- [KowSU 頻道 (@kowsu_build)](https://t.me/kowsu_build)
 
 ## 安全政策
 
@@ -50,10 +83,13 @@
 ## 授權條款
 
 - 位於 `kernel` 與 `uapi` 資料夾的檔案以[《GPL-2.0-only》](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)規範。
-- 非位於 `kernel` 與 `uapi` 資料夾的其他檔案以[《GPL-3.0-or-later》](https://www.gnu.org/licenses/gpl-3.0.html)規範。
+- MortisSU · [GPL-3.0-or-later](../LICENSE)
+- KPatch-Next (`manager/kpm/upstream/`) · [GPL-2.0](../manager/kpm/upstream/LICENSE)
 
 ## 致謝名單
 
+- MortisSU 直接衍生自 [KowSU](https://github.com/KOWX712/KernelSU)，承襲 [KernelSU](https://github.com/tiann/KernelSU) 的 Android Root 基礎功能。
+- MortisSU 整合 [KPatch-Next](https://github.com/KernelSU-Next/KPatch-Next) 0.13.5-2 原始碼，為 ARM64 提供 KPM 支援，並保留上游 [GPL-2.0](../manager/kpm/upstream/LICENSE) 授權。[查看原始碼來源](../manager/kpm/SOURCE.txt)。
 - [kernel-assisted-superuser](https://git.zx2c4.com/kernel-assisted-superuser/about/)：KernelSU 的靈感來源。
 - [Magisk](https://github.com/topjohnwu/Magisk)：強而有力的 Root 工具。
 - [genuine](https://github.com/brevent/genuine/)：用於確效 Apk v2 簽章。
