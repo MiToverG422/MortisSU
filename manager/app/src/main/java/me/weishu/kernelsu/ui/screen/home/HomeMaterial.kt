@@ -39,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.SegmentedListItem as StaticSegmentedListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,6 +71,7 @@ import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
+import me.weishu.kernelsu.ui.component.material.LocalListItemShapes
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopup
@@ -647,10 +649,20 @@ private fun HomeInfoGroup(items: List<HomeInfoItem>) {
     SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
         items.forEach { info ->
             item {
-                SegmentedListItem(
-                    onClick = info.onClick,
-                    headlineContent = { HomeInfoRow(info) },
-                )
+                if (info.onClick == null) {
+                    StaticSegmentedListItem(
+                        shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1),
+                        colors = ListItemDefaults.segmentedColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) { HomeInfoRow(info) }
+                } else {
+                    SegmentedListItem(
+                        onClick = info.onClick,
+                        headlineContent = { HomeInfoRow(info) },
+                    )
+                }
             }
         }
     }

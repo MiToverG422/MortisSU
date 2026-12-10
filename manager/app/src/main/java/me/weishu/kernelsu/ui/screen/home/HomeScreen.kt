@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -23,6 +22,7 @@ import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.navigation3.Navigator
 import me.weishu.kernelsu.ui.navigation3.Route
+import me.weishu.kernelsu.ui.util.KpmStatus
 import me.weishu.kernelsu.ui.viewmodel.HomeViewModel
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -30,9 +30,9 @@ import kotlin.time.Duration.Companion.milliseconds
 fun HomePager(
     navigator: Navigator,
     bottomInnerPadding: Dp,
+    viewModel: HomeViewModel,
     isCurrentPage: Boolean = true,
 ) {
-    val viewModel = viewModel<HomeViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val componentVersions by viewModel.componentVersions.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
@@ -47,8 +47,9 @@ fun HomePager(
     }
 
     val versions = componentVersions
+    val corePatch = versions?.corePatch?.takeIf { it.status == KpmStatus.Active }
     val corePatchVersion = versions?.let {
-        it.corePatch?.version ?: stringResource(R.string.kpm_version_unpatched)
+        corePatch?.version ?: stringResource(R.string.kpm_version_unpatched)
     }.orEmpty()
     val moduleNotDetected = stringResource(R.string.home_module_not_detected)
     val zygiskVersion = versions?.let { it.zygisk ?: moduleNotDetected }.orEmpty()
@@ -58,7 +59,7 @@ fun HomePager(
         onInstallClick = { navigator.push(Route.Install()) },
         onOpenUrl = uriHandler::openUri,
         onCorePatchInstallClick = openCorePatchInstall.takeIf {
-            versions?.corePatch?.canPatch == true && !uiState.isLateLoadMode
+            corePatch?.canPatch == true && !uiState.isLateLoadMode
         },
         onJailbreakClick = {
             loadingDialog.showLoading()

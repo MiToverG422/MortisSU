@@ -100,11 +100,11 @@ internal fun NavigationRailMiuix(
             }
         }
         GlassNavigationRail(
-            items = BottomBarDestination.entries.mapIndexed { index, destination ->
+            items = LocalBottomBarDestinations.current.map { destination ->
                 GlassNavigationItem(
                     icon = destination.miuixIcon,
                     label = stringResource(destination.label),
-                    badge = rememberNavigationBadge(index, navigationBadge),
+                    badge = rememberNavigationBadge(destination, navigationBadge),
                 )
             },
             selectedIndex = mainState.selectedPage,

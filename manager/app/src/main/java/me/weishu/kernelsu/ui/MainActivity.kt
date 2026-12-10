@@ -73,6 +73,7 @@ import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.bottombar.BottomBar
 import me.weishu.kernelsu.ui.component.bottombar.BottomBarDestination
+import me.weishu.kernelsu.ui.component.bottombar.LocalBottomBarDestinations
 import me.weishu.kernelsu.ui.component.bottombar.MainPagerState
 import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
 import me.weishu.kernelsu.ui.component.bottombar.NavigationRailMaterial
@@ -114,6 +115,7 @@ import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBarBlur
 import me.weishu.kernelsu.ui.theme.LocalEnableMaterialFloatingBottomBar
 import me.weishu.kernelsu.ui.theme.LocalEnableNavigationBadge
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
+import me.weishu.kernelsu.ui.util.KpmStatus
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.getSuperuserCount
 import me.weishu.kernelsu.ui.util.LocalScrollAnimation
@@ -121,8 +123,8 @@ import me.weishu.kernelsu.ui.util.LocalShowSwitchIcon
 import me.weishu.kernelsu.ui.util.install
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import me.weishu.kernelsu.ui.util.rememberContentReady
+import me.weishu.kernelsu.ui.viewmodel.HomeViewModel
 import me.weishu.kernelsu.ui.viewmodel.MainActivityViewModel
-import me.weishu.kernelsu.ui.viewmodel.MainPagerConfig
 import me.weishu.kernelsu.ui.viewmodel.ModuleViewModel
 import me.weishu.kernelsu.ui.viewmodel.SuperUserViewModel
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -164,11 +166,27 @@ open class MainActivity : ComponentActivity() {
             val viewModel = viewModel<MainActivityViewModel>()
             val superUserViewModel = viewModel<SuperUserViewModel>()
             val moduleViewModel = viewModel<ModuleViewModel>()
+            val homeViewModel = viewModel<HomeViewModel>()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
+            val kpmActive by remember(homeViewModel) {
+                homeViewModel.componentVersions
+                    .map { it?.corePatch?.status == KpmStatus.Active }
+                    .distinctUntilChanged()
+            }.collectAsStateWithLifecycle(
+                initialValue = homeViewModel.componentVersions.value?.corePatch?.status == KpmStatus.Active,
+            )
+            val destinations = remember(kpmActive) {
+                BottomBarDestination.entries.filter { kpmActive || it != BottomBarDestination.Kpm }
+            }
             val appSettings = uiState.appSettings
             val uiMode = uiState.uiMode
             val darkMode = appSettings.colorMode.isDark || (appSettings.colorMode.isSystem && isSystemInDarkTheme())
+
+            LifecycleResumeEffect(homeViewModel) {
+                homeViewModel.refreshComponentVersions()
+                onPauseOrDispose {}
+            }
 
             DisposableEffect(darkMode) {
                 enableEdgeToEdge(
@@ -204,6 +222,7 @@ open class MainActivity : ComponentActivity() {
                     }
                 },
                 LocalNavigator provides navigator,
+                LocalBottomBarDestinations provides destinations,
                 LocalDensity provides density,
                 LocalColorMode provides appSettings.colorMode.value,
                 LocalEnableBlur provides uiState.enableBlur,
@@ -238,6 +257,7 @@ open class MainActivity : ComponentActivity() {
                         GlassSearchRoute(active = navigator.current() == route) {
                             MainScreen(
                                 initialPage = selectedMainPage,
+                                homeViewModel = homeViewModel,
                                 moduleViewModel = moduleViewModel,
                                 pagerInterceptionMode = uiState.pagerInterceptionMode,
                                 onPageChanged = viewModel::setSelectedMainPage,
@@ -355,8 +375,9 @@ val LocalMainPagerState = staticCompositionLocalOf<MainPagerState> { error("Loca
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun MainScreen(
+private fun MainScreen(
     initialPage: Int = 0,
+    homeViewModel: HomeViewModel,
     moduleViewModel: ModuleViewModel,
     pagerInterceptionMode: Int = PagerInterceptionMode.CrossAxis.ordinal,
     onPageChanged: (Int) -> Unit = {},
@@ -374,14 +395,16 @@ fun MainScreen(
         null
     }
     val scrollAnimation = LocalScrollAnimation.current
-    val pagerState = key(MainPagerConfig.pageCount) {
-        rememberPagerState(initialPage = initialPage, pageCount = { MainPagerConfig.pageCount })
+    val destinations = LocalBottomBarDestinations.current
+    val initialIndex = destinations.indexOfFirst { it.ordinal == initialPage }.coerceAtLeast(0)
+    val mainPagerState = key(destinations) {
+        val pagerState = rememberPagerState(initialPage = initialIndex, pageCount = { destinations.size })
+        rememberMainPagerState(
+            pagerState = pagerState,
+            initialPage = initialIndex,
+            animatePageChanges = { glassRailState?.let { !it.expanded } ?: !useNavigationRail },
+        )
     }
-    val mainPagerState = rememberMainPagerState(
-        pagerState = pagerState,
-        initialPage = initialPage,
-        animatePageChanges = { glassRailState?.let { !it.expanded } ?: !useNavigationRail },
-    )
     mainPagerState.usePager = scrollAnimation
     // Pager interception is only available while the scrollable pager is enabled.
     val pagerMode = if (scrollAnimation) {
@@ -452,17 +475,13 @@ fun MainScreen(
     }
 
     val settledPage = mainPagerState.pagerState.settledPage
-    LaunchedEffect(settledPage) {
-        onPageChanged(settledPage)
-    }
-
     val currentPage = mainPagerState.pagerState.currentPage
-    LaunchedEffect(currentPage) {
+    LaunchedEffect(mainPagerState, currentPage) {
         mainPagerState.syncPage()
     }
 
-    LaunchedEffect(mainPagerState.selectedPage) {
-        onPageChanged(mainPagerState.selectedPage)
+    LaunchedEffect(mainPagerState, mainPagerState.selectedPage) {
+        onPageChanged(destinations[mainPagerState.selectedPage].ordinal)
     }
 
     MainScreenBackHandler(mainPagerState, navController)
@@ -493,7 +512,8 @@ fun MainScreen(
                             )
                             .then(if (enableFloatingBottomBar && enableFloatingBottomBarBlur) Modifier.layerBackdrop(backdrop) else Modifier),
                         state = mainPagerState.pagerState,
-                        beyondViewportPageCount = if (contentReady) MainPagerConfig.pageCount - 1 else 0,
+                        key = { destinations[it] },
+                        beyondViewportPageCount = if (contentReady) destinations.size - 1 else 0,
                         overscrollEffect = null,
                         userScrollEnabled = userScrollEnabled && !interceptPagerGestures,
                         pageNestedScrollConnection = if (interceptPagerGestures) {
@@ -508,24 +528,27 @@ fun MainScreen(
                     ) { page ->
                         val isCurrentPage = page == settledPage
                         MainPage(
-                            page = page,
+                            destination = destinations[page],
                             navigator = navController,
                             bottomInnerPadding = bottomInnerPadding,
+                            homeViewModel = homeViewModel,
                             moduleViewModel = moduleViewModel,
                             isCurrentPage = isCurrentPage,
                             contentReady = contentReady,
                         )
                     }
                 } else {
-                    AnimatedContent(
-                        modifier = mainModifier,
-                        targetState = mainPagerState.selectedPage,
-                        transitionSpec = {
-                            fadeIn(tween(340)) togetherWith fadeOut(tween(340))
-                        },
-                        label = "MainScreenTransition"
-                    ) { page ->
-                        MainPage(page, navController, bottomInnerPadding, moduleViewModel)
+                    key(destinations) {
+                        AnimatedContent(
+                            modifier = mainModifier,
+                            targetState = destinations[mainPagerState.selectedPage],
+                            transitionSpec = {
+                                fadeIn(tween(340)) togetherWith fadeOut(tween(340))
+                            },
+                            label = "MainScreenTransition"
+                        ) { destination ->
+                            MainPage(destination, navController, bottomInnerPadding, homeViewModel, moduleViewModel)
+                        }
                     }
                 }
             }
@@ -591,18 +614,19 @@ fun MainScreen(
 }
 
 @Composable
-fun MainPage(
-    page: Int,
+private fun MainPage(
+    destination: BottomBarDestination,
     navigator: Navigator,
     bottomInnerPadding: Dp,
+    homeViewModel: HomeViewModel,
     moduleViewModel: ModuleViewModel,
     isCurrentPage: Boolean = true,
     contentReady: Boolean = true,
 ) {
     if (!contentReady && !isCurrentPage) return
 
-    when (BottomBarDestination.entries[page]) {
-        BottomBarDestination.Home -> HomePager(navigator, bottomInnerPadding, isCurrentPage)
+    when (destination) {
+        BottomBarDestination.Home -> HomePager(navigator, bottomInnerPadding, homeViewModel, isCurrentPage)
         BottomBarDestination.Kpm -> KpmPager(bottomInnerPadding, isCurrentPage)
         BottomBarDestination.SuperUser -> SuperUserPager(navigator, bottomInnerPadding, isCurrentPage)
         BottomBarDestination.Module -> ModulePager(bottomInnerPadding, isCurrentPage, moduleViewModel)

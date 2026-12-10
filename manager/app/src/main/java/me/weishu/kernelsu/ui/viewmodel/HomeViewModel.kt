@@ -108,7 +108,7 @@ class HomeViewModel(
         }
     }
 
-    private fun refreshComponentVersions() {
+    internal fun refreshComponentVersions() {
         if (componentVersionsJob?.isActive == true) return
         componentVersionsJob = viewModelScope.launch {
             val modules = async {

@@ -88,7 +88,7 @@ fun NavigationRailMaterial(
             }
         },
     ) {
-        BottomBarDestination.entries.forEachIndexed { index, destination ->
+        LocalBottomBarDestinations.current.forEachIndexed { index, destination ->
             val selected = mainPagerState.selectedPage == index
             WideNavigationRailItem(
                 railExpanded = expanded,
@@ -102,7 +102,7 @@ fun NavigationRailMaterial(
                     NavigationIconWithBadge(
                         icon = if (selected) destination.materialSelected else destination.materialUnselected,
                         contentDescription = stringResource(destination.label),
-                        badge = badgeFor(index, navigationBadge),
+                        badge = badgeFor(destination, navigationBadge),
                     )
                 },
                 label = { Text(stringResource(destination.label)) }

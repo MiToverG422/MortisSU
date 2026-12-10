@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.coroutines.CoroutineScope
@@ -55,6 +56,10 @@ internal enum class BottomBarDestination(
     Setting(R.string.settings, Icons.Filled.Settings, Icons.Outlined.Settings, MiuixIcons.Symbol.AppSettings.toImageVector()),
 }
 
+internal val LocalBottomBarDestinations = staticCompositionLocalOf {
+    BottomBarDestination.entries.filterNot { it == BottomBarDestination.Kpm }
+}
+
 class MainPagerState(
     val pagerState: PagerState,
     private val coroutineScope: CoroutineScope,
@@ -72,7 +77,7 @@ class MainPagerState(
     private var navJob: Job? = null
 
     fun animateToPage(targetIndex: Int) {
-        if (targetIndex == selectedPage) return
+        if (targetIndex !in 0 until pagerState.pageCount || targetIndex == selectedPage) return
 
         navJob?.cancel()
 
@@ -134,11 +139,11 @@ internal enum class BadgeTone { Alert, Accent }
 @Immutable
 internal data class NavBadge(val count: Int, val tone: BadgeTone)
 
-internal fun badgeFor(index: Int, state: NavigationBadgeState): NavBadge? = when (index) {
-    BottomBarDestination.SuperUser.ordinal ->
+internal fun badgeFor(destination: BottomBarDestination, state: NavigationBadgeState): NavBadge? = when (destination) {
+    BottomBarDestination.SuperUser ->
         state.superuserCount.takeIf { it > 0 }?.let { NavBadge(it, BadgeTone.Accent) }
 
-    BottomBarDestination.Module.ordinal -> when {
+    BottomBarDestination.Module -> when {
         state.moduleUpdatableCount > 0 -> NavBadge(state.moduleUpdatableCount, BadgeTone.Alert)
         state.moduleEnabledCount > 0 -> NavBadge(state.moduleEnabledCount, BadgeTone.Accent)
         else -> null

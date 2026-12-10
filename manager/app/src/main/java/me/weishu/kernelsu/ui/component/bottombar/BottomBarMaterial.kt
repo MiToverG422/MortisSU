@@ -129,7 +129,7 @@ fun BottomBarMaterial(navigationBadge: NavigationBadgeState) {
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         windowInsets = navigationInsets,
     ) {
-        BottomBarDestination.entries.forEachIndexed { index, destination ->
+        LocalBottomBarDestinations.current.forEachIndexed { index, destination ->
             val selected = mainPagerState.selectedPage == index
             ShortNavigationBarItem(
                 selected = selected,
@@ -142,7 +142,7 @@ fun BottomBarMaterial(navigationBadge: NavigationBadgeState) {
                     NavigationIconWithBadge(
                         icon = if (selected) destination.materialSelected else destination.materialUnselected,
                         contentDescription = stringResource(destination.label),
-                        badge = badgeFor(index, navigationBadge),
+                        badge = badgeFor(destination, navigationBadge),
                     )
                 },
                 label = {
@@ -164,13 +164,14 @@ internal fun FloatingBottomBarMaterial(
     navigationBadge: NavigationBadgeState,
     windowInsets: WindowInsets,
 ) {
+    val destinations = LocalBottomBarDestinations.current
     val colors = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val latestOnSelect by rememberUpdatedState(onSelect)
     val latestSelectedIndex by rememberUpdatedState(selectedIndex)
-    val tabBounds = remember { mutableStateMapOf<Int, Rect>() }
-    var drag by remember { mutableStateOf<FloatingTabDrag?>(null) }
-    var settlingFrom by remember { mutableStateOf<Rect?>(null) }
+    val tabBounds = remember(destinations) { mutableStateMapOf<Int, Rect>() }
+    var drag by remember(destinations) { mutableStateOf<FloatingTabDrag?>(null) }
+    var settlingFrom by remember(destinations) { mutableStateOf<Rect?>(null) }
     val settleProgress = remember(settlingFrom) { Animatable(0f) }
     val bottomGap = if (windowInsets.asPaddingValues().calculateBottomPadding() > 0.dp) 8.dp else 16.dp
     val barPadding = 6.dp
@@ -199,7 +200,7 @@ internal fun FloatingBottomBarMaterial(
             .padding(start = 12.dp, end = 12.dp, bottom = bottomGap),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        val tabCount = BottomBarDestination.entries.size
+        val tabCount = destinations.size
         val tabsWidth = (maxWidth - barPadding * 2 - tabSpacing * (tabCount - 1)).coerceAtLeast(0.dp)
         val tabWidth = minOf(48.dp, tabsWidth / tabCount)
         val labelWidth = (tabsWidth - tabWidth * tabCount).coerceIn(0.dp, 128.dp)
@@ -232,7 +233,7 @@ internal fun FloatingBottomBarMaterial(
                 horizontalArrangement = Arrangement.spacedBy(tabSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BottomBarDestination.entries.forEachIndexed { index, destination ->
+                destinations.forEachIndexed { index, destination ->
                     val selected = index == selectedIndex
                     val highlighted = index == highlightedIndex
                     val measureTab = if (onSelect != null) {
@@ -243,7 +244,7 @@ internal fun FloatingBottomBarMaterial(
                         Modifier
                     }
                     val dragGesture = if (onSelect != null && selected) {
-                        Modifier.pointerInput(index, haptics) {
+                        Modifier.pointerInput(destinations, index, haptics) {
                             detectDragGesturesAfterLongPress(
                                 onDragStart = {
                                     val bounds = tabBounds[index] ?: return@detectDragGesturesAfterLongPress
@@ -264,7 +265,7 @@ internal fun FloatingBottomBarMaterial(
                     FloatingBottomBarTab(
                         label = stringResource(destination.label),
                         icon = if (highlighted) destination.materialSelected else destination.materialUnselected,
-                        badge = badgeFor(index, navigationBadge),
+                        badge = badgeFor(destination, navigationBadge),
                         selected = selected,
                         highlighted = highlighted,
                         showStaticSelection = showStaticSelection,

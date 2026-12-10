@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -28,7 +29,6 @@ import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBarBlur
 import top.yukonga.miuix.kmp.basic.Badge
 import top.yukonga.miuix.kmp.basic.BadgedBox
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.NavigationItem
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -51,22 +51,17 @@ fun BottomBarMiuix(
     val enableFloatingBottomBar = LocalEnableFloatingBottomBar.current
     val enableFloatingBottomBarBlur = LocalEnableFloatingBottomBarBlur.current
 
-    val items = BottomBarDestination.entries.map { destination ->
-        NavigationItem(
-            label = stringResource(destination.label),
-            icon = destination.miuixIcon,
-        )
-    }
+    val destinations = LocalBottomBarDestinations.current
     val guardedModifier = modifier.pointerInput(Unit) {
         detectTapGestures { }
     }
     if (!enableFloatingBottomBar) {
         GlassNavigationBar(
-            items = items.mapIndexed { index, item ->
+            items = destinations.map { destination ->
                 GlassNavigationItem(
-                    icon = item.icon,
-                    label = item.label,
-                    badge = rememberNavigationBadge(index, navigationBadge),
+                    icon = destination.miuixIcon,
+                    label = stringResource(destination.label),
+                    badge = rememberNavigationBadge(destination, navigationBadge),
                 )
             },
             selectedIndex = mainState.selectedPage,
@@ -81,37 +76,40 @@ fun BottomBarMiuix(
             modifier = guardedModifier.padding(start = 20.dp, end = 20.dp, bottom = bottomPadding),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            val tabWidth = ((maxWidth - 8.dp) / items.size).coerceIn(0.dp, 76.dp)
-            FloatingBottomBar(
-                modifier = Modifier,
-                selectedIndex = mainState.selectedPage,
-                onSelected = { mainState.animateToPage(it) },
-                backdrop = backdrop,
-                tabsCount = items.size,
-                isBlurEnabled = enableFloatingBottomBarBlur,
-            ) { activateTab ->
-                items.forEachIndexed { index, item ->
-                    FloatingBottomBarItem(
-                        selected = mainState.selectedPage == index,
-                        onClick = { activateTab(index) },
-                        modifier = Modifier.width(tabWidth)
-                    ) {
-                        val badge = navigationBadgeFor(index, navigationBadge, floating = true)
-                        val icon: @Composable () -> Unit = {
-                            Icon(imageVector = item.icon, contentDescription = item.label)
+            val tabWidth = ((maxWidth - 8.dp) / destinations.size).coerceIn(0.dp, 76.dp)
+            key(destinations) {
+                FloatingBottomBar(
+                    modifier = Modifier,
+                    selectedIndex = mainState.selectedPage,
+                    onSelected = { mainState.animateToPage(it) },
+                    backdrop = backdrop,
+                    tabsCount = destinations.size,
+                    isBlurEnabled = enableFloatingBottomBarBlur,
+                ) { activateTab ->
+                    destinations.forEachIndexed { index, destination ->
+                        val label = stringResource(destination.label)
+                        FloatingBottomBarItem(
+                            selected = mainState.selectedPage == index,
+                            onClick = { activateTab(index) },
+                            modifier = Modifier.width(tabWidth)
+                        ) {
+                            val badge = navigationBadgeFor(destination, navigationBadge, floating = true)
+                            val icon: @Composable () -> Unit = {
+                                Icon(imageVector = destination.miuixIcon, contentDescription = label)
+                            }
+                            if (badge != null) {
+                                BadgedBox(badge = { badge() }) { icon() }
+                            } else {
+                                icon()
+                            }
+                            Text(
+                                text = label,
+                                fontSize = 11.sp,
+                                lineHeight = 14.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
-                        if (badge != null) {
-                            BadgedBox(badge = { badge() }) { icon() }
-                        } else {
-                            icon()
-                        }
-                        Text(
-                            text = item.label,
-                            fontSize = 11.sp,
-                            lineHeight = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
                     }
                 }
             }
@@ -120,18 +118,21 @@ fun BottomBarMiuix(
 }
 
 @Composable
-internal fun rememberNavigationBadge(index: Int, state: NavigationBadgeState): (@Composable () -> Unit)? {
-    if (index != BottomBarDestination.SuperUser.ordinal && index != BottomBarDestination.Module.ordinal) return null
+internal fun rememberNavigationBadge(
+    destination: BottomBarDestination,
+    state: NavigationBadgeState,
+): (@Composable () -> Unit)? {
+    if (destination != BottomBarDestination.SuperUser && destination != BottomBarDestination.Module) return null
     val currentState by rememberUpdatedState(state)
-    return remember(index) { { navigationBadgeFor(index, currentState)?.invoke() } }
+    return remember(destination) { { navigationBadgeFor(destination, currentState)?.invoke() } }
 }
 
-internal fun navigationBadgeFor(
-    index: Int,
+private fun navigationBadgeFor(
+    destination: BottomBarDestination,
     state: NavigationBadgeState,
     floating: Boolean = false,
 ): (@Composable () -> Unit)? {
-    val badge = badgeFor(index, state) ?: return null
+    val badge = badgeFor(destination, state) ?: return null
     return when (badge.tone) {
         BadgeTone.Alert -> {
             {
