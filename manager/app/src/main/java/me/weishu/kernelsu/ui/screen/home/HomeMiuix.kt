@@ -1,11 +1,6 @@
 package me.weishu.kernelsu.ui.screen.home
 
 import android.os.Build
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,11 +46,9 @@ import androidx.compose.ui.unit.sp
 import me.weishu.kernelsu.KernelVersion
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.bottombar.LocalRailTitleAlpha
 import me.weishu.kernelsu.ui.component.bottombar.miuixPageHorizontalInsets
 import me.weishu.kernelsu.ui.component.bottombar.miuixPageTopBarInsets
-import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.miuix.Card
 import me.weishu.kernelsu.ui.component.miuix.WarningCard
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopupMiuix
@@ -131,41 +124,8 @@ fun HomePagerMiuix(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        if (state.checkUpdateEnabled) {
-                            UpdateCard(state = state, actions = actions)
-                        }
-                        if (state.showManagerPrBuildWarning) {
-                            WarningCard(stringResource(id = R.string.home_pr_build_warning), level = WarningLevel.Notice)
-                        } else if (state.showKernelPrBuildWarning) {
-                            WarningCard(stringResource(id = R.string.home_pr_kernel_warning), level = WarningLevel.Notice)
-                        }
-                        if (state.showGkiWarning) {
-                            WarningCard(stringResource(id = R.string.home_gki_warning), level = WarningLevel.Notice)
-                        }
-                        if (state.requiresNewKernel) {
-                            WarningCard(
-                                stringResource(
-                                    id = if (state.canInstallKernelUpdate) R.string.require_kernel_version else R.string.require_kernel_version_gki
-                                ),
-                                onClick = if (state.canInstallKernelUpdate) actions.onInstallClick else null
-                            )
-                        }
-                        if (state.requiresNewManager) {
-                            WarningCard(
-                                stringResource(
-                                    id = R.string.require_manager_version
-                                )
-                            )
-                        }
-                        if (state.showLkmUpdate) {
-                            WarningCard(
-                                message = stringResource(R.string.home_lkm_update_available),
-                                level = WarningLevel.Notice,
-                                onClick = actions.onInstallClick,
-                            )
-                        }
-                        if (state.showRootWarning) {
-                            WarningCard(stringResource(id = R.string.grant_root_failed))
+                        HomeNotices(state, actions) { message, level, onClick ->
+                            WarningCard(message = message, level = level, onClick = onClick)
                         }
                         StatusCard(
                             state = state,
@@ -193,40 +153,6 @@ fun HomePagerMiuix(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun UpdateCard(
-    state: HomeUiState,
-    actions: HomeActions,
-) {
-    val newVersion = state.latestVersionInfo
-    val title = stringResource(id = R.string.module_changelog)
-    val updateText = stringResource(id = R.string.module_update)
-    val updateDialog = rememberConfirmDialog(onConfirm = { actions.onOpenUrl(newVersion.downloadUrl) })
-
-    AnimatedVisibility(
-        visible = state.hasUpdate,
-        enter = fadeIn() + expandVertically(),
-        exit = shrinkVertically() + fadeOut()
-    ) {
-        WarningCard(
-            message = stringResource(id = R.string.new_version_available, newVersion.versionCode),
-            level = WarningLevel.Notice,
-            onClick = {
-                if (newVersion.changelog.isEmpty()) {
-                    actions.onOpenUrl(newVersion.downloadUrl)
-                } else {
-                    updateDialog.showConfirm(
-                        title = title,
-                        content = newVersion.changelog,
-                        markdown = true,
-                        confirm = updateText
-                    )
-                }
-            }
-        )
     }
 }
 
@@ -536,66 +462,19 @@ private fun InfoCard(
         }
     }
 
-    val selinuxDisplay = when (systemInfo.selinuxStatus) {
-        "Enforcing" -> stringResource(R.string.selinux_status_enforcing)
-        "Permissive" -> stringResource(R.string.selinux_status_permissive)
-        "Disabled" -> stringResource(R.string.selinux_status_disabled)
-        else -> stringResource(R.string.selinux_status_unknown)
-    }
-    val seccompDisplay = when (systemInfo.seccompStatus) {
-        -1 -> stringResource(R.string.seccomp_status_not_supported)
-        0 -> stringResource(R.string.seccomp_status_disabled)
-        1 -> stringResource(R.string.seccomp_status_strict)
-        2 -> stringResource(R.string.seccomp_status_filter)
-        else -> stringResource(R.string.seccomp_status_unknown)
-    }
-
+    val information = homeInformation(
+        systemInfo, corePatchVersion, zygiskVersion, metamoduleVersion, onCorePatchInstallClick,
+    )
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
-            InfoText(
-                title = stringResource(R.string.home_manager_version),
-                content = systemInfo.managerVersion,
-            )
-            InfoText(
-                title = stringResource(R.string.home_kernel),
-                content = systemInfo.kernelVersion,
-            )
-            if (corePatchVersion != null) {
-                InfoText(
-                    title = stringResource(R.string.kpm_version),
-                    content = corePatchVersion,
-                    onClick = onCorePatchInstallClick,
-                )
+        listOf(information.system, information.security).forEach { group ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                group.forEach { item ->
+                    InfoText(item.label, item.value, item.onClick)
+                }
             }
-            InfoText(
-                title = stringResource(R.string.home_metamodule),
-                content = metamoduleVersion,
-            )
-            InfoText(
-                title = stringResource(R.string.home_zygisk_implementation),
-                content = zygiskVersion,
-            )
-            InfoText(
-                title = stringResource(R.string.home_device_model),
-                content = systemInfo.deviceModel,
-            )
-            InfoText(
-                title = stringResource(R.string.home_fingerprint),
-                content = systemInfo.fingerprint,
-            )
-        }
-        Card(modifier = Modifier.fillMaxWidth()) {
-            InfoText(
-                title = stringResource(R.string.home_selinux_status),
-                content = selinuxDisplay,
-            )
-            InfoText(
-                title = stringResource(R.string.home_seccomp_status),
-                content = seccompDisplay,
-            )
         }
     }
 }

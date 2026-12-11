@@ -3,6 +3,9 @@ package me.weishu.kernelsu.ui.screen.settings
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,9 +17,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
+import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Navigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.viewmodel.SettingsViewModel
@@ -27,6 +33,7 @@ fun SettingPager(
     navigator: Navigator,
     bottomInnerPadding: Dp,
     isCurrentPage: Boolean = true,
+    section: SettingsSection? = null,
 ) {
     val context = LocalContext.current
     val viewModel = viewModel<SettingsViewModel>()
@@ -52,12 +59,10 @@ fun SettingPager(
     }
 
     val actions = SettingsScreenActions(
-        onSetCheckUpdate = viewModel::setCheckUpdate,
+        onBack = dropUnlessResumed { navigator.pop() },
         onSetCheckModuleUpdate = viewModel::setCheckModuleUpdate,
         onOpenTheme = { navigator.push(Route.ColorPalette) },
-        onSetUiModeIndex = { index ->
-            viewModel.setUiMode(if (index == 0) UiMode.Miuix.value else UiMode.Material.value)
-        },
+        onOpenSection = { navigator.push(Route.SettingsDetail(it)) },
         onOpenProfileTemplate = { navigator.push(Route.AppProfileTemplate) },
         onSetSuCompatMode = viewModel::setSuCompatMode,
         onSetKernelUmountEnabled = viewModel::setKernelUmountEnabled,
@@ -74,14 +79,27 @@ fun SettingPager(
             webUILauncher.launch(
                 Intent(context, WebUIActivity::class.java)
                     .setData("ksu://webui?id=$id".toUri())
-                .putExtra("name", name)
+                    .putExtra("name", name)
             )
         },
         onOpenAbout = { navigator.push(Route.About) },
     )
 
+    val showKernelSettings = Natives.isManager
     when (LocalUiMode.current) {
-        UiMode.Miuix -> SettingPagerMiuix(uiState, actions, bottomInnerPadding)
-        UiMode.Material -> SettingPagerMaterial(uiState, actions, bottomInnerPadding)
+        UiMode.Miuix -> SettingPagerMiuix(uiState, actions, bottomInnerPadding, section, showKernelSettings)
+        UiMode.Material -> SettingPagerMaterial(uiState, actions, bottomInnerPadding, section, showKernelSettings)
+        UiMode.Coui -> SettingPagerCoui(uiState, actions, bottomInnerPadding, section, showKernelSettings)
     }
+}
+
+@Composable
+internal fun SettingsDetailScreen(section: SettingsSection) {
+    val navigator = LocalNavigator.current
+    SettingPager(
+        navigator = navigator,
+        bottomInnerPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+        isCurrentPage = navigator.current() == Route.SettingsDetail(section),
+        section = section,
+    )
 }

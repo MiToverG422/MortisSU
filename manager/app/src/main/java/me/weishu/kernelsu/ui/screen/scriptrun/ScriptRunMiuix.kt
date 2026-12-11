@@ -58,12 +58,15 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.script.PreparedScript
 import me.weishu.kernelsu.data.script.ScriptParam
 import me.weishu.kernelsu.ui.component.miuix.Card
+import me.weishu.kernelsu.ui.component.miuix.CardDropdownPopup
 import me.weishu.kernelsu.ui.component.miuix.EditText
 import me.weishu.kernelsu.ui.component.miuix.GlassMenuItem
 import me.weishu.kernelsu.ui.component.miuix.GlassMenuLayer
 import me.weishu.kernelsu.ui.component.miuix.GlassMenuState
 import me.weishu.kernelsu.ui.component.miuix.rememberGlassMenuState
+import me.weishu.kernelsu.ui.component.miuix.cardDropdownAnchor
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
+import me.weishu.kernelsu.ui.theme.LocalCardCornerRadius
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.ShellHighlightColors
 import me.weishu.kernelsu.ui.util.overScrollTopAppBar
@@ -84,7 +87,8 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
+import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -283,7 +287,7 @@ private fun ParamsFormMiuix(
     }
 }
 
-private class ScriptChoiceAnchor {
+private class ScriptChoiceAnchor(val popupAnchor: GlassPopupAnchor) {
     var coordinates: LayoutCoordinates? = null
 
     fun bounds(): Rect? = coordinates?.takeIf { it.isAttached }?.boundsInWindow()?.takeUnless { it.isEmpty }
@@ -316,7 +320,9 @@ private class ScriptChoiceMenu(private val menu: GlassMenuState) {
 
 @Composable
 private fun ScriptChoiceRowMiuix(param: ScriptParam.Choice, value: String, menu: ScriptChoiceMenu) {
-    val anchor = remember { ScriptChoiceAnchor() }
+    val popupAnchor = rememberGlassPopupAnchor()
+    val anchor = remember(popupAnchor) { ScriptChoiceAnchor(popupAnchor) }
+    val radius = LocalCardCornerRadius.current
     DisposableEffect(anchor, menu) {
         onDispose {
             anchor.coordinates = null
@@ -334,7 +340,10 @@ private fun ScriptChoiceRowMiuix(param: ScriptParam.Choice, value: String, menu:
         title = param.label,
         summary = param.description,
         endActions = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = if (radius == null) Modifier else Modifier.cardDropdownAnchor(popupAnchor, radius),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 val label = selected?.let { it.label ?: it.value }
                 if (!label.isNullOrEmpty()) {
                     Text(
@@ -371,11 +380,13 @@ private fun BoxScope.ScriptChoicePopupMiuix(
     val hapticFeedback = LocalHapticFeedback.current
     val options = popup.param.options
     val selectedIndex = options.indexOfFirst { it.value == value }.coerceAtLeast(0)
-    GlassDropdownPopup(
+    CardDropdownPopup(
         show = show,
         onDismissRequest = onDismiss,
+        anchor = popup.anchor.popupAnchor,
         anchorBounds = popup.anchorBounds,
         backdrop = backdrop,
+        radius = LocalCardCornerRadius.current,
     ) {
         options.forEachIndexed { index, option ->
             GlassMenuItem(text = option.label ?: option.value, selected = index == selectedIndex) {

@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.template
 
+import android.widget.Toast
 import android.content.ClipData
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -46,7 +47,7 @@ fun AppProfileTemplateScreen() {
     LaunchedEffect(Unit) {
         navigator.observeResult<Boolean>(requestKey).collect { success ->
             if (success) {
-                if (uiMode == UiMode.Miuix) {
+                if (uiMode != UiMode.Material) {
                     navigator.clearResult(requestKey)
                 }
                 viewModel.fetchTemplates()
@@ -60,10 +61,10 @@ fun AppProfileTemplateScreen() {
 
     fun showMessage(message: String) {
         scope.launch {
-            if (uiMode == UiMode.Material) {
-                snackBarHost.showSnackbar(message)
-            } else {
-                miuixSnackbarHost.showSnackbar(message)
+            when (uiMode) {
+                UiMode.Material -> snackBarHost.showSnackbar(message)
+                UiMode.Miuix -> miuixSnackbarHost.showSnackbar(message)
+                UiMode.Coui -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -110,7 +111,7 @@ fun AppProfileTemplateScreen() {
         },
         onCreateTemplate = {
             when (uiMode) {
-                UiMode.Miuix -> navigator.navigateForResult(
+                UiMode.Miuix, UiMode.Coui -> navigator.navigateForResult(
                     Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false),
                     requestKey,
                 )
@@ -122,7 +123,7 @@ fun AppProfileTemplateScreen() {
         },
         onOpenTemplate = { template ->
             when (uiMode) {
-                UiMode.Miuix -> navigator.navigateForResult(
+                UiMode.Miuix, UiMode.Coui -> navigator.navigateForResult(
                     Route.TemplateEditor(template, !template.local),
                     requestKey,
                 )
@@ -140,6 +141,8 @@ fun AppProfileTemplateScreen() {
             actions = actions,
             snackBarHost = miuixSnackbarHost,
         )
+
+        UiMode.Coui -> AppProfileTemplateScreenCoui(uiState, actions)
 
         UiMode.Material -> AppProfileTemplateScreenMaterial(
             state = uiState,

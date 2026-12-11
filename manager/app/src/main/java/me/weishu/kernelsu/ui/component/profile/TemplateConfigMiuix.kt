@@ -12,10 +12,8 @@ import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.listAppProfileTemplates
-import me.weishu.kernelsu.ui.util.setSepolicy
-import me.weishu.kernelsu.ui.viewmodel.getTemplateInfoById
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import me.weishu.kernelsu.ui.component.miuix.GlassDropdownPreference
 import top.yukonga.miuix.kmp.glass.GlassPopupSizing
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -61,21 +59,7 @@ fun TemplateConfigMiuix(
                 onSelectedIndexChange = { index ->
                     if (index < 0 || index >= profileTemplates.size) return@GlassDropdownPreference
                     val selected = profileTemplates[index]
-                    val templateInfo = getTemplateInfoById(selected)
-                    if (templateInfo != null && setSepolicy(selected, templateInfo.rules.joinToString("\n"))) {
-                        onProfileChange(
-                            profile.copy(
-                                rootTemplate = selected,
-                                rootUseDefault = false,
-                                uid = templateInfo.uid,
-                                gid = templateInfo.gid,
-                                groups = templateInfo.groups,
-                                capabilities = templateInfo.capabilities,
-                                context = templateInfo.context,
-                                namespace = templateInfo.namespace,
-                            )
-                        )
-                    }
+                    applyProfileTemplate(profile, selected, onProfileChange)
                 },
                 sizing = GlassPopupSizing(maxHeight = 280.dp),
             )

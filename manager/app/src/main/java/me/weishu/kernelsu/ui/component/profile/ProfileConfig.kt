@@ -5,6 +5,8 @@ import androidx.compose.ui.Modifier
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.util.setSepolicy
+import me.weishu.kernelsu.ui.viewmodel.getTemplateInfoById
 
 @Composable
 fun AppProfileConfig(
@@ -22,6 +24,8 @@ fun AppProfileConfig(
             profile = profile,
             onProfileChange = onProfileChange
         )
+
+        UiMode.Coui -> AppProfileConfigCoui(modifier, fixedName, enabled, profile, onProfileChange)
 
         UiMode.Material -> AppProfileConfigMaterial(
             modifier = modifier,
@@ -50,6 +54,8 @@ fun RootProfileConfig(
             onProfileChange = onProfileChange
         )
 
+        UiMode.Coui -> RootProfileConfigCoui(modifier, fixedName, enabled, profile, onProfileChange)
+
         UiMode.Material -> RootProfileConfigMaterial(
             modifier = modifier,
             enabled = enabled,
@@ -76,11 +82,35 @@ fun TemplateConfig(
             onProfileChange = onProfileChange
         )
 
+        UiMode.Coui -> TemplateConfigCoui(modifier, profile, onViewTemplate, onManageTemplate, onProfileChange)
+
         UiMode.Material -> TemplateConfigMaterial(
             profile = profile,
             onViewTemplate = onViewTemplate,
             onManageTemplate = onManageTemplate,
             onProfileChange = onProfileChange
+        )
+    }
+}
+
+internal fun applyProfileTemplate(
+    profile: Natives.Profile,
+    tid: String,
+    onProfileChange: (Natives.Profile) -> Unit,
+) {
+    val templateInfo = getTemplateInfoById(tid)
+    if (templateInfo != null && setSepolicy(tid, templateInfo.rules.joinToString("\n"))) {
+        onProfileChange(
+            profile.copy(
+                rootTemplate = tid,
+                rootUseDefault = false,
+                uid = templateInfo.uid,
+                gid = templateInfo.gid,
+                groups = templateInfo.groups,
+                capabilities = templateInfo.capabilities,
+                context = templateInfo.context,
+                namespace = templateInfo.namespace,
+            )
         )
     }
 }

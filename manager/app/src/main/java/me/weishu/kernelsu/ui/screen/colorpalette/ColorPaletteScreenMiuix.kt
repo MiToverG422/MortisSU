@@ -1,8 +1,6 @@
 package me.weishu.kernelsu.ui.screen.colorpalette
 
 import android.annotation.SuppressLint
-import android.content.ComponentName
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -49,23 +47,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.MainActivityKowsu
-import me.weishu.kernelsu.MainActivityOfficial
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
 import me.weishu.kernelsu.ui.component.miuix.Card
+import me.weishu.kernelsu.ui.component.miuix.GlassDropdownPreference
 import me.weishu.kernelsu.ui.component.miuix.ScaleDialog
-import me.weishu.kernelsu.ui.theme.CARD_CORNER_RADIUS_RANGE
 import me.weishu.kernelsu.ui.theme.ColorMode
 import me.weishu.kernelsu.ui.theme.LocalColorMode
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
@@ -83,10 +80,8 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Slider
 import top.yukonga.miuix.kmp.basic.SliderDefaults
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
@@ -112,7 +107,6 @@ fun ColorPaletteScreenMiuix(
     val uiState = state.uiState
     var cardCornerRadius by remember(uiState.cardCornerRadius) { mutableStateOf(uiState.cardCornerRadius) }
 
-    val context = LocalContext.current
 
     Scaffold(
         topBar = {
@@ -164,18 +158,27 @@ fun ColorPaletteScreenMiuix(
                         officialIcon = uiState.enableOfficialLauncher,
                         cardCornerRadius = cardCornerRadius,
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    CardCornerRadiusSettingMiuix(
-                        radius = cardCornerRadius,
-                        onRadiusChange = { cardCornerRadius = it },
-                        onFinished = { cardCornerRadius?.let(actions.onSetCardCornerRadius) },
-                        onReset = {
-                            cardCornerRadius = null
-                            actions.onSetCardCornerRadius(null)
-                        },
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
+                }
 
+                item {
+                    Card(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        GlassDropdownPreference(
+                            backdrop = LocalPageBackdrop.current,
+                            title = stringResource(R.string.settings_ui_mode),
+                            summary = stringResource(R.string.settings_ui_mode_summary),
+                            items = themeUiModeLabels,
+                            selectedIndex = UiMode.availableModes.indexOf(state.uiMode),
+                            onSelectedIndexChange = { actions.onSetUiMode(UiMode.availableModes[it]) },
+                        )
+                    }
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(12.dp))
                     val themeItems = listOf(
                         stringResource(id = R.string.settings_theme_mode_system),
                         stringResource(id = R.string.settings_theme_mode_light),
@@ -210,24 +213,7 @@ fun ColorPaletteScreenMiuix(
                             visible = uiState.miuixMonet
                         ) {
                             Column {
-                                val colorItems = listOf(
-                                    stringResource(id = R.string.settings_key_color_default),
-                                    stringResource(id = R.string.color_red),
-                                    stringResource(id = R.string.color_pink),
-                                    stringResource(id = R.string.color_purple),
-                                    stringResource(id = R.string.color_deep_purple),
-                                    stringResource(id = R.string.color_indigo),
-                                    stringResource(id = R.string.color_blue),
-                                    stringResource(id = R.string.color_cyan),
-                                    stringResource(id = R.string.color_teal),
-                                    stringResource(id = R.string.color_green),
-                                    stringResource(id = R.string.color_yellow),
-                                    stringResource(id = R.string.color_amber),
-                                    stringResource(id = R.string.color_orange),
-                                    stringResource(id = R.string.color_brown),
-                                    stringResource(id = R.string.color_blue_grey),
-                                    stringResource(id = R.string.color_sakura),
-                                )
+                                val colorItems = themeColorNames.map { stringResource(it) }
                                 val colorValues = listOf(0) + keyColorOptions
                                 GlassDropdownPreference(
                                     backdrop = LocalPageBackdrop.current,
@@ -293,16 +279,7 @@ fun ColorPaletteScreenMiuix(
                                 )
                             },
                             checked = uiState.enableOfficialLauncher,
-                            onCheckedChange = { enabled ->
-                                actions.onSetEnableOfficialLauncher(enabled)
-                                val pm = context.packageManager
-                                val kowsuComponent = ComponentName(context, MainActivityKowsu::class.java)
-                                val officialComponent = ComponentName(context, MainActivityOfficial::class.java)
-                                val (enableComp, disableComp) = if (enabled) officialComponent to kowsuComponent else kowsuComponent to officialComponent
-
-                                pm.setComponentEnabledSetting(enableComp, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
-                                pm.setComponentEnabledSetting(disableComp, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
-                            }
+                            onCheckedChange = actions.onSetEnableOfficialLauncher
                         )
 
                         SwitchPreference(
@@ -389,6 +366,11 @@ fun ColorPaletteScreenMiuix(
                             onSelectedIndexChange = actions.onSetPagerInterceptionMode,
                         )
 
+                        CardCornerRadiusSettingMiuix(
+                            radius = cardCornerRadius,
+                            onRadiusChange = { cardCornerRadius = it },
+                            onFinished = { actions.onSetCardCornerRadius(cardCornerRadius) },
+                        )
                         var sliderValue by remember(uiState.pageScale) { mutableFloatStateOf(uiState.pageScale) }
                         ArrowPreference(
                             title = stringResource(id = R.string.settings_page_scale),
@@ -481,38 +463,35 @@ fun ColorPaletteScreenMiuix(
 @Composable
 private fun CardCornerRadiusSettingMiuix(
     radius: Int?,
-    onRadiusChange: (Int) -> Unit,
+    onRadiusChange: (Int?) -> Unit,
     onFinished: () -> Unit,
-    onReset: () -> Unit,
 ) {
     val title = stringResource(R.string.settings_card_corner_radius)
-    Card(modifier = Modifier.fillMaxWidth()) {
-        BasicComponent(
-            title = title,
-            endActions = {
-                Text(
-                    text = radius?.let { "$it dp" } ?: stringResource(R.string.profile_default),
-                    color = colorScheme.onSurfaceVariantActions,
-                    fontSize = textStyles.body2.fontSize,
-                )
-            },
-            bottomAction = {
-                Slider(
-                    value = (radius ?: 16).toFloat(),
-                    onValueChange = { onRadiusChange(it.roundToInt()) },
-                    onValueChangeFinished = onFinished,
-                    valueRange = CARD_CORNER_RADIUS_RANGE.first.toFloat()..CARD_CORNER_RADIUS_RANGE.last.toFloat(),
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
-                )
-            },
-        )
-        TextButton(
-            modifier = Modifier.align(Alignment.End).padding(end = 16.dp, bottom = 8.dp),
-            text = stringResource(R.string.settings_card_corner_radius_reset),
-            enabled = radius != null,
-            onClick = onReset,
-        )
-    }
+    val valueLabel = radius?.let { "$it dp" } ?: stringResource(R.string.settings_theme_mode_system)
+    BasicComponent(
+        title = title,
+        endActions = {
+            Text(
+                text = valueLabel,
+                color = colorScheme.onSurfaceVariantActions,
+                fontSize = textStyles.body2.fontSize,
+            )
+        },
+        bottomAction = {
+            Slider(
+                modifier = Modifier.fillMaxWidth().semantics {
+                    contentDescription = title
+                    stateDescription = valueLabel
+                },
+                value = CardRadiusSlider.value(radius),
+                onValueChange = { onRadiusChange(CardRadiusSlider.radius(it)) },
+                onValueChangeFinished = onFinished,
+                valueRange = CardRadiusSlider.range,
+                steps = CardRadiusSlider.steps,
+                hapticEffect = SliderDefaults.SliderHapticEffect.Step,
+            )
+        },
+    )
 }
 
 @SuppressLint("ConfigurationScreenWidthHeight")

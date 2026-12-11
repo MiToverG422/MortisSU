@@ -86,6 +86,8 @@ fun SuperUserPager(
             bottomInnerPadding = bottomInnerPadding,
         )
 
+        UiMode.Coui -> SuperUserPagerCoui(uiState, actions, bottomInnerPadding)
+
         UiMode.Material -> SuperUserPagerMaterial(
             uiState = uiState,
             actions = actions,

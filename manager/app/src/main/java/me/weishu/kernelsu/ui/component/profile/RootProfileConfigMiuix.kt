@@ -32,6 +32,7 @@ import me.weishu.kernelsu.profile.Capabilities
 import me.weishu.kernelsu.profile.Groups
 import me.weishu.kernelsu.toRawFlags
 import me.weishu.kernelsu.toRootProfileFlags
+import me.weishu.kernelsu.ui.component.miuix.GlassDropdownPreference
 import me.weishu.kernelsu.ui.component.miuix.SuperEditArrow
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.isSepolicyValid
@@ -40,7 +41,6 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.glass.GlassTextFieldDefaults
 import top.yukonga.miuix.kmp.preference.ArrowPreference

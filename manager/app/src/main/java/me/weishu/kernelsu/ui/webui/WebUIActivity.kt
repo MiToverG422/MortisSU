@@ -14,6 +14,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import com.itos.coui.theme.CouiTheme
+import me.weishu.kernelsu.ui.component.coui.CouiProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -126,6 +128,11 @@ private fun LoadingContent() {
                 InfiniteProgressIndicator()
             }
         }
+
+        UiMode.Coui -> Box(
+            modifier = Modifier.fillMaxSize().background(CouiTheme.colorScheme.background),
+            contentAlignment = Alignment.Center,
+        ) { CouiProgressIndicator() }
 
         UiMode.Material -> {
             Box(

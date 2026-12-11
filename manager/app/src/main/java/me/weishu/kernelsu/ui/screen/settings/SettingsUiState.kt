@@ -1,13 +1,16 @@
 package me.weishu.kernelsu.ui.screen.settings
 
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.res.stringResource
 import com.materialkolor.dynamiccolor.ColorSpec
-import me.weishu.kernelsu.ui.UiMode
+import kotlinx.serialization.Serializable
+import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.theme.PaletteStyle
 
 @Immutable
 data class SettingsUiState(
-    val uiMode: String = UiMode.DEFAULT_VALUE,
     val checkUpdate: Boolean = true,
     val checkModuleUpdate: Boolean = true,
     val themeMode: Int = 0,
@@ -77,12 +80,22 @@ data class SettingsUiState(
     val useSoftReboot: Boolean = false
 )
 
+@Serializable
+enum class SettingsSection(
+    @get:StringRes val title: Int,
+    @get:StringRes val summary: Int,
+) {
+    Permissions(R.string.settings_section_permissions, R.string.settings_section_permissions_summary),
+    Modules(R.string.settings_section_modules, R.string.settings_section_modules_summary),
+    System(R.string.settings_section_system, R.string.settings_section_system_summary),
+}
+
 @Immutable
 data class SettingsScreenActions(
-    val onSetCheckUpdate: (Boolean) -> Unit,
+    val onBack: () -> Unit,
     val onSetCheckModuleUpdate: (Boolean) -> Unit,
     val onOpenTheme: () -> Unit,
-    val onSetUiModeIndex: (Int) -> Unit,
+    val onOpenSection: (SettingsSection) -> Unit,
     val onOpenProfileTemplate: () -> Unit,
     val onSetSuCompatMode: (Int) -> Unit,
     val onSetKernelUmountEnabled: (Boolean) -> Unit,
@@ -98,3 +111,14 @@ data class SettingsScreenActions(
     val onOpenWebUi: (String, String) -> Unit,
     val onOpenAbout: () -> Unit,
 )
+
+@Composable
+internal fun settingsFeatureSummary(status: String, @StringRes fallback: Int, showForced: Boolean = true): String =
+    stringResource(
+        when (status) {
+            "unsupported" -> R.string.feature_status_unsupported_summary
+            "managed" -> R.string.feature_status_managed_summary
+            "forced" -> if (showForced) R.string.feature_status_forced_summary else fallback
+            else -> fallback
+        }
+    )

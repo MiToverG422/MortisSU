@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import me.weishu.kernelsu.ui.screen.flash.FlashIt
 import me.weishu.kernelsu.ui.screen.modulerepo.RepoModuleArg
 import me.weishu.kernelsu.ui.screen.scriptrun.ScriptRunArg
+import me.weishu.kernelsu.ui.screen.settings.SettingsSection
 import me.weishu.kernelsu.ui.util.FlashItSerializer
 import me.weishu.kernelsu.ui.util.RepoModuleArgSerializer
 import me.weishu.kernelsu.ui.util.ScriptRunArgSerializer
@@ -38,6 +39,10 @@ sealed interface Route : NavKey, Parcelable {
     @Parcelize
     @Serializable
     data object Settings : Route
+
+    @Parcelize
+    @Serializable
+    data class SettingsDetail(val section: SettingsSection) : Route
 
     @Parcelize
     @Serializable

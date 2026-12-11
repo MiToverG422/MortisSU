@@ -10,6 +10,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import com.itos.coui.theme.CouiTheme
+import me.weishu.kernelsu.ui.component.coui.CouiProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +45,7 @@ fun MarkdownContent(
     )
     val containerColor = when (uiMode) {
         UiMode.Material -> MaterialTheme.colorScheme.surfaceContainerHigh
+        UiMode.Coui -> CouiTheme.colorScheme.card
         UiMode.Miuix -> null
     }
     Box(
@@ -73,6 +76,7 @@ fun MarkdownContent(
             ) {
                 when (LocalUiMode.current) {
                     UiMode.Material -> LoadingIndicator()
+                    UiMode.Coui -> CouiProgressIndicator()
                     UiMode.Miuix -> InfiniteProgressIndicator()
                 }
             }

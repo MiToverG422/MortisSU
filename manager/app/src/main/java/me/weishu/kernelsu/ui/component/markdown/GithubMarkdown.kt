@@ -17,6 +17,7 @@ import android.widget.FrameLayout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
+import com.itos.coui.theme.CouiTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -509,6 +510,15 @@ private fun getMarkdownColors(containerColor: androidx.compose.ui.graphics.Color
     val uiMode = LocalUiMode.current
 
     return when (uiMode) {
+        UiMode.Coui -> with(CouiTheme.colorScheme) {
+            MarkdownColors(
+                bgCode = cssColorFromArgb(container.toArgb()),
+                bgRowAlt = cssColorFromArgb(background.toArgb()),
+                fgDefault = cssColorFromArgb(onSurface.toArgb()),
+                fgLink = cssColorFromArgb(accentOnSurface.toArgb()),
+            )
+        }
+
         UiMode.Material -> {
             MarkdownColors(
                 bgCode = cssColorFromArgb(MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()),

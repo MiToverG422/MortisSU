@@ -71,12 +71,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import com.itos.coui.layout.Scaffold as CouiScaffold
 import me.weishu.kernelsu.ui.component.bottombar.BottomBar
 import me.weishu.kernelsu.ui.component.bottombar.BottomBarDestination
 import me.weishu.kernelsu.ui.component.bottombar.LocalBottomBarDestinations
 import me.weishu.kernelsu.ui.component.bottombar.MainPagerState
 import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
 import me.weishu.kernelsu.ui.component.bottombar.NavigationRailMaterial
+import me.weishu.kernelsu.ui.component.bottombar.NavigationRailCoui
 import me.weishu.kernelsu.ui.component.bottombar.NavigationRailMiuix
 import me.weishu.kernelsu.ui.component.bottombar.rememberMainPagerState
 import me.weishu.kernelsu.ui.component.bottombar.rememberMiuixNavigationRailState
@@ -84,6 +86,7 @@ import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
 import me.weishu.kernelsu.ui.component.dialog.GlassModalFocusHost
 import me.weishu.kernelsu.ui.component.miuix.GlassMenuHost
 import me.weishu.kernelsu.ui.component.miuix.GlassSearchRoute
+import me.weishu.kernelsu.ui.navigation3.CouiNavigationHost
 import me.weishu.kernelsu.ui.navigation3.IntentDispatcher
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Navigator
@@ -103,6 +106,7 @@ import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoDetailScreen
 import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoScreen
 import me.weishu.kernelsu.ui.screen.scriptrun.ScriptRunScreen
 import me.weishu.kernelsu.ui.screen.settings.SettingPager
+import me.weishu.kernelsu.ui.screen.settings.SettingsDetailScreen
 import me.weishu.kernelsu.ui.screen.sulog.SulogScreen
 import me.weishu.kernelsu.ui.screen.superuser.SuperUserPager
 import me.weishu.kernelsu.ui.screen.template.AppProfileTemplateScreen
@@ -254,99 +258,102 @@ open class MainActivity : ComponentActivity() {
                     var flashBackEnabled by remember(flashRoute) { mutableStateOf(false) }
                     val scriptRunRoute = navigator.current() as? Route.ScriptRun
                     var scriptRunBackEnabled by remember(scriptRunRoute) { mutableStateOf(true) }
-                    // Read here, not inside the NavDisplay builder: NavDisplay only rebuilds its entries
-                    // (and their swipeDismiss) when the builder lambda changes, so it must capture the value.
-                    val scriptRunSwipeDismiss = if (scriptRunBackEnabled) swipeDismiss else NavSwipeDirection.None
-                    val mainScreenEntry: @Composable (Route) -> Unit = { route ->
-                        GlassSearchRoute(active = navigator.current() == route) {
-                            MainScreen(
-                                initialPage = selectedMainPage,
-                                homeViewModel = homeViewModel,
-                                moduleViewModel = moduleViewModel,
-                                pagerInterceptionMode = uiState.pagerInterceptionMode,
-                                onPageChanged = viewModel::setSelectedMainPage,
-                            )
+                    val canGoBack = (flashRoute == null || flashBackEnabled) && (scriptRunRoute == null || scriptRunBackEnabled)
+                    val onRouteBack = {
+                        val top = navigator.current()
+                        if (canGoBack) {
+                            if (top is Route.TemplateEditor && !top.readOnly) navigator.setResult("template_edit", true)
+                            else navigator.pop()
                         }
                     }
-
+                    val routeContent: @Composable (Route) -> Unit = { route ->
+                        val body: @Composable () -> Unit = {
+                            when (route) {
+                                Route.Main, Route.Home, Route.SuperUser, Route.Module, Route.Settings -> MainScreen(
+                                    initialPage = selectedMainPage,
+                                    homeViewModel = homeViewModel,
+                                    moduleViewModel = moduleViewModel,
+                                    pagerInterceptionMode = uiState.pagerInterceptionMode,
+                                    onPageChanged = viewModel::setSelectedMainPage,
+                                )
+                                Route.About -> AboutScreen()
+                                Route.Sulog -> SulogScreen()
+                                Route.ColorPalette -> ColorPaletteScreen()
+                                is Route.SettingsDetail -> SettingsDetailScreen(route.section)
+                                Route.AppProfileTemplate -> AppProfileTemplateScreen()
+                                is Route.TemplateEditor -> TemplateEditorScreen(route.template, route.readOnly)
+                                is Route.AppProfile -> AppProfileScreen(route.uid)
+                                Route.ModuleRepo -> ModuleRepoScreen(moduleViewModel)
+                                is Route.ModuleRepoDetail -> ModuleRepoDetailScreen(route.module, moduleViewModel)
+                                is Route.Install -> InstallScreen(openKpm = route.openKpm)
+                                is Route.Flash -> {
+                                    if (!KPM_UI_ENABLED && route.flashIt is FlashIt.PatchKpm) {
+                                        LaunchedEffect(route) {
+                                            if (navigator.current() == route) navigator.pop()
+                                        }
+                                    } else {
+                                        FlashScreen(
+                                            route.flashIt,
+                                            onBackEnabledChange = { if (navigator.current() == route) flashBackEnabled = it },
+                                            onModuleFlashFinished = {
+                                                moduleViewModel.markNeedRefresh()
+                                                moduleViewModel.fetchModuleList()
+                                            },
+                                        )
+                                    }
+                                }
+                                is Route.ExecuteModuleAction -> ExecuteModuleActionScreen(route.moduleId, route.fromShortcut)
+                                is Route.ScriptRun -> ScriptRunScreen(
+                                    route.arg,
+                                    onBackEnabledChange = { if (navigator.current() == route) scriptRunBackEnabled = it },
+                                )
+                            }
+                        }
+                        if (uiMode == UiMode.Miuix && (route == Route.Main || route == Route.Home || route == Route.SuperUser ||
+                                route == Route.Module || route == Route.Settings || route == Route.Sulog || route == Route.ModuleRepo)) {
+                            GlassSearchRoute(active = navigator.current() == route, content = body)
+                        } else {
+                            body()
+                        }
+                    }
                     val navDisplay = @Composable {
                         NavDisplay(
                             backStack = navigator.backStack,
                             effects = NavDisplayEffects(cornerClipRadius = rememberNavSystemCornerRadius()),
-                            onBack = {
-                                when (val top = navigator.current()) {
-                                    is Route.TemplateEditor -> {
-                                        if (!top.readOnly) {
-                                            navigator.setResult("template_edit", true)
-                                        } else {
-                                            navigator.pop()
-                                        }
-                                    }
-
-                                    else -> navigator.pop()
-                                }
-                            }) {
-                            entry<Route.Main>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                            entry<Route.About>(swipeDismiss = swipeDismiss) { AboutScreen() }
-                            entry<Route.Sulog>(swipeDismiss = swipeDismiss) { key ->
-                                GlassSearchRoute(active = navigator.current() == key) { SulogScreen() }
-                            }
-                            entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ColorPaletteScreen() }
-                            entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss) { AppProfileTemplateScreen() }
-                            entry<Route.TemplateEditor>(swipeDismiss = swipeDismiss) { key -> TemplateEditorScreen(key.template, key.readOnly) }
-                            entry<Route.AppProfile>(swipeDismiss = swipeDismiss) { key -> AppProfileScreen(key.uid) }
-                            entry<Route.ModuleRepo>(swipeDismiss = swipeDismiss) { key ->
-                                GlassSearchRoute(active = navigator.current() == key) { ModuleRepoScreen(moduleViewModel) }
-                            }
-                            entry<Route.ModuleRepoDetail>(swipeDismiss = swipeDismiss) { key ->
-                                ModuleRepoDetailScreen(
-                                    key.module,
-                                    moduleViewModel
-                                )
-                            }
-                            entry<Route.Install>(swipeDismiss = swipeDismiss) { InstallScreen(openKpm = it.openKpm) }
-                            entry<Route.Flash>(swipeDismiss = if (flashBackEnabled) swipeDismiss else NavSwipeDirection.None) { key ->
-                                if (!KPM_UI_ENABLED && key.flashIt is FlashIt.PatchKpm) {
-                                    if (navigator.current() == key) {
-                                        LaunchedEffect(key) {
-                                            if (navigator.current() == key) navigator.pop()
-                                        }
-                                    }
-                                } else {
-                                    FlashScreen(
-                                        key.flashIt,
-                                        onBackEnabledChange = { enabled ->
-                                            if (navigator.current() == key) flashBackEnabled = enabled
-                                        },
-                                        onModuleFlashFinished = {
-                                            moduleViewModel.markNeedRefresh()
-                                            moduleViewModel.fetchModuleList()
-                                        },
-                                    )
-                                }
-                            }
-                            entry<Route.ExecuteModuleAction>(swipeDismiss = swipeDismiss) { key ->
-                                ExecuteModuleActionScreen(
-                                    key.moduleId,
-                                    key.fromShortcut
-                                )
-                            }
-                            entry<Route.ScriptRun>(swipeDismiss = scriptRunSwipeDismiss) { key ->
-                                ScriptRunScreen(
-                                    key.arg,
-                                    onBackEnabledChange = { enabled ->
-                                        if (navigator.current() == key) scriptRunBackEnabled = enabled
-                                    },
-                                )
-                            }
-                            entry<Route.Home>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                            entry<Route.SuperUser>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                            entry<Route.Module>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                            entry<Route.Settings>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
+                            onBack = onRouteBack,
+                        ) {
+                            entry<Route.Main>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.Home>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.SuperUser>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.Module>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.Settings>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.About>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.Sulog>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.ColorPalette>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.SettingsDetail>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.TemplateEditor>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.AppProfile>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.ModuleRepo>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.ModuleRepoDetail>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.Install>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.Flash>(swipeDismiss = if (flashBackEnabled) swipeDismiss else NavSwipeDirection.None, content = routeContent)
+                            entry<Route.ExecuteModuleAction>(swipeDismiss = swipeDismiss, content = routeContent)
+                            entry<Route.ScriptRun>(swipeDismiss = if (scriptRunBackEnabled) swipeDismiss else NavSwipeDirection.None, content = routeContent)
                         }
                     }
 
                     when (uiMode) {
+                        UiMode.Coui -> {
+                            IntentDispatcher(intentChannel = intentChannel)
+                            CouiNavigationHost(
+                                routes = navigator.backStack.map { it as Route },
+                                canGoBack = canGoBack,
+                                swipeDismiss = uiState.enableSwipeDismiss,
+                                onBack = onRouteBack,
+                                content = routeContent,
+                            )
+                        }
                         UiMode.Material -> androidx.compose.material3.Scaffold(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
                         ) {
@@ -398,8 +405,8 @@ private fun MainScreen(
     val enableBlur = LocalEnableBlur.current
     val enableFloatingBottomBar = LocalEnableFloatingBottomBar.current
     val enableFloatingBottomBarBlur = LocalEnableFloatingBottomBarBlur.current
-    val useNavigationRail = useNavigationRail(enableFloatingBottomBar)
     val uiMode = LocalUiMode.current
+    val useNavigationRail = useNavigationRail(enableFloatingBottomBar && uiMode != UiMode.Coui)
     val isFullFeatured = Natives.isFullFeatured()
     val glassRailState = if (useNavigationRail && uiMode == UiMode.Miuix && isFullFeatured) {
         rememberMiuixNavigationRailState()
@@ -476,7 +483,8 @@ private fun MainScreen(
         NavigationBadgeState()
     }
     val surfaceColor = when (uiMode) {
-        UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
+        UiMode.Material -> MaterialTheme.colorScheme.surface
+        UiMode.Coui -> com.itos.coui.theme.CouiTheme.colorScheme.surface
         UiMode.Miuix -> MiuixTheme.colorScheme.surface
     }
     val blurBackdrop = rememberBlurBackdrop(uiMode == UiMode.Miuix && enableBlur && !useNavigationRail && !enableFloatingBottomBar)
@@ -572,6 +580,10 @@ private fun MainScreen(
             val navBarBottomPadding = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
 
             when (uiMode) {
+                UiMode.Coui -> Row {
+                    NavigationRailCoui(navigationBadge)
+                    Box(Modifier.weight(1f).consumeWindowInsets(startInsets)) { pagerContent(navBarBottomPadding) }
+                }
                 UiMode.Material -> androidx.compose.material3.Scaffold(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ) {
@@ -610,6 +622,10 @@ private fun MainScreen(
             }
 
             when (uiMode) {
+                UiMode.Coui -> CouiScaffold(bottomBar = bottomBar) { innerPadding ->
+                    pagerContent(innerPadding.calculateBottomPadding())
+                }
+
                 UiMode.Material -> androidx.compose.material3.Scaffold(
                     bottomBar = bottomBar,
                     containerColor = MaterialTheme.colorScheme.surfaceContainer

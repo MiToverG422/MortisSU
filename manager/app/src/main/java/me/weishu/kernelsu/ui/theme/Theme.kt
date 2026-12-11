@@ -144,7 +144,9 @@ fun KernelSUTheme(
     uiMode: UiMode = LocalUiMode.current,
     content: @Composable () -> Unit
 ) {
+    val effectiveMode = if (uiMode.isSupported) uiMode else UiMode.Material
     CompositionLocalProvider(
+        LocalUiMode provides effectiveMode,
         LocalColorMode provides appSettings.colorMode.value,
         LocalEnableOfficialLauncher provides appSettings.enableOfficialLauncher,
         LocalClassicUi provides appSettings.classicUi,
@@ -152,7 +154,9 @@ fun KernelSUTheme(
         LocalScrollAnimation provides appSettings.scrollAnimation,
         LocalCardCornerRadius provides appSettings.cardCornerRadius?.dp,
     ) {
-        when (uiMode) {
+        when (effectiveMode) {
+            UiMode.Coui -> CouiKernelSUTheme(appSettings, content)
+
             UiMode.Miuix -> MiuixKernelSUTheme(
                 appSettings = appSettings,
                 content = content

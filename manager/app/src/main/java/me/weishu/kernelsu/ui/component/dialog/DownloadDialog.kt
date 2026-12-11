@@ -25,6 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogActionStyle
+import com.itos.coui.dialog.InputDialog
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
@@ -44,7 +47,26 @@ fun DownloadDialog(
     when (LocalUiMode.current) {
         UiMode.Miuix -> DownloadDialogMiuix(show, onConfirm, onDismiss)
         UiMode.Material -> DownloadDialogMaterial(show, onConfirm, onDismiss)
+        UiMode.Coui -> DownloadDialogCoui(show, onConfirm, onDismiss)
     }
+}
+
+@Composable
+private fun DownloadDialogCoui(show: Boolean, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+    val state = remember(show) { TextFieldState() }
+    val url = state.text.toString().trim()
+    InputDialog(
+        visible = show,
+        state = state,
+        title = stringResource(R.string.download_dialog_title),
+        placeholder = stringResource(R.string.download_dialog_msg),
+        onDismissRequest = onDismiss,
+        confirmAction = CouiDialogAction(
+            stringResource(android.R.string.ok), { if (show && isValidUrl(url)) onConfirm(url) },
+            enabled = isValidUrl(url), style = CouiDialogActionStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(stringResource(android.R.string.cancel), onDismiss),
+    )
 }
 
 @Composable

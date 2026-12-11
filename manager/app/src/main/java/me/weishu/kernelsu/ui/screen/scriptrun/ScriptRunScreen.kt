@@ -35,6 +35,7 @@ import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ActionResultKind
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ActionResultNotice
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenActions
+import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenCoui
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenMaterial
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenMiuix
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionUiState
@@ -118,6 +119,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
         when (uiMode) {
             UiMode.Miuix -> ExecuteModuleActionScreenMiuix(outputState, outputActions)
             UiMode.Material -> ExecuteModuleActionScreenMaterial(outputState, outputActions, snackbarHost)
+            UiMode.Coui -> ExecuteModuleActionScreenCoui(outputState, outputActions)
         }
         return
     }
@@ -142,6 +144,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
     when (uiMode) {
         UiMode.Miuix -> ScriptRunScreenMiuix(state, actions)
         UiMode.Material -> ScriptRunScreenMaterial(state, actions)
+        UiMode.Coui -> ScriptRunScreenCoui(state, actions)
     }
 }
 

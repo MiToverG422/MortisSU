@@ -1,5 +1,7 @@
 package me.weishu.kernelsu.ui.screen.colorpalette
 
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,6 +11,8 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.KernelSUApplication
+import me.weishu.kernelsu.MainActivityKowsu
+import me.weishu.kernelsu.MainActivityOfficial
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
@@ -21,6 +25,7 @@ fun ColorPaletteScreen() {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val activity = LocalActivity.current
+    val uiMode = LocalUiMode.current
     val viewModel = viewModel<SettingsViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentPaletteStyle = try {
@@ -35,19 +40,30 @@ fun ColorPaletteScreen() {
     }
     val state = ColorPaletteUiState(
         uiState = uiState,
+        uiMode = uiMode,
         currentColorMode = ColorMode.fromValue(uiState.themeMode),
         currentPaletteStyle = currentPaletteStyle,
         currentColorSpec = currentColorSpec,
     )
     val actions = ColorPaletteScreenActions(
         onBack = dropUnlessResumed { navigator.pop() },
+        onSetUiMode = { viewModel.setUiMode(it.value) },
         onSetThemeMode = viewModel::setThemeMode,
         onSetMiuixMonet = viewModel::setMiuixMonet,
         onSetKeyColor = viewModel::setKeyColor,
         onSetColorMode = viewModel::setColorMode,
         onSetColorStyle = viewModel::setColorStyle,
         onSetColorSpec = viewModel::setColorSpec,
-        onSetEnableOfficialLauncher = viewModel::setEnableOfficialLauncher,
+        onSetEnableOfficialLauncher = { official ->
+            val current = ComponentName(context, MainActivityKowsu::class.java)
+            val alternate = ComponentName(context, MainActivityOfficial::class.java)
+            val (enable, disable) = if (official) alternate to current else current to alternate
+            context.packageManager.apply {
+                setComponentEnabledSetting(enable, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+                setComponentEnabledSetting(disable, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+            }
+            viewModel.setEnableOfficialLauncher(official)
+        },
         onSetClassicUi = viewModel::setClassicUi,
         onSetShowSwitchIcon = viewModel::setShowSwitchIcon,
         onSetScrollAnimation = viewModel::setScrollAnimation,
@@ -68,8 +84,9 @@ fun ColorPaletteScreen() {
         onSetModuleDescriptionMaxLines = viewModel::setModuleDescriptionMaxLines,
     )
 
-    when (LocalUiMode.current) {
+    when (uiMode) {
         UiMode.Miuix -> ColorPaletteScreenMiuix(state, actions)
         UiMode.Material -> ColorPaletteScreenMaterial(state, actions)
+        UiMode.Coui -> ColorPaletteScreenCoui(state, actions)
     }
 }

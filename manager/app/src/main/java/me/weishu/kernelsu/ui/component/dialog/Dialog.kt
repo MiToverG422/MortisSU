@@ -2,6 +2,9 @@ package me.weishu.kernelsu.ui.component.dialog
 
 import android.os.Parcelable
 import android.util.Log
+import androidx.compose.ui.res.stringResource
+import com.itos.coui.dialog.LoadingDialog
+import me.weishu.kernelsu.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -310,6 +313,7 @@ fun rememberLoadingDialog(): LoadingDialogHandle {
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> LoadingDialogMiuix(visible)
+        UiMode.Coui -> LoadingDialog(visible = visible.value, message = stringResource(R.string.processing))
         UiMode.Material -> LoadingDialogMaterial(visible)
     }
 
@@ -335,20 +339,12 @@ private fun rememberConfirmDialog(visuals: ConfirmDialogVisuals, callback: Confi
         }
     )
 
+    val confirm: () -> Unit = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } }
+    val dismiss: () -> Unit = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } }
     when (LocalUiMode.current) {
-        UiMode.Miuix -> ConfirmDialogMiuix(
-            handle.visuals,
-            confirm = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } },
-            dismiss = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } },
-            showDialog = visible
-        )
-
-        UiMode.Material -> ConfirmDialogMaterial(
-            handle.visuals,
-            confirm = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } },
-            dismiss = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } },
-            showDialog = visible
-        )
+        UiMode.Coui -> ConfirmDialogCoui(handle.visuals, confirm, dismiss, visible)
+        UiMode.Material -> ConfirmDialogMaterial(handle.visuals, confirm, dismiss, visible)
+        UiMode.Miuix -> ConfirmDialogMiuix(handle.visuals, confirm, dismiss, visible)
     }
 
     return handle

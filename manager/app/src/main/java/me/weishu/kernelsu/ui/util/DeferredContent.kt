@@ -5,6 +5,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.UiMode
 import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 
 /**
@@ -21,7 +24,10 @@ import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
  */
 @Composable
 fun rememberContentReady(): Boolean {
-    val transitionRunning = LocalNavTransitionScope.current.isRunning
+    val transitionRunning = when (LocalUiMode.current) {
+        UiMode.Coui -> LocalNavAnimatedContentScope.current.transition.isRunning
+        UiMode.Miuix, UiMode.Material -> LocalNavTransitionScope.current.isRunning
+    }
     val ready = remember { mutableStateOf(false) }
 
     LaunchedEffect(transitionRunning) {

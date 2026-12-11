@@ -45,7 +45,7 @@ fun MaterialKernelSUTheme(
         motionScheme = MotionScheme.expressive(),
         typography = Typography,
         content = {
-            MonetColorsProvider.UpdateCss(colorScheme)
+            MonetColorsProvider.UpdateCssPalette(colorScheme)
             content()
         }
     )

@@ -95,5 +95,14 @@ fun HomePager(
             metamoduleVersion = metamoduleVersion,
             bottomInnerPadding = bottomInnerPadding,
         )
+
+        UiMode.Coui -> HomePagerCoui(
+            state = uiState,
+            actions = actions,
+            corePatchVersion = corePatchVersion,
+            zygiskVersion = zygiskVersion,
+            metamoduleVersion = metamoduleVersion,
+            bottomInnerPadding = bottomInnerPadding,
+        )
     }
 }

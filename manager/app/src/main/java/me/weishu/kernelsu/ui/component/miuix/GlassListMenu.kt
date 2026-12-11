@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import me.weishu.kernelsu.ui.theme.LocalCardCornerRadius
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
@@ -161,18 +162,20 @@ internal fun GlassMenuButton(
     val menu = rememberGlassMenuState()
     val dismiss = remember(menu) { menu::dismiss }
     val backdrop = LocalPageBackdrop.current
+    val radius = LocalCardCornerRadius.current
     GlassMenuLayer(menu) {
         GlassTransformPopup(
             show = menu.isOpen,
             onDismissRequest = dismiss,
             anchor = anchor,
             backdrop = backdrop,
+            cornerRadius = radius ?: GlassPopupDefaults.CornerRadius,
             anchorContent = { Icon(icon, null, Modifier.size(28.dp), tint = tint) },
         ) { content(dismiss) }
     }
     GlassIconButton(
         onClick = { if (menu.isOpen) menu.dismiss() else menu.open() },
-        modifier = modifier.glassPopupAnchor(anchor, GlassTopAppBarDefaults.ButtonSize / 2, floating = true),
+        modifier = modifier.glassPopupAnchor(anchor, radius ?: GlassTopAppBarDefaults.ButtonSize / 2, floating = true),
     ) {
         Icon(icon, contentDescription, Modifier.size(28.dp).glassPopupAnchorContent(anchor), tint = tint)
     }

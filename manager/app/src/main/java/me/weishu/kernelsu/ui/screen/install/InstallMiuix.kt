@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.miuix.Card
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.KpmImageAction
@@ -61,7 +60,7 @@ import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import me.weishu.kernelsu.ui.component.miuix.GlassDropdownPreference
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -128,10 +127,7 @@ internal fun InstallScreenMiuix(
                     ) {
                         SelectInstallMethod(
                             state = uiState,
-                            onSelected = actions.onSelectMethod,
-                            onDownloadFile = actions.onDownloadFile,
-                            onSelectBootImage = actions.onSelectBootImage,
-                            onSelectAnyKernel = actions.onSelectAnyKernel,
+                            onClick = installMethodSelection(actions),
                         )
                     }
                     AnimatedVisibility(
@@ -347,29 +343,8 @@ internal fun InstallScreenMiuix(
 @Composable
 private fun SelectInstallMethod(
     state: InstallUiState,
-    onSelected: (InstallMethod) -> Unit,
-    onDownloadFile: () -> Unit,
-    onSelectBootImage: () -> Unit,
-    onSelectAnyKernel: () -> Unit,
+    onClick: (InstallMethod) -> Unit,
 ) {
-    val confirmDialog = rememberConfirmDialog(
-        onConfirm = {
-            onSelected(InstallMethod.DirectInstallToInactiveSlot)
-        }
-    )
-    val dialogTitle = stringResource(id = android.R.string.dialog_alert_title)
-    val dialogContent = stringResource(R.string.install_inactive_slot_warning)
-
-    val onClick = { option: InstallMethod ->
-        when (option) {
-            is InstallMethod.SelectFile -> onSelectBootImage()
-            is InstallMethod.DownloadFile -> onDownloadFile()
-            is InstallMethod.DirectInstall -> onSelected(option)
-            is InstallMethod.DirectInstallToInactiveSlot -> confirmDialog.showConfirm(dialogTitle, dialogContent)
-            is InstallMethod.AnyKernel -> onSelectAnyKernel()
-        }
-    }
-
     Column {
         state.installMethodOptions.forEach { option ->
             val interactionSource = remember { MutableInteractionSource() }

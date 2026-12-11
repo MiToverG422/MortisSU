@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -18,22 +19,17 @@ import androidx.compose.material.icons.filled.Adb
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DeveloperMode
-import androidx.compose.material.icons.filled.DisplaySettings
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LayersClear
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.ElectricalServices
-import androidx.compose.material.icons.filled.Fence
-import androidx.compose.material.icons.filled.FolderDelete
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Icon
@@ -41,7 +37,6 @@ import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,13 +45,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.UiMode
-import me.weishu.kernelsu.ui.component.KsuIsValid
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
@@ -64,386 +58,327 @@ import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.material.SendLogBottomSheet
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
+import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
 import me.weishu.kernelsu.ui.component.uninstalldialog.UninstallDialog
+
+private val settingsGroupModifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp)
 
 /**
  * @author weishu
  * @date 2023/1/1.
  */
 @Composable
-fun SettingPagerMaterial(
+internal fun SettingPagerMaterial(
     uiState: SettingsUiState,
     actions: SettingsScreenActions,
     bottomInnerPadding: Dp,
+    section: SettingsSection? = null,
+    showKernelSettings: Boolean,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val snackBarHost = remember { SnackbarHostState() }
-    val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
-    var showBottomSheet by remember { mutableStateOf(false) }
-
-    UninstallDialog(
-        show = showUninstallDialog.value,
-        onDismissRequest = { showUninstallDialog.value = false }
-    )
 
     ExpressiveScaffold(
         topBar = {
-            TopBar(scrollBehavior = scrollBehavior)
+            LargeFlexibleTopAppBar(
+                title = { Text(stringResource(section?.title ?: R.string.settings)) },
+                navigationIcon = {
+                    if (section != null) {
+                        TopBarBackButton(
+                            onClick = actions.onBack,
+                            contentDescription = stringResource(R.string.settings),
+                        )
+                    }
+                },
+                colors = expressiveTopAppBarColors(),
+                windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                scrollBehavior = scrollBehavior,
+            )
         },
         snackbarHost = { SnackBarHost(hostState = snackBarHost, modifier = Modifier.padding(bottom = bottomInnerPadding)) },
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .padding(paddingValues)
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
         ) {
-            KsuIsValid {
-                SegmentedColumn(
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                    content = listOf(
-//                        {
-//                            SegmentedSwitchItem(
-//                                icon = Icons.Filled.SystemUpdate,
-//                                title = stringResource(id = R.string.settings_check_update),
-//                                summary = stringResource(id = R.string.settings_check_update_summary),
-//                                checked = uiState.checkUpdate,
-//                                onCheckedChange = actions.onSetCheckUpdate
-//                            )
-//                        },
-                        {
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.SystemUpdateAlt,
-                                title = stringResource(id = R.string.settings_module_check_update),
-                                summary = stringResource(id = R.string.settings_check_update_summary),
-                                checked = uiState.checkModuleUpdate,
-                                onCheckedChange = actions.onSetCheckModuleUpdate
-                            )
-                        }
-                    )
-                )
-            }
-
-            SegmentedColumn(
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                content = buildList {
-                    add {
-                        SegmentedDropdownItem(
-                            icon = Icons.Filled.DisplaySettings,
-                            title = stringResource(id = R.string.settings_ui_mode),
-                            summary = stringResource(id = R.string.settings_ui_mode_summary),
-                            items = UiMode.entries.map { it.name },
-                            selectedIndex = if (uiState.uiMode == UiMode.Material.value) 1 else 0,
-                            onItemSelected = actions.onSetUiModeIndex
-                        )
-                    }
-                    add {
-                        SegmentedListItem(
-                            onClick = actions.onOpenTheme,
-                            headlineContent = { Text(stringResource(id = R.string.settings_theme)) },
-                            supportingContent = { Text(stringResource(id = R.string.settings_theme_summary)) },
-                            leadingContent = { Icon(Icons.Filled.Palette, stringResource(id = R.string.settings_theme)) },
-                            trailingContent = {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    null
-                                )
-                            }
-                        )
-                    }
+            when (section) {
+                null -> {
+                    SettingsOverviewMaterial(actions, showKernelSettings, uiState.isLkmMode)
+                    SettingsFeedbackMaterial(actions, snackBarHost)
                 }
-            )
 
-            val profileTemplate = stringResource(id = R.string.settings_profile_template)
-            KsuIsValid {
-                SegmentedColumn(
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                    content = listOf {
-                        SegmentedListItem(
-                            onClick = actions.onOpenProfileTemplate,
-                            headlineContent = { Text(profileTemplate) },
-                            supportingContent = { Text(stringResource(id = R.string.settings_profile_template_summary)) },
-                            leadingContent = { Icon(Icons.Filled.Description, profileTemplate) },
-                            trailingContent = {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    null
-                                )
-                            }
-                        )
-                    }
-                )
+                SettingsSection.Permissions -> if (showKernelSettings) SettingsPermissionsMaterial(uiState, actions)
+                SettingsSection.Modules -> if (showKernelSettings) SettingsModulesMaterial(uiState, actions)
+                SettingsSection.System -> SettingsSystemMaterial(uiState, actions, showKernelSettings)
             }
-
-            if (uiState.isToolkitInstalled) KsuIsValid {
-                SegmentedColumn(
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                    content = buildList {
-                        if (uiState.isToolkitInstalled) add {
-                            SegmentedListItem(
-                                onClick = {
-                                    actions.onOpenWebUi("ksu_toolkit", "KernelSU Toolkit")
-                                },
-                                headlineContent = { Text(stringResource(R.string.settings_kernelsu_toolkit)) },
-                                supportingContent = { Text(stringResource(R.string.settings_kernelsu_toolkit_summary)) },
-                                leadingContent = {
-                                    Icon(
-                                        Icons.Filled.Build,
-                                        stringResource(R.string.settings_kernelsu_toolkit)
-                                    )
-                                },
-                                trailingContent = {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                        null
-                                    )
-                                }
-                            )
-                        }
-                    }
-                )
-            }
-
-            KsuIsValid {
-                val suCompatModeItems = listOf(
-                    stringResource(id = R.string.settings_mode_enable_by_default),
-                    stringResource(id = R.string.settings_mode_disable_until_reboot),
-                    stringResource(id = R.string.settings_mode_disable_always),
-                )
-
-                SegmentedColumn(
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                    content = listOf(
-                        {
-                            val suSummary = when (uiState.suCompatStatus) {
-                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                else -> stringResource(id = R.string.settings_sucompat_summary)
-                            }
-                            SegmentedDropdownItem(
-                                icon = Icons.Filled.AdminPanelSettings,
-                                title = stringResource(id = R.string.settings_sucompat),
-                                summary = suSummary,
-                                items = suCompatModeItems,
-                                enabled = uiState.suCompatStatus == "supported",
-                                selectedIndex = uiState.suCompatMode,
-                                onItemSelected = actions.onSetSuCompatMode
-                            )
-                        },
-                        {
-                            val umountSummary = when (uiState.kernelUmountStatus) {
-                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                else -> stringResource(id = R.string.settings_kernel_umount_summary)
-                            }
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.LayersClear,
-                                title = stringResource(id = R.string.settings_kernel_umount),
-                                summary = umountSummary,
-                                enabled = uiState.kernelUmountStatus == "supported",
-                                checked = uiState.isKernelUmountEnabled,
-                                onCheckedChange = actions.onSetKernelUmountEnabled
-                            )
-                        },
-                        {
-                            val selinuxHideSummary = when (uiState.selinuxHideStatus) {
-                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                else -> stringResource(id = R.string.settings_selinux_hide_summary)
-                            }
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.Security,
-                                title = stringResource(id = R.string.settings_selinux_hide),
-                                summary = selinuxHideSummary,
-                                enabled = uiState.selinuxHideStatus == "supported",
-                                checked = uiState.isSelinuxHideEnabled,
-                                onCheckedChange = actions.onSetSelinuxHideEnabled
-                            )
-                        },
-                        {
-                            val sulogSummary = when (uiState.sulogStatus) {
-                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                else -> stringResource(id = R.string.settings_sulog_summary)
-                            }
-                            SegmentedSwitchItem(
-                                icon = Icons.AutoMirrored.Filled.Article,
-                                title = stringResource(id = R.string.settings_sulog),
-                                summary = sulogSummary,
-                                enabled = uiState.sulogStatus == "supported",
-                                checked = uiState.isSulogEnabled,
-                                onCheckedChange = actions.onSetSulogEnabled
-                            )
-                        },
-                        {
-                            val adbRootSummary = when (uiState.adbRootStatus) {
-                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                else -> stringResource(id = R.string.settings_adb_root_summary)
-                            }
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.Adb,
-                                title = stringResource(id = R.string.settings_adb_root),
-                                summary = adbRootSummary,
-                                enabled = uiState.adbRootStatus == "supported",
-                                checked = uiState.isAdbRootEnabled,
-                                onCheckedChange = actions.onSetAdbRootEnabled
-                            )
-                        },
-                        {
-                            val shellSuAdbOnlySummary = when (uiState.shellSuAdbOnlyStatus) {
-                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                else -> stringResource(id = R.string.settings_shell_su_adb_only_summary)
-                            }
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.VerifiedUser,
-                                title = stringResource(id = R.string.settings_shell_su_adb_only),
-                                summary = shellSuAdbOnlySummary,
-                                enabled = uiState.shellSuAdbOnlyStatus == "supported",
-                                checked = uiState.isShellSuAdbOnlyEnabled,
-                                onCheckedChange = actions.onSetShellSuAdbOnlyEnabled
-                            )
-                        },
-                        {
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.RestartAlt,
-                                title = stringResource(id = R.string.settings_soft_reboot),
-                                summary = stringResource(id = R.string.settings_soft_reboot_summary),
-                                enabled = !uiState.isLateLoadMode,
-                                checked = uiState.isLateLoadMode || uiState.useSoftReboot,
-                                onCheckedChange = actions.onSetUseSoftReboot
-                            )
-                        },
-                        {
-                            val avcSpoofSummary = when (uiState.avcSpoofStatus) {
-                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                else -> stringResource(id = R.string.settings_avc_spoof_summary)
-                            }
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.EditNote,
-                                title = stringResource(id = R.string.settings_avc_spoof),
-                                summary = avcSpoofSummary,
-                                enabled = uiState.avcSpoofStatus == "supported",
-                                checked = uiState.isAvcSpoofEnabled,
-                                onCheckedChange = actions.onSetAvcSpoofEnabled
-                            )
-                        },
-                    )
-                )
-
-                SegmentedColumn(
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                    content = listOf(
-                        {
-                            SegmentedSwitchItem(
-                                icon = Icons.AutoMirrored.Filled.Rule,
-                                title = stringResource(id = R.string.settings_umount_modules_default),
-                                summary = stringResource(id = R.string.settings_umount_modules_default_summary),
-                                checked = uiState.isDefaultUmountModules,
-                                onCheckedChange = actions.onSetDefaultUmountModules
-                            )
-                        },
-                        {
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.DeveloperMode,
-                                title = stringResource(id = R.string.enable_web_debugging),
-                                summary = stringResource(id = R.string.enable_web_debugging_summary),
-                                checked = uiState.enableWebDebugging,
-                                onCheckedChange = actions.onSetEnableWebDebugging
-                            )
-                        },
-                        {
-                            SegmentedSwitchItem(
-                                icon = Icons.Filled.FlashOn,
-                                title = stringResource(id = R.string.settings_auto_jailbreak),
-                                summary = stringResource(id = R.string.settings_auto_jailbreak_summary),
-                                enabled = uiState.isLateLoadMode,
-                                checked = uiState.autoJailbreak,
-                                onCheckedChange = actions.onSetAutoJailbreak
-                            )
-                        }
-                    )
-                )
-            }
-
-            if (uiState.isLkmMode) {
-                SegmentedColumn(
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                    content = listOf(
-                        {
-                            val uninstall = stringResource(id = R.string.settings_uninstall)
-                            SegmentedListItem(
-                                onClick = { showUninstallDialog.value = true },
-                                enabled = !uiState.isLateLoadMode,
-                                headlineContent = { Text(uninstall) },
-                                leadingContent = { Icon(Icons.Filled.Delete, uninstall) }
-                            )
-                        }
-                    )
-                )
-            }
-
-            SegmentedColumn(
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                content = listOf(
-                    {
-                        SegmentedListItem(
-                            onClick = { showBottomSheet = true },
-                            headlineContent = { Text(stringResource(id = R.string.send_log)) },
-                            leadingContent = {
-                                Icon(
-                                    Icons.Filled.BugReport,
-                                    stringResource(id = R.string.send_log)
-                                )
-                            },
-                        )
-                    },
-                    {
-                        SegmentedListItem(
-                            onClick = actions.onOpenAbout,
-                            headlineContent = { Text(stringResource(id = R.string.about)) },
-                            leadingContent = {
-                                Icon(
-                                    Icons.Filled.Info,
-                                    stringResource(id = R.string.about)
-                                )
-                            },
-                        )
-                    }
-                )
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (showBottomSheet) {
-                SendLogBottomSheet(
-                    onDismiss = { showBottomSheet = false },
-                    snackbarHostState = snackBarHost,
-                )
-            }
-            Spacer(modifier = Modifier.height(bottomInnerPadding))
+            Spacer(Modifier.height(8.dp + bottomInnerPadding))
         }
     }
 }
 
 @Composable
-private fun TopBar(
-    scrollBehavior: TopAppBarScrollBehavior? = null
+private fun SettingsOverviewMaterial(
+    actions: SettingsScreenActions,
+    showKernelSettings: Boolean,
+    isLkmMode: Boolean,
 ) {
-    LargeFlexibleTopAppBar(
-        title = { Text(stringResource(R.string.settings)) },
-        colors = expressiveTopAppBarColors(),
-        windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-        scrollBehavior = scrollBehavior
+    SegmentedColumn(modifier = settingsGroupModifier) {
+        item {
+            SettingsLinkMaterial(
+                R.string.settings_theme,
+                R.string.settings_theme_summary,
+                Icons.Filled.Palette,
+                actions.onOpenTheme,
+            )
+        }
+        SettingsSection.entries.forEach { section ->
+            if (showKernelSettings || (section == SettingsSection.System && isLkmMode)) {
+                item(key = section) {
+                    val icon = when (section) {
+                        SettingsSection.Permissions -> Icons.Filled.AdminPanelSettings
+                        SettingsSection.Modules -> Icons.Filled.Extension
+                        SettingsSection.System -> Icons.Filled.Build
+                    }
+                    SettingsLinkMaterial(section.title, section.summary, icon) { actions.onOpenSection(section) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsFeedbackMaterial(
+    actions: SettingsScreenActions,
+    snackBarHost: SnackbarHostState,
+) {
+    var showBottomSheet by remember { mutableStateOf(false) }
+    SegmentedColumn(modifier = settingsGroupModifier) {
+        item {
+            SegmentedListItem(
+                onClick = { showBottomSheet = true },
+                headlineContent = { Text(stringResource(R.string.send_log)) },
+                leadingContent = { Icon(Icons.Filled.BugReport, stringResource(R.string.send_log)) },
+            )
+        }
+        item {
+            SegmentedListItem(
+                onClick = actions.onOpenAbout,
+                headlineContent = { Text(stringResource(R.string.about)) },
+                leadingContent = { Icon(Icons.Filled.Info, stringResource(R.string.about)) },
+            )
+        }
+    }
+    if (showBottomSheet) {
+        SendLogBottomSheet(
+            onDismiss = { showBottomSheet = false },
+            snackbarHostState = snackBarHost,
+        )
+    }
+}
+
+@Composable
+private fun SettingsPermissionsMaterial(uiState: SettingsUiState, actions: SettingsScreenActions) {
+    SegmentedColumn(modifier = settingsGroupModifier) {
+        item {
+            SettingsLinkMaterial(
+                R.string.settings_profile_template,
+                R.string.settings_profile_template_summary,
+                Icons.Filled.Description,
+                actions.onOpenProfileTemplate,
+            )
+        }
+    }
+    SegmentedColumn(modifier = settingsGroupModifier) {
+        item {
+            SegmentedDropdownItem(
+                icon = Icons.Filled.AdminPanelSettings,
+                title = stringResource(R.string.settings_sucompat),
+                summary = settingsFeatureSummary(uiState.suCompatStatus, R.string.settings_sucompat_summary),
+                items = listOf(
+                    stringResource(R.string.settings_mode_enable_by_default),
+                    stringResource(R.string.settings_mode_disable_until_reboot),
+                    stringResource(R.string.settings_mode_disable_always),
+                ),
+                enabled = uiState.suCompatStatus == "supported",
+                selectedIndex = uiState.suCompatMode,
+                onItemSelected = actions.onSetSuCompatMode,
+            )
+        }
+        item {
+            SegmentedSwitchItem(
+                icon = Icons.Filled.Security,
+                title = stringResource(R.string.settings_selinux_hide),
+                summary = settingsFeatureSummary(uiState.selinuxHideStatus, R.string.settings_selinux_hide_summary),
+                enabled = uiState.selinuxHideStatus == "supported",
+                checked = uiState.isSelinuxHideEnabled,
+                onCheckedChange = actions.onSetSelinuxHideEnabled,
+            )
+        }
+        item {
+            SegmentedSwitchItem(
+                icon = Icons.AutoMirrored.Filled.Article,
+                title = stringResource(R.string.settings_sulog),
+                summary = settingsFeatureSummary(uiState.sulogStatus, R.string.settings_sulog_summary),
+                enabled = uiState.sulogStatus == "supported",
+                checked = uiState.isSulogEnabled,
+                onCheckedChange = actions.onSetSulogEnabled,
+            )
+        }
+        item {
+            SegmentedSwitchItem(
+                icon = Icons.Filled.Adb,
+                title = stringResource(R.string.settings_adb_root),
+                summary = settingsFeatureSummary(uiState.adbRootStatus, R.string.settings_adb_root_summary),
+                enabled = uiState.adbRootStatus == "supported",
+                checked = uiState.isAdbRootEnabled,
+                onCheckedChange = actions.onSetAdbRootEnabled,
+            )
+        }
+        item {
+            SegmentedSwitchItem(
+                icon = Icons.Filled.VerifiedUser,
+                title = stringResource(R.string.settings_shell_su_adb_only),
+                summary = settingsFeatureSummary(uiState.shellSuAdbOnlyStatus, R.string.settings_shell_su_adb_only_summary),
+                enabled = uiState.shellSuAdbOnlyStatus == "supported",
+                checked = uiState.isShellSuAdbOnlyEnabled,
+                onCheckedChange = actions.onSetShellSuAdbOnlyEnabled,
+            )
+        }
+        item {
+            SegmentedSwitchItem(
+                icon = Icons.Filled.EditNote,
+                title = stringResource(R.string.settings_avc_spoof),
+                summary = settingsFeatureSummary(uiState.avcSpoofStatus, R.string.settings_avc_spoof_summary, showForced = false),
+                enabled = uiState.avcSpoofStatus == "supported",
+                checked = uiState.isAvcSpoofEnabled,
+                onCheckedChange = actions.onSetAvcSpoofEnabled,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsModulesMaterial(uiState: SettingsUiState, actions: SettingsScreenActions) {
+    SegmentedColumn(modifier = settingsGroupModifier) {
+        item {
+            SegmentedSwitchItem(
+                icon = Icons.Filled.SystemUpdateAlt,
+                title = stringResource(R.string.settings_module_check_update),
+                summary = stringResource(R.string.settings_check_update_summary),
+                checked = uiState.checkModuleUpdate,
+                onCheckedChange = actions.onSetCheckModuleUpdate,
+            )
+        }
+        item {
+            SegmentedSwitchItem(
+                icon = Icons.Filled.LayersClear,
+                title = stringResource(R.string.settings_kernel_umount),
+                summary = settingsFeatureSummary(uiState.kernelUmountStatus, R.string.settings_kernel_umount_summary),
+                enabled = uiState.kernelUmountStatus == "supported",
+                checked = uiState.isKernelUmountEnabled,
+                onCheckedChange = actions.onSetKernelUmountEnabled,
+            )
+        }
+        item {
+            SegmentedSwitchItem(
+                icon = Icons.AutoMirrored.Filled.Rule,
+                title = stringResource(R.string.settings_umount_modules_default),
+                summary = stringResource(R.string.settings_umount_modules_default_summary),
+                checked = uiState.isDefaultUmountModules,
+                onCheckedChange = actions.onSetDefaultUmountModules,
+            )
+        }
+        item {
+            SegmentedSwitchItem(
+                icon = Icons.Filled.DeveloperMode,
+                title = stringResource(R.string.enable_web_debugging),
+                summary = stringResource(R.string.enable_web_debugging_summary),
+                checked = uiState.enableWebDebugging,
+                onCheckedChange = actions.onSetEnableWebDebugging,
+            )
+        }
+    }
+    if (uiState.isToolkitInstalled) {
+        SegmentedColumn(modifier = settingsGroupModifier) {
+            item {
+                SettingsLinkMaterial(
+                    R.string.settings_kernelsu_toolkit,
+                    R.string.settings_kernelsu_toolkit_summary,
+                    Icons.Filled.Build,
+                ) {
+                    actions.onOpenWebUi("ksu_toolkit", "KernelSU Toolkit")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsSystemMaterial(
+    uiState: SettingsUiState,
+    actions: SettingsScreenActions,
+    showKernelSettings: Boolean,
+) {
+    if (showKernelSettings) {
+        SegmentedColumn(modifier = settingsGroupModifier) {
+            item {
+                SegmentedSwitchItem(
+                    icon = Icons.Filled.RestartAlt,
+                    title = stringResource(R.string.settings_soft_reboot),
+                    summary = stringResource(R.string.settings_soft_reboot_summary),
+                    enabled = !uiState.isLateLoadMode,
+                    checked = uiState.isLateLoadMode || uiState.useSoftReboot,
+                    onCheckedChange = actions.onSetUseSoftReboot,
+                )
+            }
+            item {
+                SegmentedSwitchItem(
+                    icon = Icons.Filled.FlashOn,
+                    title = stringResource(R.string.settings_auto_jailbreak),
+                    summary = stringResource(R.string.settings_auto_jailbreak_summary),
+                    enabled = uiState.isLateLoadMode,
+                    checked = uiState.autoJailbreak,
+                    onCheckedChange = actions.onSetAutoJailbreak,
+                )
+            }
+        }
+    }
+    if (uiState.isLkmMode) {
+        var showUninstallDialog by rememberSaveable { mutableStateOf(false) }
+        SegmentedColumn(modifier = settingsGroupModifier) {
+            item {
+                val uninstall = stringResource(R.string.settings_uninstall)
+                SegmentedListItem(
+                    onClick = { showUninstallDialog = true },
+                    enabled = !uiState.isLateLoadMode,
+                    headlineContent = { Text(uninstall) },
+                    leadingContent = { Icon(Icons.Filled.Delete, uninstall) },
+                )
+            }
+        }
+        UninstallDialog(
+            show = showUninstallDialog,
+            onDismissRequest = { showUninstallDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun SettingsLinkMaterial(
+    @StringRes title: Int,
+    @StringRes summary: Int,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    SegmentedListItem(
+        onClick = onClick,
+        headlineContent = { Text(stringResource(title)) },
+        supportingContent = { Text(stringResource(summary)) },
+        leadingContent = { Icon(icon, contentDescription = null) },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
     )
 }

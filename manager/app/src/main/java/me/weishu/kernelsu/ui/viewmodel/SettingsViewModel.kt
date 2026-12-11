@@ -17,6 +17,7 @@ import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.screen.settings.SettingsUiState
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.theme.ColorMode
 import me.weishu.kernelsu.ui.util.isWebuiModuleInstalled
 
@@ -24,7 +25,16 @@ class SettingsViewModel(
     private val repo: SettingsRepository = SettingsRepositoryImpl()
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SettingsUiState(cardCornerRadius = repo.cardCornerRadius))
+    private fun SettingsUiState.withPreviewSettings() = copy(
+        themeMode = repo.themeMode,
+        keyColor = repo.keyColor,
+        cardCornerRadius = repo.cardCornerRadius,
+        pageScale = repo.pageScale,
+        enableOfficialLauncher = repo.enableOfficialLauncher,
+        enableNavigationBadge = repo.enableNavigationBadge,
+    )
+
+    private val _uiState = MutableStateFlow(SettingsUiState().withPreviewSettings())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
     init {
@@ -35,9 +45,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val checkUpdate = repo.checkUpdate
             val checkModuleUpdate = repo.checkModuleUpdate
-            val themeMode = repo.themeMode
             val miuixMonet = repo.miuixMonet
-            val keyColor = repo.keyColor
             val enablePredictiveBack = repo.enablePredictiveBack
             val enableSwipeDismiss = repo.enableSwipeDismiss
             val pagerInterceptionMode = repo.pagerInterceptionMode
@@ -45,11 +53,8 @@ class SettingsViewModel(
             val enableFloatingBottomBar = repo.enableFloatingBottomBar
             val enableFloatingBottomBarBlur = repo.enableFloatingBottomBarBlur
             val enableMaterialFloatingBottomBar = repo.enableMaterialFloatingBottomBar
-            val enableNavigationBadge = repo.enableNavigationBadge
-            val pageScale = repo.pageScale
             val moduleDescriptionMaxLines = repo.moduleDescriptionMaxLines
             val enableWebDebugging = repo.enableWebDebugging
-            val enableOfficialLauncher = repo.enableOfficialLauncher
             val classicUi = repo.classicUi
             val showSwitchIcon = repo.showSwitchIcon
             val scrollAnimation = repo.scrollAnimation
@@ -98,20 +103,15 @@ class SettingsViewModel(
             val avcSpoofStatus = repo.getAvcSpoofStatus()
             val isAvcSpoofEnabled = repo.isAvcSpoofEnabled()
             val isDefaultUmountModules = repo.isDefaultUmountModules()
-            val uiMode = repo.uiMode
             val autoJailbreak = repo.autoJailbreak
             val useSoftReboot = repo.useSoftReboot
             val isLateLoadMode = Natives.isLateLoadMode
 
             _uiState.update {
-                it.copy(
-                    uiMode = uiMode,
+                it.withPreviewSettings().copy(
                     checkUpdate = checkUpdate,
                     checkModuleUpdate = checkModuleUpdate,
-                    themeMode = themeMode,
                     miuixMonet = miuixMonet,
-                    keyColor = keyColor,
-                    enableOfficialLauncher = enableOfficialLauncher,
                     classicUi = classicUi,
                     showSwitchIcon = showSwitchIcon,
                     scrollAnimation = scrollAnimation,
@@ -122,9 +122,6 @@ class SettingsViewModel(
                     enableFloatingBottomBar = enableFloatingBottomBar,
                     enableFloatingBottomBarBlur = enableFloatingBottomBarBlur,
                     enableMaterialFloatingBottomBar = enableMaterialFloatingBottomBar,
-                    enableNavigationBadge = enableNavigationBadge,
-                    pageScale = pageScale,
-                    cardCornerRadius = repo.cardCornerRadius,
                     moduleDescriptionMaxLines = moduleDescriptionMaxLines,
                     enableWebDebugging = enableWebDebugging,
                     colorStyle = colorStyle,
@@ -161,11 +158,13 @@ class SettingsViewModel(
     }
 
     fun setUiMode(mode: String) {
-        val oldMode = repo.uiMode
+        val oldMode = UiMode.fromValue(repo.uiMode)
+        val newMode = UiMode.fromValue(mode)
+        if (oldMode == newMode) return
         val currentThemeMode = repo.themeMode
 
-        val newThemeMode = when (oldMode) {
-            "material" if mode == "miuix" -> {
+        val newThemeMode = when {
+            newMode == UiMode.Miuix -> {
                 val colorMode = ColorMode.fromValue(currentThemeMode)
                 val baseMode = if (colorMode == ColorMode.DARK_AMOLED) 2 else currentThemeMode
                 if (repo.miuixMonet && !colorMode.isMonet) {
@@ -175,7 +174,7 @@ class SettingsViewModel(
                 } else baseMode
             }
 
-            "miuix" if mode == "material" -> {
+            oldMode == UiMode.Miuix -> {
                 val colorMode = ColorMode.fromValue(currentThemeMode)
                 if (colorMode.isMonet) {
                     colorMode.toNonMonetMode()
@@ -185,9 +184,9 @@ class SettingsViewModel(
             else -> currentThemeMode
         }
 
-        repo.uiMode = mode
         repo.themeMode = newThemeMode
-        _uiState.update { it.copy(uiMode = mode, themeMode = newThemeMode) }
+        repo.uiMode = newMode.value
+        _uiState.update { it.copy(themeMode = newThemeMode) }
     }
 
     fun setCheckModuleUpdate(enabled: Boolean) {

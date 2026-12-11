@@ -1,8 +1,6 @@
 package me.weishu.kernelsu.ui.screen.colorpalette
 
 import android.annotation.SuppressLint
-import android.content.ComponentName
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -51,6 +49,7 @@ import androidx.compose.material.icons.filled.Brightness1
 import androidx.compose.material.icons.filled.Brightness3
 import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.Brightness7
+import androidx.compose.material.icons.filled.DisplaySettings
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Check
@@ -58,6 +57,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.DesignServices
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Pin
+import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.SpaceBar
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Swipe
@@ -68,9 +68,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.rememberTopAppBarState
@@ -88,7 +88,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -97,24 +96,23 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.bottombar.FloatingBottomBarMaterial
 import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
 import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.ExpressiveToggleButton
-import me.weishu.kernelsu.MainActivityKowsu
-import me.weishu.kernelsu.MainActivityOfficial
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
 import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
-import me.weishu.kernelsu.ui.theme.CARD_CORNER_RADIUS_RANGE
 import me.weishu.kernelsu.ui.theme.ColorMode
 import me.weishu.kernelsu.ui.theme.PaletteStyle
 import me.weishu.kernelsu.ui.theme.keyColorOptions
@@ -134,7 +132,6 @@ fun ColorPaletteScreenMaterial(
     val colorStyle = state.currentPaletteStyle
     val colorSpec = state.currentColorSpec
     val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
 
     ExpressiveScaffold(
         topBar = {
@@ -178,14 +175,18 @@ fun ColorPaletteScreenMaterial(
             }
 
             item {
-                CardCornerRadiusSettingMaterial(
-                    radius = cardCornerRadius,
-                    onRadiusChange = { cardCornerRadius = it },
-                    onFinished = { cardCornerRadius?.let(actions.onSetCardCornerRadius) },
-                    onReset = {
-                        cardCornerRadius = null
-                        actions.onSetCardCornerRadius(null)
-                    },
+                SegmentedColumn(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    content = listOf {
+                        SegmentedDropdownItem(
+                            icon = Icons.Filled.DisplaySettings,
+                            title = stringResource(R.string.settings_ui_mode),
+                            summary = stringResource(R.string.settings_ui_mode_summary),
+                            items = themeUiModeLabels,
+                            selectedIndex = UiMode.availableModes.indexOf(state.uiMode),
+                            onItemSelected = { actions.onSetUiMode(UiMode.availableModes[it]) },
+                        )
+                    }
                 )
             }
 
@@ -293,14 +294,7 @@ fun ColorPaletteScreenMaterial(
                             onCheckedChange = { enabled ->
                                 if (enabled) {
                                     actions.onSetEnableOfficialLauncher(isOfficial)
-                                    val pm = context.packageManager
-                                    val kowsuComponent = ComponentName(context, MainActivityKowsu::class.java)
-                                    val officialComponent = ComponentName(context, MainActivityOfficial::class.java)
-                                    val (enableComp, disableComp) = if (isOfficial) officialComponent to kowsuComponent else kowsuComponent to officialComponent
-
                                     haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                    pm.setComponentEnabledSetting(enableComp, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
-                                    pm.setComponentEnabledSetting(disableComp, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
                                 }
                             },
                             modifier = Modifier
@@ -479,6 +473,14 @@ fun ColorPaletteScreenMaterial(
             }
 
             item {
+                CardCornerRadiusSettingMaterial(
+                    radius = cardCornerRadius,
+                    onRadiusChange = { cardCornerRadius = it },
+                    onFinished = { actions.onSetCardCornerRadius(cardCornerRadius) },
+                )
+            }
+
+            item {
                 TonalCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                     val sliderState = rememberSliderState(
                         value = uiState.pageScale,
@@ -595,35 +597,42 @@ fun ColorPaletteScreenMaterial(
 @Composable
 private fun CardCornerRadiusSettingMaterial(
     radius: Int?,
-    onRadiusChange: (Int) -> Unit,
+    onRadiusChange: (Int?) -> Unit,
     onFinished: () -> Unit,
-    onReset: () -> Unit,
 ) {
     val title = stringResource(R.string.settings_card_corner_radius)
+    val valueLabel = radius?.let { "$it dp" } ?: stringResource(R.string.settings_theme_mode_system)
+    val slider = rememberSliderState(
+        value = CardRadiusSlider.value(radius),
+        steps = CardRadiusSlider.steps,
+        trackRange = CardRadiusSlider.range,
+    )
+    slider.value = CardRadiusSlider.value(radius)
     TonalCard(modifier = Modifier.padding(horizontal = 16.dp)) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+                Icon(Icons.Rounded.RoundedCorner, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(12.dp))
+                Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = radius?.let { "$it dp" } ?: stringResource(R.string.profile_default),
+                    text = valueLabel,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Slider(
-                value = (radius ?: 12).toFloat(),
-                onValueChange = { onRadiusChange(it.roundToInt()) },
+                state = slider,
+                onValueChange = { onRadiusChange(CardRadiusSlider.radius(it)) },
                 onValueChangeFinished = onFinished,
-                valueRange = CARD_CORNER_RADIUS_RANGE.first.toFloat()..CARD_CORNER_RADIUS_RANGE.last.toFloat(),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
+                modifier = Modifier.fillMaxWidth().semantics {
+                    contentDescription = title
+                    stateDescription = valueLabel
+                },
+                track = { SliderDefaults.Track(sliderState = it, drawTick = { _, _ -> }) },
             )
-            TextButton(onClick = onReset, enabled = radius != null, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.settings_card_corner_radius_reset))
-            }
         }
     }
 }

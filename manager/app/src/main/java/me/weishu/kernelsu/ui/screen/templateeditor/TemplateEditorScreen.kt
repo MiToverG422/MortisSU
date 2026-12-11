@@ -39,7 +39,7 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
     }
 
     fun finishEditing() {
-        if (!readOnly) {
+        if (!readOnly && uiMode != UiMode.Coui) {
             navigator.setResult("template_edit", true)
         } else {
             navigator.pop()
@@ -133,6 +133,8 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
             state = uiState,
             actions = actions,
         )
+
+        UiMode.Coui -> TemplateEditorScreenCoui(uiState, actions)
 
         UiMode.Material -> TemplateEditorScreenMaterial(
             state = uiState,

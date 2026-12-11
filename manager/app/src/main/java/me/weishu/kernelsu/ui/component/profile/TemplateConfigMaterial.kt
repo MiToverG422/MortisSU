@@ -19,8 +19,6 @@ import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialog
 import me.weishu.kernelsu.ui.util.listAppProfileTemplates
-import me.weishu.kernelsu.ui.util.setSepolicy
-import me.weishu.kernelsu.ui.viewmodel.getTemplateInfoById
 
 private data class TemplateOption(
     val id: String,
@@ -57,21 +55,7 @@ fun TemplateConfigMaterial(
             itemTitle = { it.name },
             onConfirm = { selected ->
                 val tid = selected.id
-                val templateInfo = getTemplateInfoById(tid)
-                if (templateInfo != null && setSepolicy(tid, templateInfo.rules.joinToString("\n"))) {
-                    onProfileChange(
-                        profile.copy(
-                            rootTemplate = tid,
-                            rootUseDefault = false,
-                            uid = templateInfo.uid,
-                            gid = templateInfo.gid,
-                            groups = templateInfo.groups,
-                            capabilities = templateInfo.capabilities,
-                            context = templateInfo.context,
-                            namespace = templateInfo.namespace,
-                        )
-                    )
-                }
+                applyProfileTemplate(profile, tid, onProfileChange)
                 showDialog.value = false
             },
             onDismiss = { showDialog.value = false }

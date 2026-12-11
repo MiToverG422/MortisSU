@@ -77,9 +77,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SmallExtendedFloatingActionButton
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -90,7 +88,6 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -123,16 +120,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.Module
 import me.weishu.kernelsu.data.model.ModuleUpdateInfo
-import me.weishu.kernelsu.data.repository.isSoftRebootPreferred
-import me.weishu.kernelsu.ui.component.ObserveAsEvents
 import me.weishu.kernelsu.ui.component.ScrollToTopOnChange
-import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.ExpressiveSwitch
@@ -143,7 +136,6 @@ import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.theme.LocalEnableOfficialLauncher
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.util.AppInfo
-import me.weishu.kernelsu.ui.util.reboot
 import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
 
 @SuppressLint("StringFormatInvalid")
@@ -159,7 +151,6 @@ fun ModulePagerMaterial(
     val haptic = LocalHapticFeedback.current
 
     val context = LocalContext.current
-    val resource = LocalResources.current
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
 
@@ -203,17 +194,6 @@ fun ModulePagerMaterial(
 
     val shortcutState = rememberModuleShortcutState(context)
     val showShortcutDialog = remember { mutableStateOf(false) }
-    val confirmDialog = rememberConfirmDialog(
-        onConfirm = {
-            when (val request = confirmDialogState?.request) {
-                is ModuleConfirmRequest.Uninstall -> actions.onUninstallModule(request.module)
-                is ModuleConfirmRequest.Update -> actions.onConfirmUpdate(request)
-                null -> Unit
-            }
-        },
-        onDismiss = actions.onDismissConfirmRequest,
-    )
-
     fun openShortcutDialogForType(type: ShortcutType) {
         shortcutState.selectType(type)
         showShortcutDialog.value = true
@@ -230,47 +210,7 @@ fun ModulePagerMaterial(
         openShortcutDialogForType(type)
     }
 
-    LaunchedEffect(confirmDialogState) {
-        confirmDialogState?.let {
-            confirmDialog.showConfirm(
-                title = it.title,
-                content = it.content,
-                markdown = it.markdown,
-                html = it.html,
-                confirm = it.confirm,
-                dismiss = it.dismiss,
-                restricted = it.restricted,
-            )
-        }
-    }
-
-    val scope = rememberCoroutineScope()
-    val snackbarJob = remember { mutableStateOf<Job?>(null) }
-    ObserveAsEvents(moduleEvent) { event ->
-        when (event) {
-            is ModuleEffect.Toast -> {
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
-            }
-
-            is ModuleEffect.SnackBar -> {
-                // Cancel the previous reboot snackbar so a new one replaces it instead of queueing
-                snackbarJob.value?.cancel()
-                snackBarHost.currentSnackbarData?.dismiss()
-                // Soft reboot keeps the jailbreak and still applies module changes
-                val softReboot = isSoftRebootPreferred()
-                snackbarJob.value = scope.launch {
-                    val result = snackBarHost.showSnackbar(
-                        message = event.message,
-                        actionLabel = resource.getString(if (softReboot) R.string.reboot_soft else R.string.reboot),
-                        duration = SnackbarDuration.Long
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        reboot(if (softReboot) "soft_reboot" else "")
-                    }
-                }
-            }
-        }
-    }
+    BindModuleEvents(confirmDialogState, moduleEvent, actions, snackBarHost)
 
     ExpressiveScaffold(
         topBar = {

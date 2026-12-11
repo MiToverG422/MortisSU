@@ -6,7 +6,8 @@ import androidx.compose.animation.core.EaseInOutCubic
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
@@ -90,6 +92,11 @@ fun ExpandableDescriptionText(
 ) {
     val progress = remember(text) { Animatable(if (expanded) 1f else 0f) }
     var canExpand by remember { mutableStateOf(true) }
+    val textStyle = style.merge(TextStyle(
+        color = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } },
+        fontSize = fontSize,
+        textDecoration = textDecoration,
+    ))
 
     LaunchedEffect(expanded) {
         val target = if (expanded) 1f else 0f
@@ -111,24 +118,18 @@ fun ExpandableDescriptionText(
         modifier = modifier.clipToBounds()
     ) { constraints ->
         val collapsedPlaceable = subcompose(DescriptionSlot.Collapsed) {
-            Text(
+            BasicText(
                 text = text,
-                color = color,
-                style = style,
-                fontSize = fontSize,
-                textDecoration = textDecoration,
+                style = textStyle,
                 maxLines = maxLinesLimit,
                 overflow = TextOverflow.Ellipsis
             )
         }.first().measure(constraints)
 
         val expandedPlaceable = subcompose(DescriptionSlot.Expanded) {
-            Text(
+            BasicText(
                 text = text,
-                color = color,
-                style = style,
-                fontSize = fontSize,
-                textDecoration = textDecoration,
+                style = textStyle,
                 maxLines = Int.MAX_VALUE,
                 overflow = TextOverflow.Clip
             )

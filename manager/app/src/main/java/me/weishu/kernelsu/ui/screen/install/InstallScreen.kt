@@ -186,10 +186,10 @@ fun InstallScreen(openKpm: Boolean = false) {
 
     fun showMessage(message: String) {
         scope.launch {
-            if (uiMode == UiMode.Material) {
-                snackbarHost.showSnackbar(message)
-            } else {
-                miuixSnackbarHost.showSnackbar(message)
+            when (uiMode) {
+                UiMode.Material -> snackbarHost.showSnackbar(message)
+                UiMode.Miuix -> miuixSnackbarHost.showSnackbar(message)
+                UiMode.Coui -> android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -408,5 +408,6 @@ fun InstallScreen(openKpm: Boolean = false) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> InstallScreenMiuix(state, actions, miuixSnackbarHost)
         UiMode.Material -> InstallScreenMaterial(state, actions, snackbarHost)
+        UiMode.Coui -> InstallScreenCoui(state, actions)
     }
 }

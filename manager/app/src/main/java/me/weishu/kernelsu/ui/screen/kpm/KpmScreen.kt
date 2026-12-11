@@ -64,7 +64,7 @@ internal fun KpmPager(bottomInnerPadding: Dp, isCurrentPage: Boolean) {
     suspend fun showError(error: Int) {
         val message = resources.getString(error)
         when (uiMode) {
-            UiMode.Material -> materialSnackbar.showSnackbar(message)
+            UiMode.Material, UiMode.Coui -> materialSnackbar.showSnackbar(message)
             UiMode.Miuix -> miuixSnackbar.showSnackbar(message)
         }
     }
@@ -134,6 +134,7 @@ internal fun KpmPager(bottomInnerPadding: Dp, isCurrentPage: Boolean) {
     val state = KpmScreenState(inventory, expandedPlugin, busy, refreshing)
     when (uiMode) {
         UiMode.Material -> KpmMaterial(state, actions, bottomInnerPadding, materialSnackbar)
+        UiMode.Coui -> KpmCoui(state, actions, bottomInnerPadding, materialSnackbar)
         UiMode.Miuix -> KpmMiuix(state, actions, bottomInnerPadding, miuixSnackbar)
     }
 }

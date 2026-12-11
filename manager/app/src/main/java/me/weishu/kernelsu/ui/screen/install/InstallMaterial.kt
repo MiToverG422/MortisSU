@@ -42,7 +42,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedCheckboxItem
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
@@ -88,10 +87,7 @@ internal fun InstallScreenMaterial(
         ) {
             SelectInstallMethod(
                 state = uiState,
-                onSelected = actions.onSelectMethod,
-                onDownloadFile = actions.onDownloadFile,
-                onSelectBootImage = actions.onSelectBootImage,
-                onSelectAnyKernel = actions.onSelectAnyKernel,
+                onClick = installMethodSelection(actions),
             )
 
             AnimatedVisibility(
@@ -263,58 +259,10 @@ internal fun InstallScreenMaterial(
 }
 
 @Composable
-internal fun kpmModeSummary(kpm: KpmInstallUiState): String {
-    val description = stringResource(R.string.kpm_patch_summary)
-    if (kpm.action == KpmImageAction.FollowKernel) return description
-    val guidance = when {
-        kpm.requireBootTarget -> stringResource(R.string.kpm_boot_target_required)
-        kpm.sameBoot && kpm.backend?.canPatch == false -> kpmAutoExtractSummary(kpm)
-        kpm.ota && kpm.backend?.canAutoExtract == false -> stringResource(R.string.kpm_ota_unavailable)
-        kpm.sameBoot && kpm.directInstall && kpm.backend?.canAutoExtract == false -> kpmAutoExtractSummary(kpm)
-        kpm.sameBoot && kpm.ota -> stringResource(R.string.kpm_same_boot_ota)
-        kpm.sameBoot && kpm.directInstall -> stringResource(R.string.kpm_same_boot_install)
-        kpm.sameBoot -> stringResource(R.string.kpm_same_boot_export)
-        kpm.ota && kpm.combinesInitBoot -> stringResource(R.string.kpm_ota_install)
-        kpm.directInstall && kpm.combinesInitBoot -> stringResource(R.string.kpm_combined_install)
-        kpm.combinesInitBoot -> stringResource(R.string.kpm_combined_export)
-        kpm.standalone && !kpm.installsBootOnly -> stringResource(R.string.kpm_file_export_summary)
-        else -> null
-    }
-    val packageSource = if (kpm.fromPackage) {
-        stringResource(R.string.kpm_boot_from_package)
-    } else {
-        null
-    }
-    return listOfNotNull(description, guidance, packageSource).joinToString("\n")
-}
-
-@Composable
 private fun SelectInstallMethod(
     state: InstallUiState,
-    onSelected: (InstallMethod) -> Unit,
-    onDownloadFile: () -> Unit,
-    onSelectBootImage: () -> Unit,
-    onSelectAnyKernel: () -> Unit,
+    onClick: (InstallMethod) -> Unit,
 ) {
-    val confirmDialog = rememberConfirmDialog(
-        onConfirm = {
-            onSelected(InstallMethod.DirectInstallToInactiveSlot)
-        },
-        onDismiss = null
-    )
-    val dialogTitle = stringResource(android.R.string.dialog_alert_title)
-    val dialogContent = stringResource(R.string.install_inactive_slot_warning)
-
-    val onClick = { option: InstallMethod ->
-        when (option) {
-            is InstallMethod.SelectFile -> onSelectBootImage()
-            is InstallMethod.DownloadFile -> onDownloadFile()
-            is InstallMethod.DirectInstall -> onSelected(option)
-            is InstallMethod.DirectInstallToInactiveSlot -> confirmDialog.showConfirm(dialogTitle, dialogContent)
-            is InstallMethod.AnyKernel -> onSelectAnyKernel()
-        }
-    }
-
     key(state.installMethodOptions.size) {
         SegmentedColumn(
             modifier = Modifier.padding(horizontal = 16.dp),

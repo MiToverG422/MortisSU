@@ -3,6 +3,7 @@ package me.weishu.kernelsu.ui.screen.install
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.res.stringResource
+import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.util.KpmBackend
 import me.weishu.kernelsu.ui.util.KpmImageAction
@@ -140,3 +141,45 @@ internal data class InstallScreenActions(
     val onSelectEnableAdb: (Boolean) -> Unit,
     val onSelectForceBackup: (Boolean) -> Unit,
 )
+
+@Composable
+internal fun kpmModeSummary(kpm: KpmInstallUiState): String {
+    val description = stringResource(R.string.kpm_patch_summary)
+    if (kpm.action == KpmImageAction.FollowKernel) return description
+    val guidance = when {
+        kpm.requireBootTarget -> stringResource(R.string.kpm_boot_target_required)
+        kpm.sameBoot && kpm.backend?.canPatch == false -> kpmAutoExtractSummary(kpm)
+        kpm.ota && kpm.backend?.canAutoExtract == false -> stringResource(R.string.kpm_ota_unavailable)
+        kpm.sameBoot && kpm.directInstall && kpm.backend?.canAutoExtract == false -> kpmAutoExtractSummary(kpm)
+        kpm.sameBoot && kpm.ota -> stringResource(R.string.kpm_same_boot_ota)
+        kpm.sameBoot && kpm.directInstall -> stringResource(R.string.kpm_same_boot_install)
+        kpm.sameBoot -> stringResource(R.string.kpm_same_boot_export)
+        kpm.ota && kpm.combinesInitBoot -> stringResource(R.string.kpm_ota_install)
+        kpm.directInstall && kpm.combinesInitBoot -> stringResource(R.string.kpm_combined_install)
+        kpm.combinesInitBoot -> stringResource(R.string.kpm_combined_export)
+        kpm.standalone && !kpm.installsBootOnly -> stringResource(R.string.kpm_file_export_summary)
+        else -> null
+    }
+    val packageSource = if (kpm.fromPackage) {
+        stringResource(R.string.kpm_boot_from_package)
+    } else {
+        null
+    }
+    return listOfNotNull(description, guidance, packageSource).joinToString("\n")
+}
+
+@Composable
+internal fun installMethodSelection(actions: InstallScreenActions): (InstallMethod) -> Unit {
+    val dialog = rememberConfirmDialog(onConfirm = { actions.onSelectMethod(InstallMethod.DirectInstallToInactiveSlot) })
+    val title = stringResource(android.R.string.dialog_alert_title)
+    val warning = stringResource(R.string.install_inactive_slot_warning)
+    return { method ->
+        when (method) {
+            is InstallMethod.SelectFile -> actions.onSelectBootImage()
+            is InstallMethod.DownloadFile -> actions.onDownloadFile()
+            InstallMethod.DirectInstall -> actions.onSelectMethod(method)
+            InstallMethod.DirectInstallToInactiveSlot -> dialog.showConfirm(title, warning)
+            is InstallMethod.AnyKernel -> actions.onSelectAnyKernel()
+        }
+    }
+}
