@@ -89,6 +89,7 @@ For information on reporting security vulnerabilities in KernelSU, see [SECURITY
 - Files under the `kernel` and `uapi` directories are [GPL-2.0-only](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html). The `uapi` headers additionally carry the [Linux-syscall-note](https://spdx.org/licenses/Linux-syscall-note.html), so userspace programs may include them.
 - MortisSU · [GPL-3.0-or-later](../LICENSE)
 - KPatch-Next (`manager/kpm/upstream/`) · [GPL-2.0](../manager/kpm/upstream/LICENSE)
+- COUI-Kit (optional manager UI) · [MPL-2.0 and source](https://github.com/ItosEO/COUI-Kit/tree/v17.0.0)
 
 ## Credits
 

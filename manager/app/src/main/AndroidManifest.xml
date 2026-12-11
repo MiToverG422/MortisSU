@@ -27,7 +27,8 @@
         android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         tools:node="remove" />
 
-    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
+    <!-- COUI mode is gated to Android 12 or later in the manager. -->
+    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur,com.itos.coui" />
 
     <application
         android:name=".KernelSUApplication"
