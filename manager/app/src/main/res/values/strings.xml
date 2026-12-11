@@ -256,6 +256,12 @@
     <string name="module_undo_uninstall_failed">Failed to undo uninstall: %s</string>
     <string name="group_contains_apps">Contains %d apps</string>
     <string name="settings_theme">Theme</string>
+    <string name="settings_section_permissions">Root &amp; permissions</string>
+    <string name="settings_section_permissions_summary">App profiles, root access, and logs</string>
+    <string name="settings_section_modules">Module settings</string>
+    <string name="settings_section_modules_summary">Updates, mount isolation, and WebUI</string>
+    <string name="settings_section_system">System management</string>
+    <string name="settings_section_system_summary">Reboot, startup, and uninstall</string>
     <string name="settings_theme_summary">Choose the app theme mode.</string>
     <string name="settings_theme_mode_system">Follow system</string>
     <string name="settings_theme_mode_light">Light</string>
@@ -394,4 +400,5 @@
     <string name="script_param_below_min">Must be at least %d</string>
     <string name="script_param_above_max">Must be at most %d</string>
     <string name="script_param_invalid">Invalid value</string>
+    <string name="navigate_back">Back</string>
 </resources>

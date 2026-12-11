@@ -231,6 +231,12 @@
     <string name="module_undo_uninstall_failed">撤销卸载 %s 失败</string>
     <string name="group_contains_apps">包含 %d 个应用</string>
     <string name="settings_theme">主题设置</string>
+    <string name="settings_section_permissions">Root 与权限</string>
+    <string name="settings_section_permissions_summary">应用配置模板、Root 权限和日志</string>
+    <string name="settings_section_modules">模块设置</string>
+    <string name="settings_section_modules_summary">模块更新、挂载隔离和 WebUI</string>
+    <string name="settings_section_system">系统管理</string>
+    <string name="settings_section_system_summary">重启、启动行为和卸载</string>
     <string name="settings_theme_summary">自定义更多主题选项</string>
     <string name="settings_theme_mode_system">跟随系统</string>
     <string name="settings_theme_mode_light">浅色</string>
@@ -387,4 +393,5 @@
     <string name="script_param_below_min">不能小于 %d</string>
     <string name="script_param_above_max">不能大于 %d</string>
     <string name="script_param_invalid">无效的值</string>
+    <string name="navigate_back">返回</string>
 </resources>

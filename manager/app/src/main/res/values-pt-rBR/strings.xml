@@ -378,4 +378,5 @@
     <string name="script_param_below_min">Deve ser no mínimo %d</string>
     <string name="script_param_above_max">Deve ser no máximo %d</string>
     <string name="script_param_invalid">Valor inválido</string>
+    <string name="navigate_back">Voltar</string>
 </resources>

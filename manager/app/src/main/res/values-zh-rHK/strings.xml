@@ -213,6 +213,12 @@
     <string name="module_undo_uninstall_failed">無法取消解除安裝：%s</string>
     <string name="group_contains_apps">內含 %d 個 App</string>
     <string name="settings_theme">介面主題</string>
+    <string name="settings_section_permissions">Root 與權限</string>
+    <string name="settings_section_permissions_summary">應用程式設定範本、Root 權限和日誌</string>
+    <string name="settings_section_modules">模組設定</string>
+    <string name="settings_section_modules_summary">模組更新、掛載隔離和 WebUI</string>
+    <string name="settings_section_system">系統管理</string>
+    <string name="settings_section_system_summary">重新啟動、開機行為和解除安裝</string>
     <string name="settings_theme_summary">選擇主題模式</string>
     <string name="settings_theme_mode_system">跟隨系統</string>
     <string name="settings_theme_mode_light">淺色模式</string>
@@ -307,4 +313,5 @@
     <string name="module_shortcut_scheme_copied">已複製 URL scheme</string>
     <string name="settings_navigation_badge">底部欄標記</string>
     <string name="settings_navigation_badge_summary">在底部欄顯示已授權 App 及已啟用模組數量</string>
+    <string name="navigate_back">返回</string>
 </resources>
