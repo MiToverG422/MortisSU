@@ -5,10 +5,12 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.MenuGroupShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -16,6 +18,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
+import me.weishu.kernelsu.ui.theme.LocalCardCornerRadius
 
 @Composable
 fun OffsetAnchoredExpressiveMenu(
@@ -37,8 +40,15 @@ fun OffsetAnchoredExpressiveMenu(
             expanded = expanded,
             onDismissRequest = onDismissRequest,
         ) {
+            val radius = LocalCardCornerRadius.current
+            val shapes = if (radius != null) {
+                val shape = RoundedCornerShape(radius)
+                MenuGroupShapes(shape, shape)
+            } else {
+                MenuDefaults.groupShape(index = 0, count = 1)
+            }
             DropdownMenuGroup(
-                shapes = MenuDefaults.groupShape(index = 0, count = 1),
+                shapes = shapes,
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 content = content,
             )

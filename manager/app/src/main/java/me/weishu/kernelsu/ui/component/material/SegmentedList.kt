@@ -502,6 +502,7 @@ fun SegmentedDropdownItem(
             onDismissRequest = { expanded = false },
             anchorOffset = anchorOffset,
         ) {
+            val selectedShape = LocalCardCornerRadius.current?.let { RoundedCornerShape(it) }
             items.forEachIndexed { index, text ->
                 SelectableDropdownMenuItem(
                     text = { Text(text) },
@@ -513,7 +514,7 @@ fun SegmentedDropdownItem(
                         }
                         expanded = false
                     },
-                    shapes = MenuDefaults.itemShape(index = index, count = items.size),
+                    shapes = MenuDefaults.itemShape(index = index, count = items.size).copy(selectedShape = selectedShape),
                     selectedLeadingIcon = {
                         Icon(
                             Icons.Filled.Check,
