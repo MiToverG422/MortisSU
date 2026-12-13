@@ -14,6 +14,7 @@ use std::{
 
 use crate::module::{ModuleType::All, ScriptWait};
 use crate::{assets, defs};
+pub mod builtin;
 
 /// Determine whether the provided module properties mark it as a metamodule
 pub fn is_metamodule(props: &HashMap<String, String>) -> bool {
@@ -250,12 +251,53 @@ pub fn exec_metauninstall_script(module_id: &str) -> Result<()> {
     Ok(())
 }
 
-/// Execute metamodule mount script
-pub fn exec_mount_script(module_dir: &str) -> Result<()> {
-    let Some(mount_script) = check_metamodule_script(defs::METAMODULE_MOUNT_SCRIPT) else {
-        return Ok(());
-    };
+fn external_mount() -> Option<PathBuf> {
+    let script = check_metamodule_script(defs::METAMODULE_MOUNT_SCRIPT)?;
+    (script.is_file() && !script.parent()?.join(defs::REMOVE_FILE_NAME).exists()).then_some(script)
+}
 
+const BOOT_ID: &str = "/proc/sys/kernel/random/boot_id";
+
+fn report_path() -> PathBuf {
+    Path::new(defs::WORKING_DIR).join("mount-result.json")
+}
+
+fn save_report(mut report: serde_json::Value) -> Result<()> {
+    report["boot"] = std::fs::read_to_string(BOOT_ID)?.trim().into();
+    let mut tmp = tempfile::NamedTempFile::new_in(defs::WORKING_DIR)?;
+    serde_json::to_writer(&mut tmp, &report)?;
+    tmp.persist(report_path())?;
+    Ok(())
+}
+
+fn current_report() -> Option<serde_json::Value> {
+    let mut report: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(report_path()).ok()?).ok()?;
+    let boot = std::fs::read_to_string(BOOT_ID).ok()?;
+    (report.as_object_mut()?.remove("boot")? == boot.trim()).then_some(report)
+}
+
+pub fn exec_mount_script(module_dir: &str) -> Result<()> {
+    // An external script can have partially mounted files even if it returns an error.
+    let result = external_mount().map_or_else(builtin::run, |script| {
+        let owner = script
+            .parent()
+            .and_then(Path::file_name)
+            .and_then(|id| id.to_str());
+        execute_external(module_dir, &script)
+            .map(|()| serde_json::json!({"state":"external", "owner":owner}))
+    });
+    let report = result
+        .as_ref()
+        .cloned()
+        .unwrap_or_else(|err| serde_json::json!({"state":"failed","error":format!("{err:#}")}));
+    if let Err(e) = save_report(report) {
+        warn!("Cannot save mount result: {e:#}");
+    }
+    result.map(|_| ())
+}
+
+fn execute_external(module_dir: &str, mount_script: &Path) -> Result<()> {
     info!("Executing mount script for metamodule");
 
     let result = Command::new(assets::BUSYBOX_PATH)

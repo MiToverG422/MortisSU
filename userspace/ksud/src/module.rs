@@ -461,6 +461,8 @@ pub fn prune_modules() -> Result<()> {
         // Finally remove the module directory
         if let Err(e) = remove_dir_all(module) {
             warn!("Failed to remove {}: {e}", module.display());
+        } else {
+            metamodule::builtin::forget(module_id);
         }
 
         Ok(())

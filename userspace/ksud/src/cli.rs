@@ -306,6 +306,13 @@ enum Sepolicy {
 
 #[derive(clap::Subcommand, Debug)]
 enum Module {
+    /// Show the next boot's mount policy, or change one selection.
+    MountConfig {
+        #[arg(long, requires = "mode")]
+        id: Option<String>,
+        #[arg(long)]
+        mode: Option<String>,
+    },
     /// Install module <ZIP>
     Install {
         /// module zip file path
@@ -572,6 +579,9 @@ pub fn run() -> Result<()> {
                 Module::Disable { id } => module::disable_module(&id),
                 Module::Action { id } => module::run_action(&id),
                 Module::List => module::list_modules(),
+                Module::MountConfig { id, mode } => {
+                    crate::metamodule::builtin::configure(id.as_deref(), mode.as_deref())
+                }
                 Module::Preinit { command } => match command {
                     PreinitCmd::Status => {
                         crate::preinit::print_status();

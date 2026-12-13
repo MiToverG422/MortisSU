@@ -314,6 +314,12 @@ mktouch() {
   chmod 644 $1
 }
 
+if ! command -v mark_replace >/dev/null 2>&1; then
+  mark_replace() {
+    mkdir -p "$1" && touch "$1/.replace"
+  }
+fi
+
 mark_remove() {
   mkdir -p ${1%/*} 2>/dev/null
   mknod $1 c 0 0
