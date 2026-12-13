@@ -162,3 +162,20 @@ fun ExpandableDescriptionText(
         }
     }
 }
+
+@Composable
+internal fun ModuleActionSection(visible: Boolean, content: @Composable () -> Unit) {
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible,
+        enter = androidx.compose.animation.expandVertically(
+            expandFrom = androidx.compose.ui.Alignment.Top,
+            animationSpec = tween(280, easing = FastOutSlowInEasing),
+        ) + androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.shrinkVertically(
+            shrinkTowards = androidx.compose.ui.Alignment.Top,
+            animationSpec = tween(320, easing = EaseInOutCubic),
+        ) + androidx.compose.animation.fadeOut(),
+    ) {
+        androidx.compose.foundation.layout.Column { content() }
+    }
+}

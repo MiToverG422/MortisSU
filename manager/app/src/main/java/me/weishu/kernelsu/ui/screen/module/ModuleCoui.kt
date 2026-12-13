@@ -179,19 +179,25 @@ internal fun ModulePagerCoui(
 }
 
 @Composable
-private fun CouiModuleCard(
+internal fun CouiModuleCard(
     module: Module, hasUpdate: Boolean, onToggle: () -> Unit, onUninstall: () -> Unit,
     onUpdate: () -> Unit, onOpen: () -> Unit, onExecute: () -> Unit, onShortcut: (ShortcutType) -> Unit,
 ) {
     val colors = CouiTheme.colorScheme
     val active = module.enabled && !module.remove
     val web = active && module.hasWebUi
-    var expanded by rememberSaveable(module.id) { mutableStateOf(false) }
+    val collapseActions = uiFlag("collapse_module_actions")
+    var expanded by rememberSaveable(module.id, collapseActions) { mutableStateOf(false) }
     var canExpand by remember { mutableStateOf(false) }
     val radius = LocalCardCornerRadius.current ?: CouiCardRadius
     Column(Modifier.fillMaxWidth().clip(CouiShape(radius)).background(colors.card)) {
         Item(
-            onClick = if (web) onOpen else if (canExpand) ({ expanded = !expanded }) else null,
+            onClick = when {
+                collapseActions -> ({ expanded = !expanded })
+                web -> onOpen
+                canExpand -> ({ expanded = !expanded })
+                else -> null
+            },
             summary = {
                 Text(text = "${module.version}  ·  ${module.author}", kind = CouiTextKind.ItemSummary, color = colors.onSurfaceVariant)
             },
@@ -203,10 +209,10 @@ private fun CouiModuleCard(
         }
         if (module.description.isNotBlank()) {
             val descriptionInteractions = remember { MutableInteractionSource() }
-            val descriptionClick = if (canExpand || web) {
+            val descriptionClick = if (collapseActions || canExpand || web) {
                 Modifier.couiButtonFeedback(interactionSource = descriptionInteractions, list = true)
                     .clickable(descriptionInteractions, indication = null) {
-                        if (canExpand) expanded = !expanded else onOpen()
+                        if (collapseActions || canExpand) expanded = !expanded else onOpen()
                     }
             } else {
                 Modifier
@@ -227,17 +233,19 @@ private fun CouiModuleCard(
                 }
             }
         }
-        Divider()
-        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            AnimatedVisibility(active && module.hasActionScript) {
-                ModuleCommand(stringResource(R.string.action), onExecute, { onShortcut(ShortcutType.Action) })
+        ModuleActionSection(visible = !collapseActions || expanded) {
+            Divider()
+            FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                AnimatedVisibility(active && module.hasActionScript) {
+                    ModuleCommand(stringResource(R.string.action), onExecute, { onShortcut(ShortcutType.Action) })
+                }
+                AnimatedVisibility(web) {
+                    ModuleCommand(stringResource(R.string.open), onOpen, { onShortcut(ShortcutType.WebUI) })
+                }
+                if (hasUpdate) ModuleCommand(stringResource(R.string.module_update), onUpdate, enabled = !module.remove)
+                ModuleCommand(stringResource(if (module.remove) R.string.undo else R.string.uninstall), onUninstall)
             }
-            AnimatedVisibility(web) {
-                ModuleCommand(stringResource(R.string.open), onOpen, { onShortcut(ShortcutType.WebUI) })
-            }
-            if (hasUpdate) ModuleCommand(stringResource(R.string.module_update), onUpdate, enabled = !module.remove)
-            ModuleCommand(stringResource(if (module.remove) R.string.undo else R.string.uninstall), onUninstall)
         }
     }
 }

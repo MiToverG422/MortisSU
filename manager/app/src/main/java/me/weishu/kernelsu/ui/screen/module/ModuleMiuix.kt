@@ -747,14 +747,15 @@ fun ModuleItem(
     val textDecoration = if (module.remove) TextDecoration.LineThrough else null
     val hasDescription = module.description.isNotBlank()
     val maxLinesLimit = LocalModuleDescriptionMaxLines.current
-    var expanded by rememberSaveable(module.id) { mutableStateOf(false) }
+    val collapseActions = uiFlag("collapse_module_actions")
+    var expanded by rememberSaveable(module.id, collapseActions) { mutableStateOf(false) }
 
     Card(
         modifier = Modifier
             .padding(horizontal = 12.dp)
             .padding(bottom = 12.dp),
         insideMargin = PaddingValues(16.dp),
-        onClick = if (hasDescription) {
+        onClick = if (collapseActions || hasDescription) {
             { expanded = !expanded }
         } else null
     ) {
@@ -864,167 +865,169 @@ fun ModuleItem(
             )
         }
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            thickness = 0.5.dp,
-            color = colorScheme.outline.copy(alpha = 0.5f)
-        )
+        ModuleActionSection(visible = !collapseActions || expanded) {
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 8.dp),
+                thickness = 0.5.dp,
+                color = colorScheme.outline.copy(alpha = 0.5f)
+            )
 
-        Row {
-            AnimatedVisibility(
-                visible = module.enabled && !module.remove && !module.update,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (module.hasActionScript) {
-                        Row(
-                            modifier = Modifier
-                                .heightIn(min = 35.dp)
-                                .widthIn(min = 35.dp)
-                                .clip(CircleShape)
-                                .background(secondaryContainer)
-                                .combinedClickable(
-                                    onClick = onExecuteAction,
-                                    onLongClick = { onAddActionShortcut(ShortcutType.Action) }
+            Row {
+                AnimatedVisibility(
+                    visible = module.enabled && !module.remove && !module.update,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (module.hasActionScript) {
+                            Row(
+                                modifier = Modifier
+                                    .heightIn(min = 35.dp)
+                                    .widthIn(min = 35.dp)
+                                    .clip(CircleShape)
+                                    .background(secondaryContainer)
+                                    .combinedClickable(
+                                        onClick = onExecuteAction,
+                                        onLongClick = { onAddActionShortcut(ShortcutType.Action) }
+                                    )
+                                    .padding(
+                                        start = if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) 6.dp else 0.dp,
+                                        end = if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) 8.dp else 0.dp,
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(24.dp),
+                                    imageVector = Icons.Rounded.PlayArrow,
+                                    tint = actionIconTint,
+                                    contentDescription = stringResource(R.string.action)
                                 )
-                                .padding(
-                                    start = if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) 6.dp else 0.dp,
-                                    end = if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) 8.dp else 0.dp,
-                                ),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(24.dp),
-                                imageVector = Icons.Rounded.PlayArrow,
-                                tint = actionIconTint,
-                                contentDescription = stringResource(R.string.action)
-                            )
-                            if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) {
-                                Text(
-                                    modifier = Modifier.padding(start = 3.dp, end = 4.dp),
-                                    text = stringResource(R.string.action),
-                                    color = actionIconTint,
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 15.sp,
-                                )
+                                if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) {
+                                    Text(
+                                        modifier = Modifier.padding(start = 3.dp, end = 4.dp),
+                                        text = stringResource(R.string.action),
+                                        color = actionIconTint,
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 15.sp,
+                                    )
+                                }
                             }
                         }
-                    }
-                    if (module.hasWebUi) {
-                        Row(
-                            modifier = Modifier
-                                .heightIn(min = 35.dp)
-                                .widthIn(min = 35.dp)
-                                .clip(CircleShape)
-                                .background(secondaryContainer)
-                                .combinedClickable(
-                                    onClick = onOpenWebUi,
-                                    onLongClick = { onAddActionShortcut(ShortcutType.WebUI) }
+                        if (module.hasWebUi) {
+                            Row(
+                                modifier = Modifier
+                                    .heightIn(min = 35.dp)
+                                    .widthIn(min = 35.dp)
+                                    .clip(CircleShape)
+                                    .background(secondaryContainer)
+                                    .combinedClickable(
+                                        onClick = onOpenWebUi,
+                                        onLongClick = { onAddActionShortcut(ShortcutType.WebUI) }
+                                    )
+                                    .padding(horizontal = if (!uiFlag("icon_actions") && (!module.hasActionScript && !hasUpdate)) 10.dp else 0.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(22.dp),
+                                    imageVector = Icons.Rounded.Code,
+                                    tint = actionIconTint,
+                                    contentDescription = stringResource(R.string.open)
                                 )
-                                .padding(horizontal = if (!uiFlag("icon_actions") && (!module.hasActionScript && !hasUpdate)) 10.dp else 0.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(22.dp),
-                                imageVector = Icons.Rounded.Code,
-                                tint = actionIconTint,
-                                contentDescription = stringResource(R.string.open)
-                            )
-                            if (!uiFlag("icon_actions") && (!module.hasActionScript && !hasUpdate)) {
-                                Text(
-                                    modifier = Modifier.padding(start = 4.dp, end = 2.dp),
-                                    text = stringResource(R.string.open),
-                                    color = actionIconTint,
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 15.sp,
-                                )
+                                if (!uiFlag("icon_actions") && (!module.hasActionScript && !hasUpdate)) {
+                                    Text(
+                                        modifier = Modifier.padding(start = 4.dp, end = 2.dp),
+                                        text = stringResource(R.string.open),
+                                        color = actionIconTint,
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 15.sp,
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            Spacer(Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
 
-            AnimatedVisibility(
-                visible = hasUpdate,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
+                AnimatedVisibility(
+                    visible = hasUpdate,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    IconButton(
+                        modifier = Modifier.padding(end = 8.dp),
+                        backgroundColor = updateBg,
+                        enabled = !module.remove,
+                        minHeight = 35.dp,
+                        minWidth = 35.dp,
+                        onClick = onUpdate,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                imageVector = MiuixIcons.Symbol.UploadCloud.toImageVector(),
+                                tint = updateTint,
+                                contentDescription = stringResource(R.string.module_update),
+                            )
+                            Text(
+                                modifier = Modifier.padding(start = 4.dp, end = 3.dp),
+                                text = stringResource(R.string.module_update),
+                                color = updateTint,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 15.sp
+                            )
+                        }
+                    }
+                }
                 IconButton(
-                    modifier = Modifier.padding(end = 8.dp),
-                    backgroundColor = updateBg,
-                    enabled = !module.remove,
                     minHeight = 35.dp,
                     minWidth = 35.dp,
-                    onClick = onUpdate,
+                    onClick = if (module.remove) onUndoUninstall else onUninstall,
+                    backgroundColor = if (module.remove) {
+                        secondaryContainer.copy(alpha = 0.8f)
+                    } else {
+                        secondaryContainer
+                    },
                 ) {
+                    val animatedPadding by animateDpAsState(
+                        targetValue = if (!uiFlag("icon_actions") && !hasUpdate) 10.dp else 0.dp,
+                        animationSpec = tween(durationMillis = 300)
+                    )
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp),
+                        modifier = Modifier.padding(horizontal = animatedPadding),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Icon(
                             modifier = Modifier.size(20.dp),
-                            imageVector = MiuixIcons.Symbol.UploadCloud.toImageVector(),
-                            tint = updateTint,
-                            contentDescription = stringResource(R.string.module_update),
+                            imageVector = if (module.remove) {
+                                MiuixIcons.Symbol.Undo.toImageVector()
+                            } else {
+                                MiuixIcons.Symbol.Delete.toImageVector()
+                            },
+                            tint = actionIconTint,
+                            contentDescription = stringResource(if (module.remove) R.string.undo else R.string.uninstall)
                         )
-                        Text(
-                            modifier = Modifier.padding(start = 4.dp, end = 3.dp),
-                            text = stringResource(R.string.module_update),
-                            color = updateTint,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 15.sp
-                        )
-                    }
-                }
-            }
-            IconButton(
-                minHeight = 35.dp,
-                minWidth = 35.dp,
-                onClick = if (module.remove) onUndoUninstall else onUninstall,
-                backgroundColor = if (module.remove) {
-                    secondaryContainer.copy(alpha = 0.8f)
-                } else {
-                    secondaryContainer
-                },
-            ) {
-                val animatedPadding by animateDpAsState(
-                    targetValue = if (!uiFlag("icon_actions") && !hasUpdate) 10.dp else 0.dp,
-                    animationSpec = tween(durationMillis = 300)
-                )
-                Row(
-                    modifier = Modifier.padding(horizontal = animatedPadding),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        modifier = Modifier.size(20.dp),
-                        imageVector = if (module.remove) {
-                            MiuixIcons.Symbol.Undo.toImageVector()
-                        } else {
-                            MiuixIcons.Symbol.Delete.toImageVector()
-                        },
-                        tint = actionIconTint,
-                        contentDescription = stringResource(if (module.remove) R.string.undo else R.string.uninstall)
-                    )
-                    AnimatedVisibility(
-                        visible = !uiFlag("icon_actions") && !hasUpdate,
-                        enter = expandHorizontally(),
-                        exit = shrinkHorizontally()
-                    ) {
-                        Text(
-                            modifier = Modifier.padding(start = 4.dp, end = 3.dp),
-                            text = stringResource(
-                                if (module.remove) R.string.undo else R.string.uninstall
-                            ),
-                            color = actionIconTint,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 15.sp
-                        )
+                        AnimatedVisibility(
+                            visible = !uiFlag("icon_actions") && !hasUpdate,
+                            enter = expandHorizontally(),
+                            exit = shrinkHorizontally()
+                        ) {
+                            Text(
+                                modifier = Modifier.padding(start = 4.dp, end = 3.dp),
+                                text = stringResource(
+                                    if (module.remove) R.string.undo else R.string.uninstall
+                                ),
+                                color = actionIconTint,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 15.sp
+                            )
+                        }
                     }
                 }
             }

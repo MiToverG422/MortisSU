@@ -433,6 +433,7 @@
     <string name="manage_summary">Permissions, modules and system settings</string>
     <string name="hide_item">Hide %1$s</string>
     <string name="quick_root">Quick root switches</string>
+    <string name="collapse_module_actions">Collapse module actions by default</string>
     <string name="icon_actions">Icon-only actions</string>
     <string name="zygisk_first">Zygisk first</string>
     <string name="meta_first">Metamodules first</string>

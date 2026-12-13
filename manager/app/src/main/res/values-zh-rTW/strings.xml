@@ -231,6 +231,7 @@
     <string name="manage_summary">Root 與權限、模組設定和系統管理</string>
     <string name="hide_item">隱藏%1$s</string>
     <string name="quick_root">列表快速授權</string>
+    <string name="collapse_module_actions">預設收合模組操作列</string>
     <string name="icon_actions">僅顯示操作圖示</string>
     <string name="zygisk_first">Zygisk 優先</string>
     <string name="meta_first">元模組優先</string>

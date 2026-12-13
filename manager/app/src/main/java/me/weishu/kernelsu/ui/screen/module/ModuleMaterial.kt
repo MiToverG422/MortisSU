@@ -456,7 +456,7 @@ private fun ModuleList(
             val scope = rememberCoroutineScope()
             val moduleUpdateInfo = updateInfoMap[module.id] ?: ModuleUpdateInfo.Empty
 
-            ModuleItem(
+            MaterialModuleItem(
                 module = module,
                 updateUrl = moduleUpdateInfo.downloadUrl,
                 onUninstallClicked = {
@@ -650,7 +650,7 @@ private fun ModuleShortcutSheet(
 }
 
 @Composable
-private fun ModuleItem(
+internal fun MaterialModuleItem(
     module: Module,
     updateUrl: String,
     onUninstallClicked: () -> Unit,
@@ -663,7 +663,8 @@ private fun ModuleItem(
 ) {
     val hasDescription = module.description.isNotBlank()
     val maxLinesLimit = LocalModuleDescriptionMaxLines.current
-    var expanded by rememberSaveable(module.id) { mutableStateOf(false) }
+    val collapseActions = uiFlag("collapse_module_actions")
+    var expanded by rememberSaveable(module.id, collapseActions) { mutableStateOf(false) }
     var descriptionCanExpand by rememberSaveable(module.id) { mutableStateOf(true) }
     val canOpenWebUi = module.hasWebUi && !module.remove && module.enabled
     val cardInteractionSource = remember { MutableInteractionSource() }
@@ -673,7 +674,9 @@ private fun ModuleItem(
         modifier = Modifier.fillMaxWidth(),
         interactionSource = cardInteractionSource,
         onClick = {
-            if (canOpenWebUi) {
+            if (collapseActions) {
+                expanded = !expanded
+            } else if (canOpenWebUi) {
                 onOpenWebUi()
                 closeSearch()
             } else if (hasDescription) {
@@ -747,7 +750,7 @@ private fun ModuleItem(
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(
-                            if (canOpenWebUi) {
+                            if (canOpenWebUi && !collapseActions) {
                                 Modifier.clickable(
                                     interactionSource = descriptionInteractionSource,
                                     indication = null
@@ -789,148 +792,150 @@ private fun ModuleItem(
                 }
             }
 
-            HorizontalDivider(thickness = Dp.Hairline)
+            ModuleActionSection(visible = !collapseActions || expanded) {
+                HorizontalDivider(thickness = Dp.Hairline)
 
-            Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val hasUpdate = updateUrl.isNotEmpty()
-                val actionButtonsEnabled = !module.remove && module.enabled
-
-                AnimatedVisibility(
-                    visible = actionButtonsEnabled,
-                    enter = fadeIn(),
-                    exit = fadeOut()
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (module.hasActionScript) {
-                            CombinedClickableButton(
-                                onClick = {
-                                    onExecuteAction()
-                                    closeSearch()
-                                },
-                                onLongClick = { onAddShortcut(ShortcutType.Action) },
-                                modifier = Modifier.defaultMinSize(52.dp, 32.dp),
-                                shape = ButtonDefaults.filledTonalShape,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                ),
-                                contentPadding = ButtonDefaults.TextButtonContentPadding
-                            ) {
-                                Icon(
-                                    modifier = Modifier.size(20.dp),
-                                    imageVector = Icons.Outlined.PlayArrow,
-                                    contentDescription = stringResource(R.string.action)
-                                )
-                                if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) {
-                                    Text(
-                                        modifier = Modifier.padding(start = 7.dp),
-                                        text = stringResource(R.string.action),
-                                        fontFamily = MaterialTheme.typography.labelMedium.fontFamily,
-                                        fontSize = MaterialTheme.typography.labelMedium.fontSize
+                    val hasUpdate = updateUrl.isNotEmpty()
+                    val actionButtonsEnabled = !module.remove && module.enabled
+
+                    AnimatedVisibility(
+                        visible = actionButtonsEnabled,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (module.hasActionScript) {
+                                CombinedClickableButton(
+                                    onClick = {
+                                        onExecuteAction()
+                                        closeSearch()
+                                    },
+                                    onLongClick = { onAddShortcut(ShortcutType.Action) },
+                                    modifier = Modifier.defaultMinSize(52.dp, 32.dp),
+                                    shape = ButtonDefaults.filledTonalShape,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                    ),
+                                    contentPadding = ButtonDefaults.TextButtonContentPadding
+                                ) {
+                                    Icon(
+                                        modifier = Modifier.size(20.dp),
+                                        imageVector = Icons.Outlined.PlayArrow,
+                                        contentDescription = stringResource(R.string.action)
                                     )
+                                    if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) {
+                                        Text(
+                                            modifier = Modifier.padding(start = 7.dp),
+                                            text = stringResource(R.string.action),
+                                            fontFamily = MaterialTheme.typography.labelMedium.fontFamily,
+                                            fontSize = MaterialTheme.typography.labelMedium.fontSize
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (module.hasWebUi) {
+                                CombinedClickableButton(
+                                    onClick = {
+                                        onOpenWebUi()
+                                        closeSearch()
+                                    },
+                                    onLongClick = { onAddShortcut(ShortcutType.WebUI) },
+                                    modifier = Modifier.defaultMinSize(52.dp, 32.dp),
+                                    shape = ButtonDefaults.filledTonalShape,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                    ),
+                                    contentPadding = ButtonDefaults.TextButtonContentPadding
+                                ) {
+                                    Icon(
+                                        modifier = Modifier.size(20.dp),
+                                        imageVector = Icons.Outlined.Code,
+                                        contentDescription = stringResource(R.string.open)
+                                    )
+                                    if (!uiFlag("icon_actions") && (!module.hasActionScript && !hasUpdate)) {
+                                        Text(
+                                            modifier = Modifier.padding(start = 7.dp),
+                                            fontFamily = MaterialTheme.typography.labelMedium.fontFamily,
+                                            fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                                            text = stringResource(R.string.open)
+                                        )
+                                    }
                                 }
                             }
                         }
+                    }
 
-                        if (module.hasWebUi) {
-                            CombinedClickableButton(
-                                onClick = {
-                                    onOpenWebUi()
-                                    closeSearch()
-                                },
-                                onLongClick = { onAddShortcut(ShortcutType.WebUI) },
+                    Spacer(modifier = Modifier.weight(1f, true))
+
+                    AnimatedVisibility(
+                        visible = hasUpdate,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        Row {
+                            Button(
                                 modifier = Modifier.defaultMinSize(52.dp, 32.dp),
-                                shape = ButtonDefaults.filledTonalShape,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                ),
+                                enabled = !module.remove,
+                                onClick = onUpdate,
+                                shape = ButtonDefaults.textShape,
                                 contentPadding = ButtonDefaults.TextButtonContentPadding
                             ) {
                                 Icon(
                                     modifier = Modifier.size(20.dp),
-                                    imageVector = Icons.Outlined.Code,
-                                    contentDescription = stringResource(R.string.open)
+                                    imageVector = Icons.Outlined.Download,
+                                    contentDescription = null
                                 )
-                                if (!uiFlag("icon_actions") && (!module.hasActionScript && !hasUpdate)) {
+                                if (!module.hasActionScript || !module.hasWebUi) {
                                     Text(
                                         modifier = Modifier.padding(start = 7.dp),
                                         fontFamily = MaterialTheme.typography.labelMedium.fontFamily,
                                         fontSize = MaterialTheme.typography.labelMedium.fontSize,
-                                        text = stringResource(R.string.open)
+                                        text = stringResource(R.string.module_update)
                                     )
                                 }
                             }
+
+                            Spacer(Modifier.width(12.dp))
                         }
                     }
-                }
 
-                Spacer(modifier = Modifier.weight(1f, true))
-
-                AnimatedVisibility(
-                    visible = hasUpdate,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    Row {
-                        Button(
-                            modifier = Modifier.defaultMinSize(52.dp, 32.dp),
-                            enabled = !module.remove,
-                            onClick = onUpdate,
-                            shape = ButtonDefaults.textShape,
-                            contentPadding = ButtonDefaults.TextButtonContentPadding
-                        ) {
+                    FilledTonalButton(
+                        modifier = Modifier.defaultMinSize(52.dp, 32.dp),
+                        onClick = onUninstallClicked,
+                        contentPadding = ButtonDefaults.TextButtonContentPadding
+                    ) {
+                        if (!module.remove) {
                             Icon(
                                 modifier = Modifier.size(20.dp),
-                                imageVector = Icons.Outlined.Download,
-                                contentDescription = null
+                                imageVector = Icons.Outlined.Delete,
+                                contentDescription = stringResource(R.string.uninstall),
                             )
-                            if (!module.hasActionScript || !module.hasWebUi) {
-                                Text(
-                                    modifier = Modifier.padding(start = 7.dp),
-                                    fontFamily = MaterialTheme.typography.labelMedium.fontFamily,
-                                    fontSize = MaterialTheme.typography.labelMedium.fontSize,
-                                    text = stringResource(R.string.module_update)
-                                )
-                            }
+                        } else {
+                            Icon(
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .rotate(180f),
+                                imageVector = Icons.Outlined.Refresh,
+                                contentDescription = stringResource(R.string.undo),
+                            )
                         }
-
-                        Spacer(Modifier.width(12.dp))
-                    }
-                }
-
-                FilledTonalButton(
-                    modifier = Modifier.defaultMinSize(52.dp, 32.dp),
-                    onClick = onUninstallClicked,
-                    contentPadding = ButtonDefaults.TextButtonContentPadding
-                ) {
-                    if (!module.remove) {
-                        Icon(
-                            modifier = Modifier.size(20.dp),
-                            imageVector = Icons.Outlined.Delete,
-                            contentDescription = stringResource(R.string.uninstall),
-                        )
-                    } else {
-                        Icon(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .rotate(180f),
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = stringResource(R.string.undo),
-                        )
-                    }
-                    if (!uiFlag("icon_actions") && (!module.hasActionScript && !module.hasWebUi || !hasUpdate)) {
-                        Text(
-                            modifier = Modifier.padding(start = 7.dp),
-                            fontFamily = MaterialTheme.typography.labelMedium.fontFamily,
-                            fontSize = MaterialTheme.typography.labelMedium.fontSize,
-                            text = stringResource(if (module.remove) R.string.undo else R.string.uninstall)
-                        )
+                        if (!uiFlag("icon_actions") && (!module.hasActionScript && !module.hasWebUi || !hasUpdate)) {
+                            Text(
+                                modifier = Modifier.padding(start = 7.dp),
+                                fontFamily = MaterialTheme.typography.labelMedium.fontFamily,
+                                fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                                text = stringResource(if (module.remove) R.string.undo else R.string.uninstall)
+                            )
+                        }
                     }
                 }
             }

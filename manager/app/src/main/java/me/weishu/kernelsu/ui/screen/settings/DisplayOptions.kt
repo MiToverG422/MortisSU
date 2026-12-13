@@ -28,7 +28,10 @@ internal fun DisplayOptions() {
     ).map { (key, label) -> key to stringResource(R.string.hide_item, stringResource(label)) }
     DisplayGroup(R.string.home, home)
     DisplayGroup(R.string.superuser, listOf("quick_root" to stringResource(R.string.quick_root)))
-    DisplayGroup(R.string.module, listOf("icon_actions" to stringResource(R.string.icon_actions)))
+    DisplayGroup(R.string.module, listOf(
+        "icon_actions" to stringResource(R.string.icon_actions),
+        "collapse_module_actions" to stringResource(R.string.collapse_module_actions),
+    ))
 }
 
 @Composable
