@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.Dialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import me.weishu.kernelsu.ui.component.coui.couiWindowMaterial
 import me.weishu.kernelsu.data.registry.RegistryUrls
 import me.weishu.kernelsu.ui.component.markdown.MarkdownContent
 
@@ -29,6 +31,8 @@ internal fun ConfirmDialogCoui(
     }
     val richText = visuals.isMarkdown || visuals.isRestricted || visuals.isHtml
     Dialog(
+        backdrop = rememberCouiWindowBackdrop(),
+        material = couiWindowMaterial(),
         visible = showDialog.value,
         title = visuals.title.takeIf { it.isNotBlank() },
         message = visuals.content?.takeUnless { richText },

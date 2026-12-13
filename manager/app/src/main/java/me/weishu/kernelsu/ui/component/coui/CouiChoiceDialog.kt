@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.CouiDialogMaterial
 import com.itos.coui.dialog.CouiSingleChoiceItem
 import com.itos.coui.dialog.Dialog
 import com.itos.coui.dialog.SingleChoiceDialog
@@ -88,3 +89,9 @@ internal fun <T : Any> CouiChoiceDialog(
         }
     }
 }
+
+@Composable
+internal fun couiWindowMaterial(): CouiDialogMaterial? =
+    if (CouiDialogDefaults.isMaterialSupported() && rememberCouiWindowBackdrop() != null) {
+        CouiDialogDefaults.material(CouiTheme.isDark)
+    } else null

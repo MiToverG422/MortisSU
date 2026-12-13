@@ -11,6 +11,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.Dialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import me.weishu.kernelsu.ui.component.coui.couiWindowMaterial
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -58,6 +60,8 @@ internal fun SendLogDialogCoui(show: Boolean, onDismiss: () -> Unit) {
         }
     }
     Dialog(
+        backdrop = rememberCouiWindowBackdrop(),
+        material = couiWindowMaterial(),
         visible = show,
         title = sendLog,
         onDismissRequest = onDismiss,

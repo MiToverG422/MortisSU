@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -49,7 +48,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.Divider
@@ -61,7 +59,6 @@ import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
-import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.bottombar.CompactCouiBottomBar
@@ -233,7 +230,7 @@ private fun CouiThemePreview(useOfficialName: Boolean, showBadges: Boolean, radi
                 .background(colors.background).border(1.dp, colors.outlineVariant, frame),
         ) {
             CompositionLocalProvider(LocalDensity provides Density(density.density * previewScale, density.fontScale)) {
-                Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Column(
                         modifier = Modifier.fillMaxWidth().weight(1f)
                             .padding(start = 16.dp, end = 16.dp, top = 40.dp),
@@ -247,11 +244,7 @@ private fun CouiThemePreview(useOfficialName: Boolean, showBadges: Boolean, radi
                         )
                         Box(Modifier.fillMaxWidth().height(96.dp).clip(card)
                             .background(colors.accent.copy(alpha = 0.16f).compositeOver(colors.card)))
-                        Column(Modifier.fillMaxWidth().weight(1f).clip(card).background(colors.card)) {
-                            PreviewInfoRow(stringResource(R.string.home_manager_version), BuildConfig.VERSION_NAME)
-                            Divider()
-                            PreviewInfoRow(stringResource(R.string.home_device_model), Build.MODEL)
-                        }
+                        Box(Modifier.fillMaxWidth().weight(1f).clip(card).background(colors.card))
                     }
                     CompactCouiBottomBar(
                         destinations = LocalBottomBarDestinations.current, selected = 0,
@@ -262,14 +255,6 @@ private fun CouiThemePreview(useOfficialName: Boolean, showBadges: Boolean, radi
             }
         }
     }
-}
-
-@Composable
-private fun PreviewInfoRow(label: String, value: String) {
-    Item(trailing = {
-        Text(text = value, kind = CouiTextKind.ItemValue, color = CouiTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.widthIn(max = 160.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }) { Text(text = label, kind = CouiTextKind.ItemTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable

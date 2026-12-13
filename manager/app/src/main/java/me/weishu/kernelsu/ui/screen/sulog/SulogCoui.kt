@@ -20,6 +20,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.Dialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import me.weishu.kernelsu.ui.component.coui.couiWindowMaterial
 import com.itos.coui.layout.Item
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.text.CouiTextKind
@@ -125,6 +127,8 @@ internal fun SulogScreenCoui(state: SulogScreenState, actions: SulogActions) {
     selectedEntry?.let { entry ->
         val dismiss = { detailsVisible = false }
         Dialog(
+            backdrop = rememberCouiWindowBackdrop(),
+            material = couiWindowMaterial(),
             visible = detailsVisible,
             onDismissRequest = dismiss,
             title = sulogEntryTitle(entry),

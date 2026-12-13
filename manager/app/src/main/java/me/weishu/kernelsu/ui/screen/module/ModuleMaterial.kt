@@ -249,52 +249,38 @@ fun ModulePagerMaterial(
                             onDismissRequest = { showDropdown = false }
                         ) {
                             DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-                                CheckableDropdownMenuItem(
-                                    text = { Text(stringResource(R.string.module_sort_action_first)) },
-                                    checked = uiState.sortActionFirst,
-                                    checkedLeadingIcon = {
-                                        Icon(
-                                            Icons.Filled.Check,
-                                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onCheckedChange = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                        actions.onToggleSortActionFirst()
-                                    },
-                                    shapes = MenuDefaults.itemShape(index = 0, count = 4),
-                                )
-                                CheckableDropdownMenuItem(
-                                    text = { Text(stringResource(R.string.module_sort_enabled_first)) },
-                                    checked = uiState.sortEnabledFirst,
-                                    checkedLeadingIcon = {
-                                        Icon(
-                                            Icons.Filled.Check,
-                                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onCheckedChange = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                        actions.onToggleSortEnabledFirst()
-                                    },
-                                    shapes = MenuDefaults.itemShape(index = 1, count = 4),
-                                )
-                                uiState.extraChoices().take(2).forEachIndexed { index, (id, checked) ->
+                                val priorities = listOf(
+                                    R.string.module_sort_action_first to uiState.sortActionFirst,
+                                    R.string.module_sort_enabled_first to uiState.sortEnabledFirst,
+                                ) + uiState.extraChoices().take(2)
+                                priorities.forEachIndexed { index, (id, checked) ->
                                     CheckableDropdownMenuItem(
-                                        text = { Text(stringResource(id)) }, checked = checked,
-                                        checkedLeadingIcon = { Icon(Icons.Filled.Check, null) },
-                                        onCheckedChange = { actions.onSortChoice(id) },
-                                        shapes = MenuDefaults.itemShape(index = index + 2, count = 4),
+                                        modifier = Modifier.padding(vertical = 2.dp),
+                                        text = { Text(stringResource(id)) },
+                                        checked = checked,
+                                        checkedLeadingIcon = {
+                                            Icon(Icons.Filled.Check, null, Modifier.size(MenuDefaults.LeadingIconSize))
+                                        },
+                                        onCheckedChange = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                            when (id) {
+                                                R.string.module_sort_action_first -> actions.onToggleSortActionFirst()
+                                                R.string.module_sort_enabled_first -> actions.onToggleSortEnabledFirst()
+                                                else -> actions.onSortChoice(id)
+                                            }
+                                        },
+                                        shapes = MenuDefaults.itemShape(index = index, count = priorities.size),
                                     )
                                 }
                             }
                             DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
                                 uiState.extraChoices().drop(2).forEachIndexed { index, (id, checked) ->
                                     CheckableDropdownMenuItem(
+                                        modifier = Modifier.padding(vertical = 2.dp),
                                         text = { Text(stringResource(id)) }, checked = checked,
-                                        checkedLeadingIcon = { Icon(Icons.Filled.Check, null) },
+                                        checkedLeadingIcon = {
+                                            Icon(Icons.Filled.Check, null, Modifier.size(MenuDefaults.LeadingIconSize))
+                                        },
                                         onCheckedChange = { actions.onSortChoice(id) },
                                         shapes = MenuDefaults.itemShape(index = index, count = 2),
                                     )

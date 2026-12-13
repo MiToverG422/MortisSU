@@ -229,6 +229,7 @@ class SettingsSectionsTest {
             }
 
             node(R.string.settings_theme).performClick()
+            if (start == UiMode.Coui) capture("coui-theme-preview")
             if (start == UiMode.Material || start == UiMode.Miuix) {
                 val appName = ksuApp.getString(if (repo.enableOfficialLauncher) R.string.app_name_official else R.string.app_name)
                 val previewTop = compose.onAllNodesWithText(appName).fetchSemanticsNodes().minOf { it.boundsInRoot.top }

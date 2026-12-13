@@ -5,6 +5,8 @@ import androidx.compose.ui.res.stringResource
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.Dialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import me.weishu.kernelsu.ui.component.coui.couiWindowMaterial
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.CouiLogPage
 
@@ -13,6 +15,8 @@ internal fun FlashScreenCoui(state: FlashUiState, actions: FlashScreenActions) {
     if (state.showJailbreakWarning) {
         val countdown = rememberJailbreakWarningCountdown(show = true)
         Dialog(
+            backdrop = rememberCouiWindowBackdrop(),
+            material = couiWindowMaterial(),
             visible = true,
             title = stringResource(android.R.string.dialog_alert_title),
             message = stringResource(R.string.jailbreak_flash_warning),

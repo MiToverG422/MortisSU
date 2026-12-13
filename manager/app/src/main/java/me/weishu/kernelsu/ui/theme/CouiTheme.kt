@@ -1,6 +1,8 @@
 package me.weishu.kernelsu.ui.theme
 
 import android.app.Activity
+import androidx.compose.foundation.layout.Box
+import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
@@ -55,7 +57,9 @@ internal fun CouiKernelSUTheme(appSettings: AppSettings, content: @Composable ()
 
     CouiTheme(darkTheme = darkTheme, colorScheme = colors, typography = type) {
         MonetColorsProvider.UpdateCssPalette(palette.withCouiColors(colors))
-        content()
+        ProvideCouiMenuBackdrop { backdropModifier ->
+            Box(backdropModifier, propagateMinConstraints = true) { content() }
+        }
     }
 }
 

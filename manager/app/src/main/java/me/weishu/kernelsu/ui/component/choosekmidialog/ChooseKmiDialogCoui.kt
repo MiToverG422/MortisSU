@@ -11,6 +11,8 @@ import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.CouiSingleChoiceItem
 import com.itos.coui.dialog.Dialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import me.weishu.kernelsu.ui.component.coui.couiWindowMaterial
 import me.weishu.kernelsu.ui.component.coui.CouiChoiceDialog
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.util.getCurrentKmi
@@ -25,7 +27,11 @@ internal fun ChooseKmiDialogCoui(show: Boolean, onDismissRequest: () -> Unit, on
     val title = stringResource(R.string.select_kmi)
     val cancel = CouiDialogAction(stringResource(android.R.string.cancel), onDismissRequest)
     if (kmis.isEmpty()) {
-        Dialog(onDismissRequest = onDismissRequest, title = title, confirmAction = cancel)
+        Dialog(
+            backdrop = rememberCouiWindowBackdrop(),
+            material = couiWindowMaterial(),
+            onDismissRequest = onDismissRequest, title = title, confirmAction = cancel,
+        )
     } else {
         CouiChoiceDialog(
             visible = true,

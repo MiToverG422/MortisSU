@@ -45,7 +45,7 @@ internal fun QuickSwitch(group: GroupedApps) {
         }
     }
     when (LocalUiMode.current) {
-        UiMode.Material -> androidx.compose.material3.Switch(checked = group.anyAllowSu, enabled = !busy, onCheckedChange = toggle)
+        UiMode.Material -> me.weishu.kernelsu.ui.component.material.ExpressiveSwitch(checked = group.anyAllowSu, enabled = !busy, onCheckedChange = toggle)
         UiMode.Miuix -> top.yukonga.miuix.kmp.basic.Switch(checked = group.anyAllowSu, enabled = !busy, onCheckedChange = toggle)
         UiMode.Coui -> com.itos.coui.switch.Switch(checked = group.anyAllowSu, enabled = !busy, onCheckedChange = toggle)
     }
