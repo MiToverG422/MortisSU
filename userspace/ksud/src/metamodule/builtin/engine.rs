@@ -114,7 +114,7 @@ fn whiteout(meta: &fs::Metadata) -> bool {
 }
 
 // Build the merged directory off the live path. Never descend through a module symlink.
-fn populate(dest: &Path, dirs: &[PathBuf]) -> Result<()> {
+fn populate(stock: &Path, dest: &Path, dirs: &[PathBuf]) -> Result<()> {
     let top = dirs.first().context("No source directory")?;
     let meta = fs::symlink_metadata(top)?;
     ensure!(meta.is_dir(), "Invalid source directory");
@@ -154,11 +154,13 @@ fn populate(dest: &Path, dirs: &[PathBuf]) -> Result<()> {
             lsetfilecon(&out, &lgetfilecon(source)?)?;
         } else if attr.is_dir() {
             fs::create_dir(&out)?;
-            if paths.len() == 1 && !source.starts_with(crate::defs::MODULE_DIR) {
-                mount_bind_recursive(source, &out)?;
-            } else {
-                populate(&out, &paths)?;
-            }
+            ensure!(
+                !source.starts_with(stock),
+                "Refusing broad Magic Mount merge at {}: would remount unrelated directory {}",
+                stock.display(),
+                source.display()
+            );
+            populate(stock, &out, &paths)?;
         } else {
             ensure!(attr.is_file(), "Unsupported entry {}", source.display());
             fs::File::create(&out)?;
@@ -195,14 +197,74 @@ fn with_staging(build: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
     result
 }
 
-fn magic(target: &Path, layers: &[PathBuf]) -> Result<()> {
+fn merge_directory(target: &Path, layers: &[PathBuf]) -> Result<()> {
     with_staging(|base| {
         let mut dirs = vec![target.to_owned()];
         dirs.extend_from_slice(layers);
-        populate(base, &dirs)?;
+        populate(target, base, &dirs)?;
         mount_bind_recursive(base, target)?;
         Ok(())
     })
+}
+
+// Android init creates dev.mnt.* properties for directory mounts. Rebuilding a
+// whole partition for a font file can exhaust the shared system_prop area.
+fn magic(target: &Path, layers: &[PathBuf], mounted: &mut Vec<PathBuf>, root: bool) -> Result<()> {
+    let mut children = BTreeMap::<OsString, Vec<PathBuf>>::new();
+    let mut merge = false;
+    for layer in layers {
+        if extattr::lgetxattr(layer, "trusted.overlay.opaque").is_ok_and(|v| v == b"y") {
+            merge = true;
+            break;
+        }
+        for entry in fs::read_dir(layer)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let dest = target.join(&name);
+            let kind = entry.file_type()?;
+            // installer.sh moves split partitions out of system and leaves a link.
+            if root
+                && target == Path::new("/system")
+                && kind.is_symlink()
+                && super::PARTITIONS
+                    .iter()
+                    .any(|p| name == *p && *p != "system")
+                && fs::read_link(entry.path())? == Path::new("..").join(&name)
+                && directory(&Path::new("/").join(&name))
+            {
+                continue;
+            }
+            if name == ".replace"
+                || !(kind.is_dir() || kind.is_file())
+                || !dest.symlink_metadata().is_ok_and(|m| m.file_type() == kind)
+            {
+                merge = true;
+                break;
+            }
+            children.entry(name).or_default().push(entry.path());
+        }
+    }
+    if merge {
+        ensure!(
+            !root,
+            "Refusing to rebuild an entire partition with Magic Mount: {}",
+            target.display()
+        );
+        merge_directory(target, layers)?;
+        mounted.push(target.to_owned());
+        return Ok(());
+    }
+    for (name, sources) in children {
+        let dest = target.join(name);
+        let last = sources.last().context("Missing mount source")?;
+        if directory(last) {
+            magic(&dest, &sources, mounted, false)?;
+        } else {
+            rustix::mount::mount_bind(last, &dest)?;
+            mounted.push(dest);
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -246,18 +308,57 @@ mod tests {
         );
         assert!(apply(&plan).is_err());
         assert!(!target.join("extra").exists());
+        // MFGA replaces existing XML files but adds new fonts. Untouched directories
+        // such as etc/selinux must not get their own bind mounts.
+        let fonts = data.path().join("font-module");
+        fs::create_dir_all(target.join("etc/selinux"))?;
+        fs::create_dir_all(target.join("fonts"))?;
+        fs::create_dir_all(fonts.join("etc"))?;
+        fs::create_dir_all(fonts.join("fonts"))?;
+        fs::write(fonts.join("etc/old"), "updated")?;
+        fs::write(fonts.join("fonts/400.ttf"), "font")?;
+        let mut points = Vec::new();
+        magic(&target, std::slice::from_ref(&fonts), &mut points, true)?;
+        let text = fs::read_to_string(target.join("etc/old"));
+        let font = fs::read_to_string(target.join("fonts/400.ttf"));
+        for point in points.iter().rev() {
+            unmount(point, UnmountFlags::DETACH)?;
+        }
+        assert_eq!(points, [target.join("etc/old"), target.join("fonts")]);
+        assert_eq!(text?, "updated");
+        assert_eq!(font?, "font");
+        fs::write(fonts.join("base"), "changed")?;
+        fs::write(fonts.join("etc/new.xml"), "new")?;
+        let unsafe_plan = BTreeMap::from([(
+            target.to_str().unwrap(),
+            Layers {
+                magic: vec![fonts],
+                ..Layers::default()
+            },
+        )]);
+        let error = apply(&unsafe_plan).unwrap_err();
+        assert!(format!("{error:#}").contains("Refusing broad"), "{error:#}");
+        assert_eq!(fs::read_to_string(target.join("base"))?, "original");
+        assert!(!target.join("etc/new.xml").exists());
+        assert!(!fs::read_to_string("/proc/self/mountinfo")?.contains(target.to_str().unwrap()));
         let scheduled = plan.values_mut().next().unwrap();
         scheduled.magic.clear();
         let report = apply(&plan)?;
         assert_eq!(report["state"], "mounted");
         assert_eq!(report["ofs"][0], target.to_str().unwrap());
         assert_eq!(report["mm"], serde_json::json!([]));
-        let result = magic(&target, &[mm]);
+        let mut mounted = Vec::new();
+        let result = magic(&target, &[mm], &mut mounted, true);
+        for point in &mounted {
+            assert_ne!(point, &target);
+        }
         if result.is_ok() {
             let values = ["base", "extra", "conflict", "etc/new"]
                 .map(|file| fs::read_to_string(target.join(file)).ok());
             let removed = !target.join("etc/old").exists() && !target.join("etc/.replace").exists();
-            unmount(&target, UnmountFlags::DETACH)?;
+            for point in mounted.iter().rev() {
+                unmount(point, UnmountFlags::DETACH)?;
+            }
             unmount(&target, UnmountFlags::DETACH)?;
             assert_eq!(
                 values,
@@ -312,10 +413,10 @@ pub(super) fn apply(plan: &BTreeMap<&str, Layers>) -> Result<serde_json::Value> 
         }
         mm.extend_from_slice(&layers.magic);
         if !mm.is_empty() {
-            magic(&target, &mm).with_context(|| format!("Magic Mount /{part}"))?;
+            magic(&target, &mm, &mut mounted, true)
+                .with_context(|| format!("Magic Mount /{part}"))?;
             info!("Magic Mount: /{part}");
             magic_parts.push(*part);
-            mounted.push(target);
         }
         Ok(())
     });

@@ -124,13 +124,7 @@ pub fn configure(id: Option<&str>, mode: Option<&str>) -> Result<()> {
                 || value == if id.is_some() { "inherit" } else { "hybrid" },
             "Invalid mode"
         );
-        let path = config_path(id);
-        let dir = path.parent().context("Invalid policy directory")?;
-        fs::create_dir_all(dir)?;
-        let mut file = tempfile::NamedTempFile::new_in(dir)?;
-        file.write_all(value.as_bytes())?;
-        file.as_file().sync_all()?;
-        file.persist(path)?;
+        save_policy(&config_path(id), value)?;
         return Ok(());
     }
     let mut rows = Vec::new();
@@ -144,7 +138,77 @@ pub fn configure(id: Option<&str>, mode: Option<&str>) -> Result<()> {
     Ok(())
 }
 
+fn pending_boot() -> PathBuf {
+    Path::new(defs::WORKING_DIR).join("builtin-mount.pending")
+}
+
+fn save_policy(path: &Path, value: &str) -> Result<()> {
+    let dir = path.parent().context("Invalid policy directory")?;
+    fs::create_dir_all(dir)?;
+    let mut file = tempfile::NamedTempFile::new_in(dir)?;
+    file.write_all(value.as_bytes())?;
+    file.as_file().sync_all()?;
+    file.persist(path)?;
+    fs::File::open(dir)?.sync_all()?;
+    Ok(())
+}
+
+fn check_marker(marker: &Path, policy: &Path, boot: &str, completed: bool) -> Result<()> {
+    let previous = match fs::read(marker) {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e.into()),
+    };
+    if previous != boot.as_bytes() || previous.is_empty() {
+        // A rescue boot must not silently re-arm a broken mount plan.
+        save_policy(policy, "off")?;
+        fs::remove_file(marker)?;
+        anyhow::bail!(
+            "Previous boot incomplete. Built-in mounting disabled until manually re-enabled"
+        );
+    }
+    ensure!(completed, "Mount plan already started this boot");
+    fs::remove_file(marker)?;
+    Ok(())
+}
+
+fn check_boot(completed: bool) -> Result<String> {
+    let boot = fs::read_to_string(super::BOOT_ID)?;
+    ensure!(!boot.trim().is_empty(), "Missing boot ID");
+    check_marker(&pending_boot(), &config_path(None), &boot, completed)?;
+    Ok(boot)
+}
+
+pub fn boot_completed() {
+    if let Err(e) = check_boot(true) {
+        warn!("Mount boot protection: {e:#}");
+    }
+}
+
+#[test]
+fn boot_protection() -> Result<()> {
+    let dir = tempfile::tempdir_in("/data/local/tmp")?;
+    let marker = dir.path().join("pending");
+    let policy = dir.path().join("@default");
+    save_policy(&policy, "mm")?;
+    fs::write(&marker, "current")?;
+    assert!(check_marker(&marker, &policy, "current", false).is_err());
+    check_marker(&marker, &policy, "current", true)?;
+    assert!(!marker.exists());
+    assert_eq!(fs::read_to_string(&policy)?, "mm");
+    for (old, completed) in [("old", false), ("", true)] {
+        save_policy(&policy, "hybrid")?;
+        fs::write(&marker, old)?;
+        assert!(check_marker(&marker, &policy, "rescue", completed).is_err());
+        check_marker(&marker, &policy, "rescue", true)?;
+        check_marker(&marker, &policy, "next", false)?;
+        assert_eq!(fs::read_to_string(&policy)?, "off");
+    }
+    Ok(())
+}
+
 pub(super) fn run() -> Result<serde_json::Value> {
+    let boot = check_boot(false)?;
     let default = selection(None)?;
     if default == "off" {
         return Ok(json!({"state":"off"}));
@@ -176,6 +240,13 @@ pub(super) fn run() -> Result<serde_json::Value> {
                 _ => anyhow::bail!("Invalid policy for {id}"),
             }
         }
+    }
+    // A late load has no future boot-completed callback. Only arm during startup.
+    if !plan.is_empty() && crate::utils::getprop("sys.boot_completed").as_deref() != Some("1") {
+        let mut marker = fs::File::create_new(pending_boot())
+            .context("Built-in mounting skipped: previous boot incomplete or marker unavailable")?;
+        marker.write_all(boot.as_bytes())?;
+        marker.sync_all()?;
     }
     engine::apply(&plan).inspect_err(|e| warn!("Built-in mount failed: {e:#}"))
 }

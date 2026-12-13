@@ -211,6 +211,7 @@ pub fn on_boot_completed() {
     info!("on_boot_completed triggered!");
 
     crate::preinit::on_boot_completed();
+    metamodule::builtin::boot_completed();
 
     run_stage("boot-completed", ScriptWait::NoWait);
 }
