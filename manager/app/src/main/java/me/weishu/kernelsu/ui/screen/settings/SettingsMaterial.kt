@@ -263,6 +263,7 @@ private fun SettingsPermissionsMaterial(uiState: SettingsUiState, actions: Setti
 
 @Composable
 private fun SettingsModulesMaterial(uiState: SettingsUiState, actions: SettingsScreenActions) {
+    MountSettings()
     SegmentedColumn(modifier = settingsGroupModifier) {
         item {
             SegmentedSwitchItem(

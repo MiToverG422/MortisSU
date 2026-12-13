@@ -314,4 +314,18 @@
     <string name="settings_navigation_badge">底部欄標記</string>
     <string name="settings_navigation_badge_summary">在底部欄顯示已授權 App 及已啟用模組數量</string>
     <string name="navigate_back">返回</string>
+    <string name="mount_backend">模組掛載</string>
+    <string name="mount_hybrid">混合掛載</string>
+    <string name="mount_off">停用掛載</string>
+    <string name="mount_inherit">跟隨全域</string>
+    <string name="mount_external">外部元模組優先接管，已保留內建掛載設定</string>
+    <string name="mount_summary">重新啟動後生效。混合模式優先使用 OverlayFS，視需要使用 Magic Mount。檔案衝突時 Magic Mount 優先</string>
+    <string name="mount_read_error">無法讀取掛載設定，請檢查 Root 權限與守護程式版本</string>
+    <string name="mount_save_error">無法儲存掛載設定</string>
+    <string name="mount_this_boot">本次啟動 · %1$s</string>
+    <string name="mount_empty">沒有需要掛載的模組</string>
+    <string name="mount_owner">外部指令碼已執行 · %1$s</string>
+    <string name="mount_failure">掛載失敗 · %1$s</string>
+    <string name="mount_fallback">已回退至 Magic Mount · %1$s</string>
+    <string name="mount_unknown">暫無掛載記錄</string>
 </resources>

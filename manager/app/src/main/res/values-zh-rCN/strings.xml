@@ -394,4 +394,18 @@
     <string name="script_param_above_max">不能大于 %d</string>
     <string name="script_param_invalid">无效的值</string>
     <string name="navigate_back">返回</string>
+    <string name="mount_backend">模块挂载</string>
+    <string name="mount_hybrid">混合挂载</string>
+    <string name="mount_off">禁用挂载</string>
+    <string name="mount_inherit">跟随全局</string>
+    <string name="mount_external">外部元模块优先接管，已保留内置挂载配置</string>
+    <string name="mount_summary">重启后生效。混合模式优先使用 OverlayFS，按需使用 Magic Mount。文件冲突时 Magic Mount 优先</string>
+    <string name="mount_read_error">无法读取挂载配置，请检查 Root 权限和守护进程版本</string>
+    <string name="mount_save_error">保存挂载配置失败</string>
+    <string name="mount_this_boot">本次启动 · %1$s</string>
+    <string name="mount_empty">没有需要挂载的模块</string>
+    <string name="mount_owner">外部脚本已执行 · %1$s</string>
+    <string name="mount_failure">挂载失败 · %1$s</string>
+    <string name="mount_fallback">已回退到 Magic Mount · %1$s</string>
+    <string name="mount_unknown">暂无挂载记录</string>
 </resources>

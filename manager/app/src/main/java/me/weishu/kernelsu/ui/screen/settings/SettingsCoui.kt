@@ -138,6 +138,7 @@ private fun PermissionsCoui(uiState: SettingsUiState, actions: SettingsScreenAct
 
 @Composable
 private fun ModulesCoui(uiState: SettingsUiState, actions: SettingsScreenActions) {
+    MountSettings()
     CouiPreferenceGroup {
         CouiPreferenceSwitch(
             stringResource(R.string.settings_module_check_update), uiState.checkModuleUpdate,

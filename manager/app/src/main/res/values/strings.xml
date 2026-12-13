@@ -401,4 +401,18 @@
     <string name="script_param_above_max">Must be at most %d</string>
     <string name="script_param_invalid">Invalid value</string>
     <string name="navigate_back">Back</string>
+    <string name="mount_backend">Module mounting</string>
+    <string name="mount_hybrid">Hybrid</string>
+    <string name="mount_off">Disabled</string>
+    <string name="mount_inherit">Use default</string>
+    <string name="mount_external">External metamodule takes priority. Built-in preferences are saved.</string>
+    <string name="mount_summary">Applies after reboot. Hybrid prefers OverlayFS and uses Magic Mount for compatibility. Magic Mount takes priority on conflicts.</string>
+    <string name="mount_read_error">Cannot read mount settings. Check root access and the installed daemon.</string>
+    <string name="mount_save_error">Could not save mount settings</string>
+    <string name="mount_this_boot">This boot · %1$s</string>
+    <string name="mount_empty">No modules to mount</string>
+    <string name="mount_owner">External script completed · %1$s</string>
+    <string name="mount_failure">Mount failed · %1$s</string>
+    <string name="mount_fallback">Fell back to Magic Mount · %1$s</string>
+    <string name="mount_unknown">No mount report available</string>
 </resources>

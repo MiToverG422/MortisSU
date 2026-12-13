@@ -277,6 +277,7 @@ private fun PermissionSettingsMiuix(uiState: SettingsUiState, actions: SettingsS
 
 @Composable
 private fun ModuleSettingsMiuix(uiState: SettingsUiState, actions: SettingsScreenActions) {
+    MountSettings()
     Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
         SwitchPreference(
             title = stringResource(id = R.string.settings_module_check_update),
