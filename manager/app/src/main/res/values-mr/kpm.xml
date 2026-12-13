@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Downloads/%s येथे जतन केले</string>
     <string name="kpm_export_failed">तयार इमेज Downloads मध्ये जतन करता आली नाही</string>
     <string name="home_zygisk_implementation">Zygisk अंमलबजावणी</string>
-    <string name="home_metamodule">मेटामॉड्यूल</string>
+    <string name="home_mount_implementation">माउंट पद्धत</string>
     <string name="home_module_not_detected">आढळले नाही</string>
     <string name="settings_material_floating_bottom_bar_summary">निवडलेल्या टॅबच्या नावासह तळाशी लहान बार दाखवा.</string>
 </resources>

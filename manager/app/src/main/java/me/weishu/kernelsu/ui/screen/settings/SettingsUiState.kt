@@ -88,6 +88,11 @@ enum class SettingsSection(
     Permissions(R.string.settings_section_permissions, R.string.settings_section_permissions_summary),
     Modules(R.string.settings_section_modules, R.string.settings_section_modules_summary),
     System(R.string.settings_section_system, R.string.settings_section_system_summary),
+    Mount(R.string.mount_backend, R.string.mount_link_summary);
+
+    companion object {
+        val overview = entries.filterNot { it == Mount }
+    }
 }
 
 @Immutable

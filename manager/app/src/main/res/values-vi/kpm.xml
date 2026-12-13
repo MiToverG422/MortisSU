@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Đã lưu vào thư mục Tải xuống/%s</string>
     <string name="kpm_export_failed">Không lưu được ảnh đã xử lý vào thư mục Tải xuống</string>
     <string name="home_zygisk_implementation">Triển khai Zygisk</string>
-    <string name="home_metamodule">Mô-đun meta</string>
+    <string name="home_mount_implementation">Phương thức gắn kết</string>
     <string name="home_module_not_detected">Không phát hiện</string>
     <string name="settings_material_floating_bottom_bar_summary">Hiển thị thanh điều hướng nổi gọn ở dưới cùng và chỉ hiện tên tab đang chọn</string>
 </resources>

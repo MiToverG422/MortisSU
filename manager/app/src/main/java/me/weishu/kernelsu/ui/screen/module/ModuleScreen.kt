@@ -28,6 +28,7 @@ import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.SearchStatus
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
+import me.weishu.kernelsu.ui.screen.settings.SettingsSection
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.screen.flash.FlashIt
 import me.weishu.kernelsu.ui.screen.modulerepo.downloadFailureMessage
@@ -148,6 +149,7 @@ fun ModulePager(
             }
             viewModel.dismissConfirmRequest()
         },
+        onOpenMount = { navigator.push(Route.SettingsDetail(SettingsSection.Mount)) },
         onOpenRepo = { navigator.push(Route.ModuleRepo) },
         onToggleSortActionFirst = {
             viewModel.toggleSortActionFirst()

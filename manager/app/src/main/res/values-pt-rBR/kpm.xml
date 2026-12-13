@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Salva em Downloads/%s</string>
     <string name="kpm_export_failed">Não foi possível salvar a imagem processada em Downloads</string>
     <string name="home_zygisk_implementation">Implementação do Zygisk</string>
-    <string name="home_metamodule">Metamódulo</string>
+    <string name="home_mount_implementation">Método de montagem</string>
     <string name="home_module_not_detected">Não detectado</string>
     <string name="settings_material_floating_bottom_bar_summary">Mostra uma barra inferior compacta com o nome da aba selecionada.</string>
 </resources>

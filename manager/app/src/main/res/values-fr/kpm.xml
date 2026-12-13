@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Image enregistrée dans Téléchargements/%s</string>
     <string name="kpm_export_failed">Impossible d’enregistrer l’image traitée dans Téléchargements</string>
     <string name="home_zygisk_implementation">Implémentation de Zygisk</string>
-    <string name="home_metamodule">Métamodule</string>
+    <string name="home_mount_implementation">Méthode de montage</string>
     <string name="home_module_not_detected">Non détecté</string>
     <string name="settings_material_floating_bottom_bar_summary">Affiche une barre inférieure compacte et le libellé de l’onglet actif.</string>
 </resources>

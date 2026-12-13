@@ -37,13 +37,14 @@ import me.weishu.kernelsu.ui.util.checkNewVersion
 import me.weishu.kernelsu.ui.util.getKpmBackend
 import me.weishu.kernelsu.ui.util.getSELinuxStatusRaw
 import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
+import me.weishu.kernelsu.ui.util.readMountPolicy
 import me.weishu.kernelsu.ui.util.resolveDeviceName
 import me.weishu.kernelsu.ui.util.rootAvailable
 
 internal data class HomeComponentVersions(
     val corePatch: KpmBackend?,
     val zygisk: String?,
-    val metamodule: String?,
+    val mountImplementation: String?,
 )
 
 class HomeViewModel(
@@ -112,6 +113,10 @@ class HomeViewModel(
     internal fun refreshComponentVersions() {
         if (componentVersionsJob?.isActive == true) return
         componentVersionsJob = viewModelScope.launch {
+            val mountReport = async(Dispatchers.IO) {
+                if (!_uiState.value.isRootAvailable) return@async null
+                runCatching { readMountPolicy().report }.getOrNull()
+            }
             val modules = async {
                 if (!_uiState.value.isRootAvailable) return@async emptyList()
                 moduleRepo.getModules().getOrNull().orEmpty().filter { it.enabled && !it.remove }
@@ -127,13 +132,31 @@ class HomeViewModel(
                 }
             } else null
             val enabledModules = modules.await()
+            val report = mountReport.await()
+            val implementation = when (report?.state) {
+                "mounted" -> {
+                    val engine = when {
+                        report.overlay.isNotEmpty() && report.magic.isNotEmpty() -> ksuApp.getString(R.string.home_mount_hybrid)
+                        report.overlay.isNotEmpty() -> "OverlayFS"
+                        report.magic.isNotEmpty() -> "Magic Mount"
+                        else -> null
+                    }
+                    engine?.let { ksuApp.getString(R.string.home_builtin_mount, it) }
+                }
+                "external" -> enabledModules.firstOrNull { it.id == report.detail }?.nameAndVersion() ?: report.detail
+                "external_missing" -> ksuApp.getString(R.string.mount_meta_missing)
+                "off" -> ksuApp.getString(R.string.mount_off)
+                "empty" -> ksuApp.getString(R.string.mount_empty)
+                "failed" -> ksuApp.getString(R.string.mount_failure, report.detail)
+                else -> enabledModules.firstOrNull { it.metamodule }?.nameAndVersion()
+            }
             _componentVersions.value = HomeComponentVersions(
                 corePatch = corePatch,
                 zygisk = enabledModules.filter { it.id in zygiskImplementationIds }
                     .sortedBy { it.id }
                     .joinToString("\n") { it.nameAndVersion() }
                     .ifEmpty { null },
-                metamodule = enabledModules.firstOrNull { it.metamodule }?.nameAndVersion(),
+                mountImplementation = implementation,
             )
         }
     }

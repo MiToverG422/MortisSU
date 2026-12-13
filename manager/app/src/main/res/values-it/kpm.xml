@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Salvato in Download/%s</string>
     <string name="kpm_export_failed">Impossibile salvare l’immagine elaborata in Download</string>
     <string name="home_zygisk_implementation">Implementazione Zygisk</string>
-    <string name="home_metamodule">Metamodulo</string>
+    <string name="home_mount_implementation">Metodo di montaggio</string>
     <string name="home_module_not_detected">Non rilevato</string>
     <string name="settings_material_floating_bottom_bar_summary">Mostra una barra inferiore compatta con il nome della scheda selezionata.</string>
 </resources>

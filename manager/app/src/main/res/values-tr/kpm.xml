@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">İndirilenler/%s konumuna kaydedildi</string>
     <string name="kpm_export_failed">İşlenen görüntü İndirilenler klasörüne kaydedilemedi</string>
     <string name="home_zygisk_implementation">Zygisk uygulaması</string>
-    <string name="home_metamodule">Meta modül</string>
+    <string name="home_mount_implementation">Bağlama yöntemi</string>
     <string name="home_module_not_detected">Algılanmadı</string>
     <string name="settings_material_floating_bottom_bar_summary">Seçili sekmenin adını gösteren kompakt bir alt çubuk kullanır.</string>
 </resources>

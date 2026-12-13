@@ -50,6 +50,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
@@ -231,6 +232,9 @@ fun ModulePagerMaterial(
                     }
                 },
                 actions = {
+                    IconButton(onClick = actions.onOpenMount) {
+                        Icon(Icons.Outlined.Layers, stringResource(R.string.mount_backend))
+                    }
                     var showDropdown by remember { mutableStateOf(false) }
                     IconButton(
                         onClick = { showDropdown = true }

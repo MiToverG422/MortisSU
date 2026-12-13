@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Na-save sa Downloads/%s</string>
     <string name="kpm_export_failed">Hindi ma-save ang naprosesong image sa Downloads</string>
     <string name="home_zygisk_implementation">Implementasyon ng Zygisk</string>
-    <string name="home_metamodule">Metamodule</string>
+    <string name="home_mount_implementation">Paraan ng pag-mount</string>
     <string name="home_module_not_detected">Hindi natukoy</string>
     <string name="settings_material_floating_bottom_bar_summary">Magpakita ng compact na lumulutang na bar sa ibaba na may label para sa napiling tab</string>
 </resources>

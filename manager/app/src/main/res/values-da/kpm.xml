@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Gemt i Overførsler/%s</string>
     <string name="kpm_export_failed">Den behandlede afbildning kunne ikke gemmes i Overførsler</string>
     <string name="home_zygisk_implementation">Zygisk-implementering</string>
-    <string name="home_metamodule">Metamodul</string>
+    <string name="home_mount_implementation">Monteringsmetode</string>
     <string name="home_module_not_detected">Ikke registreret</string>
     <string name="settings_material_floating_bottom_bar_summary">Vis en kompakt bundlinje med et navn for den valgte fane.</string>
 </resources>

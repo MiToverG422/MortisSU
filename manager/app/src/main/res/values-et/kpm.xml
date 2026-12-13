@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Salvestatud asukohta Downloads/%s</string>
     <string name="kpm_export_failed">Töödeldud tõmmist ei õnnestunud allalaadimiste kausta salvestada</string>
     <string name="home_zygisk_implementation">Zygisk-i teostus</string>
-    <string name="home_metamodule">Metamoodul</string>
+    <string name="home_mount_implementation">Haakimisviis</string>
     <string name="home_module_not_detected">Ei tuvastatud</string>
     <string name="settings_material_floating_bottom_bar_summary">Kuva kompaktne alumine riba valitud vahekaardi nimega.</string>
 </resources>

@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Guardado en Descargas/%s</string>
     <string name="kpm_export_failed">No se pudo guardar la imagen procesada en Descargas</string>
     <string name="home_zygisk_implementation">Implementación de Zygisk</string>
-    <string name="home_metamodule">Metamódulo</string>
+    <string name="home_mount_implementation">Método de montaje</string>
     <string name="home_module_not_detected">No detectado</string>
     <string name="settings_material_floating_bottom_bar_summary">Muestra una barra inferior compacta con el nombre de la pestaña seleccionada.</string>
 </resources>

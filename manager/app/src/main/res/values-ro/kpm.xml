@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Salvat în Descărcări/%s</string>
     <string name="kpm_export_failed">Imaginea procesată nu a putut fi salvată în Descărcări</string>
     <string name="home_zygisk_implementation">Implementare Zygisk</string>
-    <string name="home_metamodule">Metamodul</string>
+    <string name="home_mount_implementation">Metodă de montare</string>
     <string name="home_module_not_detected">Nedetectat</string>
     <string name="settings_material_floating_bottom_bar_summary">Afișează o bară inferioară compactă cu etichetă pentru fila selectată.</string>
 </resources>

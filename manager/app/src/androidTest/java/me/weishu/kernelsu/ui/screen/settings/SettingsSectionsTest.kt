@@ -1,5 +1,8 @@
 package me.weishu.kernelsu.ui.screen.settings
 
+import me.weishu.kernelsu.ui.util.MountPolicy
+import me.weishu.kernelsu.ui.util.MountReport
+import me.weishu.kernelsu.ui.util.MountRow
 import android.graphics.Bitmap
 import android.view.KeyEvent
 import android.view.View
@@ -78,6 +81,7 @@ class SettingsSectionsTest {
 
     private fun verifyMountChoices(mode: UiMode) {
         assumeTrue(mode.isSupported)
+        val defaultMode = mutableStateOf("hybrid")
         val external = mutableStateOf<String?>(null)
         compose.setContent {
             val state by viewModel<MainActivityViewModel>().uiState.collectAsStateWithLifecycle()
@@ -88,14 +92,16 @@ class SettingsSectionsTest {
                         var selected by remember { mutableStateOf("inherit") }
                         Column(Modifier.systemBarsPadding()) {
                             MountChoices(
-                                MountPolicy("hybrid", external.value, listOf(
+                                MountPolicy(defaultMode.value, external.value, listOf(
                                     MountRow("demo.font", "Font Pack", selected),
                                     MountRow("demo.theme", "System Theme", "ofs"),
                                 ), MountReport("mounted", overlay = listOf("/product"), magic = listOf("/system"),
                                     fallback = listOf("/system"))), failed = false, saving = false,
                             ) { id, value ->
-                                assertEquals("demo.font", id)
-                                selected = value
+                                if (id == null) defaultMode.value = value else {
+                                    assertEquals("demo.font", id)
+                                    selected = value
+                                }
                             }
                         }
                     }
@@ -122,6 +128,13 @@ class SettingsSectionsTest {
         node(R.string.mount_inherit).assertDoesNotExist()
         compose.onNodeWithText("Magic Mount").assertIsDisplayed()
         capture("mount-${mode.value}")
+        node(R.string.mount_default_mode).performTouchInput { click() }
+        node(R.string.mount_meta_mode).performTouchInput { click() }
+        node(R.string.mount_meta_hint).assertIsDisplayed()
+        compose.onNodeWithText("Font Pack").assertDoesNotExist()
+        node(R.string.mount_default_mode).performTouchInput { click() }
+        node(R.string.mount_hybrid).performTouchInput { click() }
+        compose.onNodeWithText("Magic Mount").assertIsDisplayed()
         compose.runOnIdle { external.value = "meta-demo" }
         compose.onNodeWithText("meta-demo").assertIsDisplayed()
         compose.onNodeWithText("Font Pack").assertDoesNotExist()

@@ -54,7 +54,7 @@ fun HomePager(
     } else null
     val moduleNotDetected = stringResource(R.string.home_module_not_detected)
     val zygiskVersion = versions?.let { it.zygisk ?: moduleNotDetected }.orEmpty()
-    val metamoduleVersion = versions?.let { it.metamodule ?: moduleNotDetected }.orEmpty()
+    val metamoduleVersion = versions?.let { it.mountImplementation ?: moduleNotDetected }.orEmpty()
     val openCorePatchInstall: () -> Unit = { navigator.push(Route.Install(openKpm = true)) }
     val actions = HomeActions(
         onInstallClick = { navigator.push(Route.Install()) },

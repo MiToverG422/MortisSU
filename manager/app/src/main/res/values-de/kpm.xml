@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Gespeichert unter Downloads/%s</string>
     <string name="kpm_export_failed">Das verarbeitete Abbild konnte nicht in Downloads gespeichert werden</string>
     <string name="home_zygisk_implementation">Zygisk-Implementierung</string>
-    <string name="home_metamodule">Metamodul</string>
+    <string name="home_mount_implementation">Einbindungsverfahren</string>
     <string name="home_module_not_detected">Nicht erkannt</string>
     <string name="settings_material_floating_bottom_bar_summary">Eine kompakte untere Leiste mit Beschriftung für den ausgewählten Tab anzeigen.</string>
 </resources>

@@ -105,7 +105,7 @@ internal fun homeInformation(
     val corePatch = corePatchVersion?.let {
         HomeInfoItem(stringResource(R.string.kpm_version), it, onCorePatchInstallClick)
     }
-    val metamodule = HomeInfoItem(stringResource(R.string.home_metamodule), metamoduleVersion)
+    val metamodule = HomeInfoItem(stringResource(R.string.home_mount_implementation), metamoduleVersion)
     val zygisk = HomeInfoItem(stringResource(R.string.home_zygisk_implementation), zygiskVersion)
     val device = HomeInfoItem(stringResource(R.string.home_device_model), systemInfo.deviceModel)
     val fingerprint = HomeInfoItem(stringResource(R.string.home_fingerprint), systemInfo.fingerprint)

@@ -117,6 +117,7 @@ internal fun SettingPagerMiuix(
                     SettingsSection.Modules -> if (showKernelSettings) {
                         item { ModuleSettingsMiuix(uiState, actions) }
                     }
+                    SettingsSection.Mount -> item { MountSettings() }
                     SettingsSection.System -> item { SystemSettingsMiuix(uiState, actions, showKernelSettings) }
                 }
                 item { Spacer(Modifier.height(bottomInnerPadding)) }
@@ -137,7 +138,7 @@ private fun SettingsHomeMiuix(
             summary = stringResource(R.string.settings_theme_summary),
             onClick = actions.onOpenTheme,
         )
-        SettingsSection.entries.forEach { section ->
+        SettingsSection.overview.forEach { section ->
             if (showKernelSettings || (section == SettingsSection.System && isLkmMode)) {
                 ArrowPreference(
                     title = stringResource(section.title),
@@ -277,7 +278,13 @@ private fun PermissionSettingsMiuix(uiState: SettingsUiState, actions: SettingsS
 
 @Composable
 private fun ModuleSettingsMiuix(uiState: SettingsUiState, actions: SettingsScreenActions) {
-    MountSettings()
+    Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+        ArrowPreference(
+            title = stringResource(R.string.mount_backend),
+            summary = stringResource(R.string.mount_link_summary),
+            onClick = { actions.onOpenSection(SettingsSection.Mount) },
+        )
+    }
     Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
         SwitchPreference(
             title = stringResource(id = R.string.settings_module_check_update),

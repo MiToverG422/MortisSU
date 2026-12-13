@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Spremljeno u Preuzimanja/%s</string>
     <string name="kpm_export_failed">Obrađenu sliku nije moguće spremiti u Preuzimanja</string>
     <string name="home_zygisk_implementation">Implementacija Zygisk</string>
-    <string name="home_metamodule">Metamodul</string>
+    <string name="home_mount_implementation">Način montiranja</string>
     <string name="home_module_not_detected">Nije otkriveno</string>
     <string name="settings_material_floating_bottom_bar_summary">Prikaži kompaktnu donju traku s oznakom odabrane kartice.</string>
 </resources>

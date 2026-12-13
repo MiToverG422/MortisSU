@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Endirmələr/%s yolunda saxlanıldı</string>
     <string name="kpm_export_failed">Emal edilmiş təsviri Endirmələr qovluğunda saxlamaq olmadı</string>
     <string name="home_zygisk_implementation">Zygisk reallaşdırması</string>
-    <string name="home_metamodule">Metamodul</string>
+    <string name="home_mount_implementation">Qoşma üsulu</string>
     <string name="home_module_not_detected">Aşkarlanmadı</string>
     <string name="settings_material_floating_bottom_bar_summary">Seçilmiş vərəqin adını göstərən yığcam alt paneli istifadə edin.</string>
 </resources>

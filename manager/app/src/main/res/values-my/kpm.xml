@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">ဒေါင်းလုဒ်များ/%s တွင် သိမ်းထားသည်</string>
     <string name="kpm_export_failed">လုပ်ဆောင်ပြီးသော image ကို ဒေါင်းလုဒ်များ ဖိုလ်ဒါတွင် မသိမ်းနိုင်ပါ</string>
     <string name="home_zygisk_implementation">Zygisk အကောင်အထည်ဖော်မှု</string>
-    <string name="home_metamodule">မက်တာမော်ဂျူး</string>
+    <string name="home_mount_implementation">မောင့်လုပ်နည်း</string>
     <string name="home_module_not_detected">မတွေ့ရှိပါ</string>
     <string name="settings_material_floating_bottom_bar_summary">ရွေးထားသော တက်ဘ်၏ အမည်ကိုသာ ပြသသည့် ကျစ်လျစ်သော အောက်ခြေမျောဘားကို သုံးရန်</string>
 </resources>

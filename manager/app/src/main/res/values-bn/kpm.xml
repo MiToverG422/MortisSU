@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">ডাউনলোড/%s-এ সংরক্ষিত হয়েছে</string>
     <string name="kpm_export_failed">প্রক্রিয়া করা ইমেজ ডাউনলোড ফোল্ডারে সংরক্ষণ করা যায়নি</string>
     <string name="home_zygisk_implementation">Zygisk বাস্তবায়ন</string>
-    <string name="home_metamodule">মেটামডিউল</string>
+    <string name="home_mount_implementation">মাউন্ট পদ্ধতি</string>
     <string name="home_module_not_detected">শনাক্ত হয়নি</string>
     <string name="settings_material_floating_bottom_bar_summary">নির্বাচিত ট্যাবের নামসহ নিচে ছোট ভাসমান বার দেখান</string>
 </resources>

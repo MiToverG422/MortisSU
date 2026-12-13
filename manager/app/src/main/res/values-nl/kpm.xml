@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Opgeslagen in Downloads/%s</string>
     <string name="kpm_export_failed">De verwerkte image kon niet worden opgeslagen in Downloads</string>
     <string name="home_zygisk_implementation">Zygisk-implementatie</string>
-    <string name="home_metamodule">Metamodule</string>
+    <string name="home_mount_implementation">Koppelmethode</string>
     <string name="home_module_not_detected">Niet gedetecteerd</string>
     <string name="settings_material_floating_bottom_bar_summary">Toon een compacte onderbalk met een label voor het gekozen tabblad.</string>
 </resources>

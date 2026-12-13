@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">បានរក្សាទុកក្នុងថតទាញយក/%s</string>
     <string name="kpm_export_failed">មិនអាចរក្សាទុករូបភាពដែលបានដំណើរការក្នុងថតទាញយក</string>
     <string name="home_zygisk_implementation">ការអនុវត្ត Zygisk</string>
-    <string name="home_metamodule">មេតាម៉ូឌុល</string>
+    <string name="home_mount_implementation">វិធីសាស្ត្រម៉ោន</string>
     <string name="home_module_not_detected">រកមិនឃើញ</string>
     <string name="settings_material_floating_bottom_bar_summary">បង្ហាញរបារអណ្ដែតខាងក្រោមបែបបង្រួម និងស្លាកសម្រាប់តែផ្ទាំងដែលបានជ្រើស</string>
 </resources>

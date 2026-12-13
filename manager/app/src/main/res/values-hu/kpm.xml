@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Mentve ide: Downloads/%s</string>
     <string name="kpm_export_failed">A feldolgozott lemezkép nem menthető a Letöltések mappába</string>
     <string name="home_zygisk_implementation">Zygisk-megvalósítás</string>
-    <string name="home_metamodule">Metamodul</string>
+    <string name="home_mount_implementation">Csatolási mód</string>
     <string name="home_module_not_detected">Nem észlelhető</string>
     <string name="settings_material_floating_bottom_bar_summary">Kompakt alsó sáv megjelenítése a kiválasztott lap feliratával.</string>
 </resources>

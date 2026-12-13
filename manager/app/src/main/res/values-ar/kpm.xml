@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">حُفظت في التنزيلات/%s</string>
     <string name="kpm_export_failed">تعذّر حفظ الصورة المعالَجة في التنزيلات</string>
     <string name="home_zygisk_implementation">تنفيذ Zygisk</string>
-    <string name="home_metamodule">وحدة فوقية</string>
+    <string name="home_mount_implementation">طريقة التركيب</string>
     <string name="home_module_not_detected">لم يُكتشف</string>
     <string name="settings_material_floating_bottom_bar_summary">عرض شريط سفلي مضغوط يتضمن اسم علامة التبويب المحددة.</string>
 </resources>

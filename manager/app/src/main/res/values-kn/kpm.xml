@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">ಡೌನ್‌ಲೋಡ್‌ಗಳು/%s ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ</string>
     <string name="kpm_export_failed">ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಿದ ಇಮೇಜ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್‌ಗಳ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ</string>
     <string name="home_zygisk_implementation">Zygisk ಅನುಷ್ಠಾನ</string>
-    <string name="home_metamodule">ಮೆಟಾಮಾಡ್ಯೂಲ್</string>
+    <string name="home_mount_implementation">ಮೌಂಟ್ ವಿಧಾನ</string>
     <string name="home_module_not_detected">ಪತ್ತೆಯಾಗಿಲ್ಲ</string>
     <string name="settings_material_floating_bottom_bar_summary">ಆಯ್ಕೆ ಮಾಡಿದ ಟ್ಯಾಬ್‌ನ ಹೆಸರನ್ನು ಮಾತ್ರ ತೋರಿಸುವ ಸಣ್ಣ ತೇಲುವ ಕೆಳಗಿನ ಪಟ್ಟಿಯನ್ನು ಬಳಸಿ</string>
 </resources>

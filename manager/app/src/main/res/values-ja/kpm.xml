@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">ダウンロードフォルダー/%s に保存しました</string>
     <string name="kpm_export_failed">処理済みイメージをダウンロードフォルダーに保存できませんでした</string>
     <string name="home_zygisk_implementation">Zygisk 実装</string>
-    <string name="home_metamodule">メタモジュール</string>
+    <string name="home_mount_implementation">マウント方式</string>
     <string name="home_module_not_detected">検出されませんでした</string>
     <string name="settings_material_floating_bottom_bar_summary">選択中のタブ名だけを表示するコンパクトなフローティング下部バーを使用</string>
 </resources>

@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Disimpan ke Muat Turun/%s</string>
     <string name="kpm_export_failed">Tidak dapat menyimpan imej yang diproses ke folder Muat Turun</string>
     <string name="home_zygisk_implementation">Pelaksanaan Zygisk</string>
-    <string name="home_metamodule">Metamodul</string>
+    <string name="home_mount_implementation">Kaedah lekapan</string>
     <string name="home_module_not_detected">Tidak dikesan</string>
     <string name="settings_material_floating_bottom_bar_summary">Paparkan bar bawah terapung yang padat dengan label pada tab yang dipilih</string>
 </resources>

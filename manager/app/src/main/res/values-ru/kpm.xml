@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Сохранено в «Загрузки»/%s</string>
     <string name="kpm_export_failed">Не удалось сохранить обработанный образ в «Загрузки»</string>
     <string name="home_zygisk_implementation">Реализация Zygisk</string>
-    <string name="home_metamodule">Метамодуль</string>
+    <string name="home_mount_implementation">Способ монтирования</string>
     <string name="home_module_not_detected">Не обнаружено</string>
     <string name="settings_material_floating_bottom_bar_summary">Компактная нижняя панель с названием выбранной вкладки.</string>
 </resources>

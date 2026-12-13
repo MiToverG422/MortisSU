@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Сачувано у Преузимања/%s</string>
     <string name="kpm_export_failed">Обрађену слику није могуће сачувати у фасцикли Преузимања</string>
     <string name="home_zygisk_implementation">Имплементација Zygisk</string>
-    <string name="home_metamodule">Метамодул</string>
+    <string name="home_mount_implementation">Начин монтирања</string>
     <string name="home_module_not_detected">Није откривено</string>
     <string name="settings_material_floating_bottom_bar_summary">Прикажи компактну доњу траку са ознаком изабране картице.</string>
 </resources>

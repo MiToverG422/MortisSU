@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">డౌన్‌లోడ్‌లు/%s లో సేవ్ అయింది</string>
     <string name="kpm_export_failed">ప్రాసెస్ చేసిన ఇమేజ్‌ను డౌన్‌లోడ్‌ల ఫోల్డర్‌లో సేవ్ చేయలేకపోయింది</string>
     <string name="home_zygisk_implementation">Zygisk అమలు</string>
-    <string name="home_metamodule">మెటా మాడ్యూల్</string>
+    <string name="home_mount_implementation">మౌంట్ విధానం</string>
     <string name="home_module_not_detected">గుర్తించబడలేదు</string>
     <string name="settings_material_floating_bottom_bar_summary">ఎంచుకున్న ట్యాబ్ పేరును మాత్రమే చూపే చిన్న ఫ్లోటింగ్ దిగువ బార్‌ను ప్రదర్శించండి</string>
 </resources>

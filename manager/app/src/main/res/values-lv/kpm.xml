@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Saglabāts mapē Lejupielādes/%s</string>
     <string name="kpm_export_failed">Neizdevās saglabāt apstrādāto attēlu mapē Lejupielādes</string>
     <string name="home_zygisk_implementation">Zygisk realizācija</string>
-    <string name="home_metamodule">Metamodulis</string>
+    <string name="home_mount_implementation">Montēšanas metode</string>
     <string name="home_module_not_detected">Nav atrasts</string>
     <string name="settings_material_floating_bottom_bar_summary">Rādīt kompaktu apakšjoslu ar atlasītās cilnes nosaukumu.</string>
 </resources>

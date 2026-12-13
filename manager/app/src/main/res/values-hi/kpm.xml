@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Downloads/%s में सहेजा गया</string>
     <string name="kpm_export_failed">तैयार इमेज को Downloads में सहेजा नहीं जा सका</string>
     <string name="home_zygisk_implementation">Zygisk इम्प्लीमेंटेशन</string>
-    <string name="home_metamodule">मेटामॉड्यूल</string>
+    <string name="home_mount_implementation">माउंट विधि</string>
     <string name="home_module_not_detected">पता नहीं चला</string>
     <string name="settings_material_floating_bottom_bar_summary">चुने गए टैब के लेबल के साथ छोटा बॉटम बार दिखाएँ।</string>
 </resources>

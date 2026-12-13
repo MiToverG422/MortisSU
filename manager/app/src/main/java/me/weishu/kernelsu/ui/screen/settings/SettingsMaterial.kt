@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Rule
@@ -113,6 +114,7 @@ internal fun SettingPagerMaterial(
 
                 SettingsSection.Permissions -> if (showKernelSettings) SettingsPermissionsMaterial(uiState, actions)
                 SettingsSection.Modules -> if (showKernelSettings) SettingsModulesMaterial(uiState, actions)
+                SettingsSection.Mount -> MountSettings()
                 SettingsSection.System -> SettingsSystemMaterial(uiState, actions, showKernelSettings)
             }
             Spacer(Modifier.height(8.dp + bottomInnerPadding))
@@ -135,11 +137,12 @@ private fun SettingsOverviewMaterial(
                 actions.onOpenTheme,
             )
         }
-        SettingsSection.entries.forEach { section ->
+        SettingsSection.overview.forEach { section ->
             if (showKernelSettings || (section == SettingsSection.System && isLkmMode)) {
                 item(key = section) {
                     val icon = when (section) {
                         SettingsSection.Permissions -> Icons.Filled.AdminPanelSettings
+                        SettingsSection.Mount -> Icons.Outlined.Layers
                         SettingsSection.Modules -> Icons.Filled.Extension
                         SettingsSection.System -> Icons.Filled.Build
                     }
@@ -263,7 +266,13 @@ private fun SettingsPermissionsMaterial(uiState: SettingsUiState, actions: Setti
 
 @Composable
 private fun SettingsModulesMaterial(uiState: SettingsUiState, actions: SettingsScreenActions) {
-    MountSettings()
+    SegmentedColumn(modifier = settingsGroupModifier) {
+        item {
+            SettingsLinkMaterial(R.string.mount_backend, R.string.mount_link_summary, Icons.Outlined.Layers) {
+                actions.onOpenSection(SettingsSection.Mount)
+            }
+        }
+    }
     SegmentedColumn(modifier = settingsGroupModifier) {
         item {
             SegmentedSwitchItem(

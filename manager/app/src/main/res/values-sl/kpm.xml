@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Shranjeno v Prenosi/%s</string>
     <string name="kpm_export_failed">Obdelane slike ni mogoče shraniti v mapo Prenosi</string>
     <string name="home_zygisk_implementation">Izvedba Zygisk</string>
-    <string name="home_metamodule">Metamodul</string>
+    <string name="home_mount_implementation">Način priklopa</string>
     <string name="home_module_not_detected">Ni zaznano</string>
     <string name="settings_material_floating_bottom_bar_summary">Prikaži kompaktno spodnjo vrstico z oznako izbranega zavihka.</string>
 </resources>

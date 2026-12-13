@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -265,6 +266,10 @@ fun ModulePagerMiuix(
                                 GlassSearchButton(searchStatus.label) {
                                     actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDED))
                                 }
+                            }
+                            GlassIconButton(onClick = actions.onOpenMount) {
+                                Icon(Icons.Outlined.Layers, stringResource(R.string.mount_backend),
+                                    modifier = Modifier.size(26.dp), tint = colorScheme.onSurface)
                             }
                             GlassMenuButton(
                                 icon = MiuixIcons.Symbol.Sort1.toImageVector(),

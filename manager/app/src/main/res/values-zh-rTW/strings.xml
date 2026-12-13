@@ -16,7 +16,9 @@
     <string name="home_manager_version">管理工具</string>
     <string name="home_fingerprint">指紋資訊</string>
     <string name="home_zygisk_implementation">Zygisk 實作</string>
-    <string name="home_metamodule">元模組</string>
+    <string name="home_mount_implementation">掛載實作</string>
+    <string name="home_mount_hybrid">混合模式</string>
+    <string name="home_builtin_mount">內建 · %1$s</string>
     <string name="home_module_not_detected">未偵測到</string>
     <string name="home_selinux_status">SELinux 狀態</string>
     <string name="selinux_status_disabled">已停用</string>
@@ -199,6 +201,16 @@
     <string name="install_force_backup">備份為原廠映像</string>
     <string name="install_force_backup_summary">請確保你選擇的 boot 映像是原廠映像</string>
     <string name="navigate_back">返回</string>
+    <string name="mount_link_summary">本次啟動狀態、預設模式和模組規則</string>
+    <string name="mount_partitions">已掛載分割區</string>
+    <string name="mount_default_mode">預設模式</string>
+    <string name="mount_mode">模式</string>
+    <string name="mount_required">需要掛載的模組</string>
+    <string name="mount_meta_mode">元模組</string>
+    <string name="mount_details">掛載資訊</string>
+    <string name="mount_failed_short">掛載失敗</string>
+    <string name="mount_meta_missing">無可用的元模組</string>
+    <string name="mount_meta_hint">請安裝或啟用元模組，此模式下不會使用內建掛載</string>
     <string name="mount_backend">模組掛載</string>
     <string name="mount_hybrid">混合掛載</string>
     <string name="mount_off">停用掛載</string>

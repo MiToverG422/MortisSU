@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui.screen.settings
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
@@ -41,6 +42,7 @@ internal fun SettingPagerCoui(
             null -> SettingsOverviewCoui(actions, showKernelSettings, uiState.isLkmMode)
             SettingsSection.Permissions -> if (showKernelSettings) PermissionsCoui(uiState, actions)
             SettingsSection.Modules -> if (showKernelSettings) ModulesCoui(uiState, actions)
+            SettingsSection.Mount -> MountSettings()
             SettingsSection.System -> SystemCoui(uiState, actions, showKernelSettings)
         }
     }
@@ -59,11 +61,12 @@ private fun SettingsOverviewCoui(actions: SettingsScreenActions, showKernelSetti
     }
     if (showKernelSettings || isLkm) {
         CouiPreferenceGroup {
-            val sections = if (showKernelSettings) SettingsSection.entries else listOf(SettingsSection.System)
+            val sections = if (showKernelSettings) SettingsSection.overview else listOf(SettingsSection.System)
             sections.forEachIndexed { index, section ->
                 if (index > 0) Divider()
                 val icon = when (section) {
                     SettingsSection.Permissions -> Icons.Filled.AdminPanelSettings
+                    SettingsSection.Mount -> Icons.Outlined.Layers
                     SettingsSection.Modules -> Icons.Filled.Extension
                     SettingsSection.System -> Icons.Filled.Build
                 }
@@ -138,7 +141,10 @@ private fun PermissionsCoui(uiState: SettingsUiState, actions: SettingsScreenAct
 
 @Composable
 private fun ModulesCoui(uiState: SettingsUiState, actions: SettingsScreenActions) {
-    MountSettings()
+    CouiPreferenceGroup {
+        CouiPreferenceLink(stringResource(R.string.mount_backend), stringResource(R.string.mount_link_summary),
+            icon = Icons.Outlined.Layers, onClick = { actions.onOpenSection(SettingsSection.Mount) })
+    }
     CouiPreferenceGroup {
         CouiPreferenceSwitch(
             stringResource(R.string.settings_module_check_update), uiState.checkModuleUpdate,

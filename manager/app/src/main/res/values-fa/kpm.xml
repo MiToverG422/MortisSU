@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">در دانلودها/%s ذخیره شد</string>
     <string name="kpm_export_failed">ذخیره تصویر پردازش‌شده در دانلودها ممکن نیست</string>
     <string name="home_zygisk_implementation">پیاده‌سازی Zygisk</string>
-    <string name="home_metamodule">فرامدول</string>
+    <string name="home_mount_implementation">روش اتصال</string>
     <string name="home_module_not_detected">شناسایی نشد</string>
     <string name="settings_material_floating_bottom_bar_summary">نمایش نوار پایینی فشرده همراه با نام زبانه انتخاب‌شده.</string>
 </resources>

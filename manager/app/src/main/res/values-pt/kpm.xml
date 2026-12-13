@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Guardada em Transferências/%s</string>
     <string name="kpm_export_failed">Não foi possível guardar a imagem processada em Transferências</string>
     <string name="home_zygisk_implementation">Implementação do Zygisk</string>
-    <string name="home_metamodule">Metamódulo</string>
+    <string name="home_mount_implementation">Método de montagem</string>
     <string name="home_module_not_detected">Não detetado</string>
     <string name="settings_material_floating_bottom_bar_summary">Mostra uma barra inferior compacta com o nome do separador selecionado.</string>
 </resources>

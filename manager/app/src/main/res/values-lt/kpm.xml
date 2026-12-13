@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Išsaugota aplanke Atsisiuntimai/%s</string>
     <string name="kpm_export_failed">Apdoroto atvaizdo nepavyko išsaugoti aplanke Atsisiuntimai</string>
     <string name="home_zygisk_implementation">Zygisk realizacija</string>
-    <string name="home_metamodule">Metamodulis</string>
+    <string name="home_mount_implementation">Prijungimo būdas</string>
     <string name="home_module_not_detected">Neaptikta</string>
     <string name="settings_material_floating_bottom_bar_summary">Rodyti kompaktišką apatinę juostą su pasirinktos kortelės pavadinimu.</string>
 </resources>

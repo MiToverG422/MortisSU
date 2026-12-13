@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">Gardado en Descargas/%s</string>
     <string name="kpm_export_failed">Non se puido gardar a imaxe procesada en Descargas</string>
     <string name="home_zygisk_implementation">Implementación de Zygisk</string>
-    <string name="home_metamodule">Metamódulo</string>
+    <string name="home_mount_implementation">Método de montaxe</string>
     <string name="home_module_not_detected">Non detectado</string>
     <string name="settings_material_floating_bottom_bar_summary">Mostra unha barra inferior compacta co nome da lapela seleccionada.</string>
 </resources>

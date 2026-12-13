@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">บันทึกไว้ในดาวน์โหลด/%s</string>
     <string name="kpm_export_failed">บันทึกอิมเมจที่ประมวลผลแล้วลงในโฟลเดอร์ดาวน์โหลดไม่ได้</string>
     <string name="home_zygisk_implementation">การใช้งาน Zygisk</string>
-    <string name="home_metamodule">เมตาโมดูล</string>
+    <string name="home_mount_implementation">วิธีเมานต์</string>
     <string name="home_module_not_detected">ไม่พบ</string>
     <string name="settings_material_floating_bottom_bar_summary">แสดงแถบลอยด้านล่างแบบกะทัดรัดพร้อมชื่อเฉพาะแท็บที่เลือก</string>
 </resources>

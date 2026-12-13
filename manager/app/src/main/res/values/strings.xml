@@ -17,7 +17,9 @@
     <string name="home_manager_version">Manager version</string>
     <string name="home_fingerprint">Fingerprint</string>
     <string name="home_zygisk_implementation">Zygisk implementation</string>
-    <string name="home_metamodule">Metamodule</string>
+    <string name="home_mount_implementation">Mount implementation</string>
+    <string name="home_mount_hybrid">Hybrid mode</string>
+    <string name="home_builtin_mount">Built-in · %1$s</string>
     <string name="home_module_not_detected">Not detected</string>
     <string name="home_selinux_status">SELinux status</string>
     <string name="selinux_status_disabled">Disabled</string>
@@ -401,6 +403,16 @@
     <string name="script_param_above_max">Must be at most %d</string>
     <string name="script_param_invalid">Invalid value</string>
     <string name="navigate_back">Back</string>
+    <string name="mount_link_summary">Boot status, default mode and per-module rules</string>
+    <string name="mount_partitions">Mounted partitions</string>
+    <string name="mount_default_mode">Default mode</string>
+    <string name="mount_mode">Mode</string>
+    <string name="mount_required">Modules to mount</string>
+    <string name="mount_meta_mode">Metamodule</string>
+    <string name="mount_details">Mount details</string>
+    <string name="mount_failed_short">Mount failed</string>
+    <string name="mount_meta_missing">No active metamodule</string>
+    <string name="mount_meta_hint">Install or enable a metamodule. Built-in mounting will stay off in this mode.</string>
     <string name="mount_backend">Module mounting</string>
     <string name="mount_hybrid">Hybrid</string>
     <string name="mount_off">Disabled</string>

@@ -73,7 +73,7 @@
     <string name="kpm_image_saved">נשמר בתיקיית ההורדות/%s</string>
     <string name="kpm_export_failed">לא ניתן לשמור את התמונה המעובדת בתיקיית ההורדות</string>
     <string name="home_zygisk_implementation">מימוש Zygisk</string>
-    <string name="home_metamodule">מטא־מודול</string>
+    <string name="home_mount_implementation">שיטת עיגון</string>
     <string name="home_module_not_detected">לא זוהה</string>
     <string name="settings_material_floating_bottom_bar_summary">הצגת סרגל תחתון קומפקטי עם שם הלשונית שנבחרה.</string>
 </resources>
