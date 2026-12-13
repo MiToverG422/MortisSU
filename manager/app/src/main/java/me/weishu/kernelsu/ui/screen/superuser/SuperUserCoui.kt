@@ -161,7 +161,7 @@ private fun CouiAppGroup(group: GroupedApps, onOpen: () -> Unit, onExpand: () ->
                 kind = CouiTextKind.ItemSummary, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         trailing = {
-            Column {
+            if (group.showQuickSwitch()) QuickSwitch(group) else Column {
                 for (tag in tags) Text(text = tag, kind = CouiTextKind.GroupTitle, color = colors.accentOnSurface)
             }
         },

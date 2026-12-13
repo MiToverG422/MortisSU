@@ -149,6 +149,7 @@ fun ModulePager(
             }
             viewModel.dismissConfirmRequest()
         },
+        onSortChoice = viewModel::changeOrder,
         onOpenMount = { navigator.push(Route.SettingsDetail(SettingsSection.Mount)) },
         onOpenRepo = { navigator.push(Route.ModuleRepo) },
         onToggleSortActionFirst = {

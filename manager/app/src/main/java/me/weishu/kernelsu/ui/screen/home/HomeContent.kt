@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.home
 
+import me.weishu.kernelsu.ui.uiFlag
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -105,10 +106,10 @@ internal fun homeInformation(
     val corePatch = corePatchVersion?.let {
         HomeInfoItem(stringResource(R.string.kpm_version), it, onCorePatchInstallClick)
     }
-    val metamodule = HomeInfoItem(stringResource(R.string.home_mount_implementation), metamoduleVersion)
-    val zygisk = HomeInfoItem(stringResource(R.string.home_zygisk_implementation), zygiskVersion)
+    val metamodule = if (uiFlag("hide_metamodule")) null else HomeInfoItem(stringResource(R.string.home_mount_implementation), metamoduleVersion)
+    val zygisk = if (uiFlag("hide_zygisk")) null else HomeInfoItem(stringResource(R.string.home_zygisk_implementation), zygiskVersion)
     val device = HomeInfoItem(stringResource(R.string.home_device_model), systemInfo.deviceModel)
-    val fingerprint = HomeInfoItem(stringResource(R.string.home_fingerprint), systemInfo.fingerprint)
+    val fingerprint = if (uiFlag("hide_fingerprint")) null else HomeInfoItem(stringResource(R.string.home_fingerprint), systemInfo.fingerprint)
     val system = if (classicOrder) {
         listOfNotNull(kernel, corePatch, metamodule, zygisk, device, manager, fingerprint)
     } else {
@@ -116,9 +117,9 @@ internal fun homeInformation(
     }
     return HomeInformation(
         system = system,
-        security = listOf(
-            HomeInfoItem(stringResource(R.string.home_selinux_status), selinuxDisplay),
-            HomeInfoItem(stringResource(R.string.home_seccomp_status), seccompDisplay),
+        security = listOfNotNull(
+            if (uiFlag("hide_selinux")) null else HomeInfoItem(stringResource(R.string.home_selinux_status), selinuxDisplay),
+            if (uiFlag("hide_seccomp")) null else HomeInfoItem(stringResource(R.string.home_seccomp_status), seccompDisplay),
         ),
     )
 }

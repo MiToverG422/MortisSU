@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.module
 
+import me.weishu.kernelsu.ui.uiFlag
 import android.annotation.SuppressLint
 import android.app.Activity.RESULT_OK
 import android.content.ClipData
@@ -262,7 +263,7 @@ fun ModulePagerMaterial(
                                         haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                                         actions.onToggleSortActionFirst()
                                     },
-                                    shapes = MenuDefaults.itemShape(index = 0, count = 2),
+                                    shapes = MenuDefaults.itemShape(index = 0, count = 4),
                                 )
                                 CheckableDropdownMenuItem(
                                     text = { Text(stringResource(R.string.module_sort_enabled_first)) },
@@ -278,8 +279,26 @@ fun ModulePagerMaterial(
                                         haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                                         actions.onToggleSortEnabledFirst()
                                     },
-                                    shapes = MenuDefaults.itemShape(index = 1, count = 2),
+                                    shapes = MenuDefaults.itemShape(index = 1, count = 4),
                                 )
+                                uiState.extraChoices().take(2).forEachIndexed { index, (id, checked) ->
+                                    CheckableDropdownMenuItem(
+                                        text = { Text(stringResource(id)) }, checked = checked,
+                                        checkedLeadingIcon = { Icon(Icons.Filled.Check, null) },
+                                        onCheckedChange = { actions.onSortChoice(id) },
+                                        shapes = MenuDefaults.itemShape(index = index + 2, count = 4),
+                                    )
+                                }
+                            }
+                            DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
+                                uiState.extraChoices().drop(2).forEachIndexed { index, (id, checked) ->
+                                    CheckableDropdownMenuItem(
+                                        text = { Text(stringResource(id)) }, checked = checked,
+                                        checkedLeadingIcon = { Icon(Icons.Filled.Check, null) },
+                                        onCheckedChange = { actions.onSortChoice(id) },
+                                        shapes = MenuDefaults.itemShape(index = index, count = 2),
+                                    )
+                                }
                             }
                         }
                     }
@@ -582,7 +601,7 @@ private fun ModuleShortcutSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Refresh,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.undo),
                             modifier = Modifier.size(24.dp),
                         )
                     }
@@ -766,9 +785,9 @@ private fun ModuleItem(
             }
 
             Row(modifier = Modifier.padding(vertical = 4.dp)) {
-                if (module.metamodule) {
+                if (module.metamodule || module.isZygiskProvider) {
                     StatusTag(
-                        "META",
+                        if (module.metamodule) "META" else "Zygisk",
                         modifier = Modifier.padding(bottom = 4.dp),
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         backgroundColor = MaterialTheme.colorScheme.primary
@@ -819,9 +838,9 @@ private fun ModuleItem(
                                 Icon(
                                     modifier = Modifier.size(20.dp),
                                     imageVector = Icons.Outlined.PlayArrow,
-                                    contentDescription = null
+                                    contentDescription = stringResource(R.string.action)
                                 )
-                                if (!module.hasWebUi && !hasUpdate) {
+                                if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) {
                                     Text(
                                         modifier = Modifier.padding(start = 7.dp),
                                         text = stringResource(R.string.action),
@@ -850,9 +869,9 @@ private fun ModuleItem(
                                 Icon(
                                     modifier = Modifier.size(20.dp),
                                     imageVector = Icons.Outlined.Code,
-                                    contentDescription = null
+                                    contentDescription = stringResource(R.string.open)
                                 )
-                                if (!module.hasActionScript && !hasUpdate) {
+                                if (!uiFlag("icon_actions") && (!module.hasActionScript && !hasUpdate)) {
                                     Text(
                                         modifier = Modifier.padding(start = 7.dp),
                                         fontFamily = MaterialTheme.typography.labelMedium.fontFamily,
@@ -908,7 +927,7 @@ private fun ModuleItem(
                         Icon(
                             modifier = Modifier.size(20.dp),
                             imageVector = Icons.Outlined.Delete,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.uninstall),
                         )
                     } else {
                         Icon(
@@ -916,10 +935,10 @@ private fun ModuleItem(
                                 .size(20.dp)
                                 .rotate(180f),
                             imageVector = Icons.Outlined.Refresh,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.undo),
                         )
                     }
-                    if (!module.hasActionScript && !module.hasWebUi || !hasUpdate) {
+                    if (!uiFlag("icon_actions") && (!module.hasActionScript && !module.hasWebUi || !hasUpdate)) {
                         Text(
                             modifier = Modifier.padding(start = 7.dp),
                             fontFamily = MaterialTheme.typography.labelMedium.fontFamily,

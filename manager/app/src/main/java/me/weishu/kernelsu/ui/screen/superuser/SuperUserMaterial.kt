@@ -518,7 +518,7 @@ private fun GroupItem(
             )
         },
         trailingContent = {
-            if (tags.isNotEmpty()) {
+            if (group.showQuickSwitch()) QuickSwitch(group) else if (tags.isNotEmpty()) {
                 Column(
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(4.dp)

@@ -140,7 +140,7 @@ internal fun ColorPaletteScreenCoui(state: ColorPaletteUiState, actions: ColorPa
                     ThemeSlider(
                         title = stringResource(R.string.settings_card_corner_radius),
                         value = CardRadiusSlider.value(radius),
-                        valueLabel = radius?.let { "$it dp" } ?: stringResource(R.string.settings_theme_mode_system),
+                        valueLabel = radius?.let { "$it dp" } ?: stringResource(R.string.settings_key_color_default),
                         range = CardRadiusSlider.range,
                         steps = CardRadiusSlider.steps,
                         onChange = { radius = CardRadiusSlider.radius(it) },

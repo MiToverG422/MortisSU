@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -108,14 +109,18 @@ internal fun SettingPagerMaterial(
         ) {
             when (section) {
                 null -> {
-                    SettingsOverviewMaterial(actions, showKernelSettings, uiState.isLkmMode)
+                    SettingsOverviewMaterial(actions, showKernelSettings)
                     SettingsFeedbackMaterial(actions, snackBarHost)
+                    UninstallMaterial(uiState)
                 }
 
-                SettingsSection.Permissions -> if (showKernelSettings) SettingsPermissionsMaterial(uiState, actions)
-                SettingsSection.Modules -> if (showKernelSettings) SettingsModulesMaterial(uiState, actions)
+                SettingsSection.Display -> DisplayOptions()
+                SettingsSection.Management -> {
+                    if (showKernelSettings) SettingsPermissionsMaterial(uiState, actions)
+                    if (showKernelSettings) SettingsModulesMaterial(uiState, actions)
+                    SettingsSystemMaterial(uiState, actions, showKernelSettings)
+                }
                 SettingsSection.Mount -> MountSettings()
-                SettingsSection.System -> SettingsSystemMaterial(uiState, actions, showKernelSettings)
             }
             Spacer(Modifier.height(8.dp + bottomInnerPadding))
         }
@@ -126,7 +131,6 @@ internal fun SettingPagerMaterial(
 private fun SettingsOverviewMaterial(
     actions: SettingsScreenActions,
     showKernelSettings: Boolean,
-    isLkmMode: Boolean,
 ) {
     SegmentedColumn(modifier = settingsGroupModifier) {
         item {
@@ -138,13 +142,12 @@ private fun SettingsOverviewMaterial(
             )
         }
         SettingsSection.overview.forEach { section ->
-            if (showKernelSettings || (section == SettingsSection.System && isLkmMode)) {
+            if (section == SettingsSection.Display || showKernelSettings) {
                 item(key = section) {
                     val icon = when (section) {
-                        SettingsSection.Permissions -> Icons.Filled.AdminPanelSettings
+                        SettingsSection.Display -> Icons.Filled.Tune
+                        SettingsSection.Management -> Icons.Filled.AdminPanelSettings
                         SettingsSection.Mount -> Icons.Outlined.Layers
-                        SettingsSection.Modules -> Icons.Filled.Extension
-                        SettingsSection.System -> Icons.Filled.Build
                     }
                     SettingsLinkMaterial(section.title, section.summary, icon) { actions.onOpenSection(section) }
                 }
@@ -268,13 +271,6 @@ private fun SettingsPermissionsMaterial(uiState: SettingsUiState, actions: Setti
 private fun SettingsModulesMaterial(uiState: SettingsUiState, actions: SettingsScreenActions) {
     SegmentedColumn(modifier = settingsGroupModifier) {
         item {
-            SettingsLinkMaterial(R.string.mount_backend, R.string.mount_link_summary, Icons.Outlined.Layers) {
-                actions.onOpenSection(SettingsSection.Mount)
-            }
-        }
-    }
-    SegmentedColumn(modifier = settingsGroupModifier) {
-        item {
             SegmentedSwitchItem(
                 icon = Icons.Filled.SystemUpdateAlt,
                 title = stringResource(R.string.settings_module_check_update),
@@ -357,6 +353,27 @@ private fun SettingsSystemMaterial(
             }
         }
     }
+
+}
+
+@Composable
+private fun SettingsLinkMaterial(
+    @StringRes title: Int,
+    @StringRes summary: Int,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    SegmentedListItem(
+        onClick = onClick,
+        headlineContent = { Text(stringResource(title)) },
+        supportingContent = { Text(stringResource(summary)) },
+        leadingContent = { Icon(icon, contentDescription = null) },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+    )
+}
+
+@Composable
+private fun UninstallMaterial(uiState: SettingsUiState) {
     if (uiState.isLkmMode) {
         var showUninstallDialog by rememberSaveable { mutableStateOf(false) }
         SegmentedColumn(modifier = settingsGroupModifier) {
@@ -375,20 +392,4 @@ private fun SettingsSystemMaterial(
             onDismissRequest = { showUninstallDialog = false },
         )
     }
-}
-
-@Composable
-private fun SettingsLinkMaterial(
-    @StringRes title: Int,
-    @StringRes summary: Int,
-    icon: ImageVector,
-    onClick: () -> Unit,
-) {
-    SegmentedListItem(
-        onClick = onClick,
-        headlineContent = { Text(stringResource(title)) },
-        supportingContent = { Text(stringResource(summary)) },
-        leadingContent = { Icon(icon, contentDescription = null) },
-        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-    )
 }

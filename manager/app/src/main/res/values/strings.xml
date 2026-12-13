@@ -427,4 +427,15 @@
     <string name="mount_failure">Mount failed · %1$s</string>
     <string name="mount_fallback">Fell back to Magic Mount · %1$s</string>
     <string name="mount_unknown">No mount report available</string>
+    <string name="display_options">Interface options</string>
+    <string name="display_summary">Home cards, quick access and module actions</string>
+    <string name="manage_options">Root and system</string>
+    <string name="manage_summary">Permissions, modules and system settings</string>
+    <string name="hide_item">Hide %1$s</string>
+    <string name="quick_root">Quick root switches</string>
+    <string name="icon_actions">Icon-only actions</string>
+    <string name="zygisk_first">Zygisk first</string>
+    <string name="meta_first">Metamodules first</string>
+    <string name="name_asc">Name A–Z</string>
+    <string name="name_desc">Name Z–A</string>
 </resources>

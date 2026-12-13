@@ -18,7 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.rounded.UnfoldMore
+import com.itos.coui.menu.couiMenuAnchor
+import com.itos.coui.menu.rememberCouiMenuAnchor
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +32,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.itos.coui.dialog.CouiSingleChoiceItem
+import com.itos.coui.menu.Menu
+import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Item
@@ -104,36 +108,47 @@ internal fun CouiPreferenceChoice(
     icon: ImageVector? = null,
     enabled: Boolean = true,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    PreferenceItem(title, summary, icon, enabled && items.isNotEmpty(), onClick = { expanded = true }) {
-        Row(
-            modifier = Modifier.padding(start = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+    val available = enabled && items.isNotEmpty()
+    var expanded by remember(available) { mutableStateOf(false) }
+    val anchor = rememberCouiMenuAnchor()
+    val source = remember { MutableInteractionSource() }
+    Box {
+        PreferenceItem(
+            title, summary, icon, available,
+            modifier = Modifier.couiMenuAnchor(anchor)
+                .couiButtonFeedback(CouiTheme.isDark, source, available, list = true, hoverLocked = expanded)
+                .clickable(source, null, available, role = Role.Button) {
+                    anchor.open { expanded = true }
+                },
         ) {
-            Text(
-                modifier = Modifier.widthIn(max = 132.dp),
-                text = items.getOrNull(selectedIndex).orEmpty(),
-                kind = CouiTextKind.ItemValue,
-                color = CouiTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.End,
-            )
-            Chevron()
+            Row(
+                modifier = Modifier.padding(start = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    modifier = Modifier.widthIn(max = 132.dp),
+                    text = items.getOrNull(selectedIndex).orEmpty(),
+                    kind = CouiTextKind.ItemValue,
+                    color = CouiTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                )
+                CouiIcon(Icons.Rounded.UnfoldMore, null, Modifier.size(20.dp),
+                    tint = CouiTheme.colorScheme.onSurface.copy(alpha = 0.36f))
+            }
         }
-    }
-    if (items.isNotEmpty()) {
-        CouiChoiceDialog(
-            visible = expanded && enabled,
-            title = title,
-            items = remember(items) { items.mapIndexed { index, name -> CouiSingleChoiceItem(index, name) } },
-            selectedValue = selectedIndex,
-            onItemSelected = {
-                expanded = false
-                onItemSelected(it)
-            },
+        Menu(
+            anchor = anchor,
+            expanded = expanded,
             onDismissRequest = { expanded = false },
+            items = items.mapIndexed { index, name -> CouiMenuItem(index, name, selected = index == selectedIndex) },
+            onItemClick = {
+                expanded = false
+                onItemSelected(it.value)
+            },
+            showSelectionCheckmark = true,
         )
     }
 }
@@ -153,15 +168,10 @@ private fun PreferenceItem(
         modifier = modifier.alpha(if (enabled) 1f else 0.45f),
         icon = icon?.let { vector ->
             {
-                Box(
-                    modifier = Modifier.size(32.dp).background(colors.accent.copy(alpha = 0.12f), CouiShape(10.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CouiIcon(vector, null, Modifier.size(20.dp), tint = colors.accentOnSurface)
-                }
+                CouiIcon(vector, null, Modifier.size(24.dp), tint = colors.accentOnSurface)
             }
         },
-        iconSize = 32.dp,
+        iconSize = 24.dp,
         enabled = enabled,
         onClick = onClick,
         trailing = trailing,

@@ -81,9 +81,13 @@ class SettingsSectionsTest {
 
     private fun verifyMountChoices(mode: UiMode) {
         assumeTrue(mode.isSupported)
+        lateinit var mountWindow: View
         val defaultMode = mutableStateOf("hybrid")
         val external = mutableStateOf<String?>(null)
+        var showContent by mutableStateOf(true)
         compose.setContent {
+            if (!showContent) return@setContent
+            mountWindow = LocalView.current
             val state by viewModel<MainActivityViewModel>().uiState.collectAsStateWithLifecycle()
             val navigator = rememberNavigator(Route.Settings)
             CompositionLocalProvider(LocalUiMode provides mode, LocalNavigator provides navigator) {
@@ -119,25 +123,32 @@ class SettingsSectionsTest {
                 }
             }
         }
-        node(R.string.mount_hybrid).assertIsDisplayed()
-        compose.onNodeWithText(ksuApp.getString(R.string.mount_fallback, "/system"), substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Font Pack").performTouchInput { click() }
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Magic Mount").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Magic Mount").performTouchInput { click() }
-        compose.waitForIdle()
-        node(R.string.mount_inherit).assertDoesNotExist()
-        compose.onNodeWithText("Magic Mount").assertIsDisplayed()
-        capture("mount-${mode.value}")
-        node(R.string.mount_default_mode).performTouchInput { click() }
-        node(R.string.mount_meta_mode).performTouchInput { click() }
-        node(R.string.mount_meta_hint).assertIsDisplayed()
-        compose.onNodeWithText("Font Pack").assertDoesNotExist()
-        node(R.string.mount_default_mode).performTouchInput { click() }
-        node(R.string.mount_hybrid).performTouchInput { click() }
-        compose.onNodeWithText("Magic Mount").assertIsDisplayed()
-        compose.runOnIdle { external.value = "meta-demo" }
-        compose.onNodeWithText("meta-demo").assertIsDisplayed()
-        compose.onNodeWithText("Font Pack").assertDoesNotExist()
+        try {
+            node(R.string.mount_hybrid).assertIsDisplayed()
+            compose.onNodeWithText(ksuApp.getString(R.string.mount_fallback, "/system"), substring = true).assertIsDisplayed()
+            compose.onNodeWithText("Font Pack").performTouchInput { click() }
+            compose.waitUntil(5_000) { compose.onAllNodesWithText("Magic Mount").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Magic Mount").performTouchInput { click() }
+            compose.waitForIdle()
+            node(R.string.mount_inherit).assertDoesNotExist()
+            compose.onNodeWithText("Magic Mount").assertIsDisplayed()
+            capture("mount-${mode.value}")
+            node(R.string.mount_default_mode).performTouchInput { click() }
+            if (mode == UiMode.Coui) capturePopup("coui-mount-options", mountWindow)
+            node(R.string.mount_meta_mode).performTouchInput { click() }
+            node(R.string.mount_meta_hint).assertIsDisplayed()
+            compose.onNodeWithText("Font Pack").assertDoesNotExist()
+            node(R.string.mount_default_mode).performTouchInput { click() }
+            node(R.string.mount_hybrid).performTouchInput { click() }
+            compose.onNodeWithText("Magic Mount").assertIsDisplayed()
+            compose.runOnIdle { external.value = "meta-demo" }
+            compose.onNodeWithText("meta-demo").assertIsDisplayed()
+            compose.onNodeWithText("Font Pack").assertDoesNotExist()
+        } finally {
+            // Dispose COUI springs on the main thread before test dispatcher shutdown.
+            compose.runOnIdle { showContent = false }
+            compose.waitForIdle()
+        }
     }
 
     @Test
@@ -202,6 +213,7 @@ class SettingsSectionsTest {
             node(R.string.send_log).assertIsDisplayed()
             node(R.string.about).assertIsDisplayed()
             node(R.string.settings_ui_mode).assertDoesNotExist()
+            node(R.string.settings_uninstall).assertExists()
             expectedRows.values.flatten().forEach { node(it).assertDoesNotExist() }
             capture("settings-overview-${start.value}")
 
@@ -209,6 +221,7 @@ class SettingsSectionsTest {
                 node(section.title).performClick()
                 compose.runOnIdle { assertEquals(Route.SettingsDetail(section), navigator.current()) }
                 rows.forEach { node(it).assertExists() }
+                capture("settings-${section.name}-${start.value}")
                 node(R.string.send_log).assertDoesNotExist()
                 node(R.string.about).assertDoesNotExist()
                 compose.onNodeWithContentDescription(ksuApp.getString(R.string.settings)).performClick()
@@ -338,9 +351,8 @@ class SettingsSectionsTest {
     private companion object {
         val sample = SettingsUiState(isLkmMode = true, isToolkitInstalled = true)
         val expectedRows = mapOf(
-            SettingsSection.Permissions to listOf(R.string.settings_profile_template, R.string.settings_sucompat),
-            SettingsSection.Modules to listOf(R.string.settings_module_check_update, R.string.enable_web_debugging),
-            SettingsSection.System to listOf(R.string.settings_soft_reboot, R.string.settings_uninstall),
+            SettingsSection.Display to listOf(R.string.quick_root, R.string.icon_actions),
+            SettingsSection.Management to listOf(R.string.settings_profile_template, R.string.settings_sucompat),
         )
     }
 }

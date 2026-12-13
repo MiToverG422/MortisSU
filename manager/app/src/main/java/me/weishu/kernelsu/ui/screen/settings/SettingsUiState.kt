@@ -85,13 +85,12 @@ enum class SettingsSection(
     @get:StringRes val title: Int,
     @get:StringRes val summary: Int,
 ) {
-    Permissions(R.string.settings_section_permissions, R.string.settings_section_permissions_summary),
-    Modules(R.string.settings_section_modules, R.string.settings_section_modules_summary),
-    System(R.string.settings_section_system, R.string.settings_section_system_summary),
+    Display(R.string.display_options, R.string.display_summary),
+    Management(R.string.manage_options, R.string.manage_summary),
     Mount(R.string.mount_backend, R.string.mount_link_summary);
 
     companion object {
-        val overview = entries.filterNot { it == Mount }
+        val overview = listOf(Display, Management)
     }
 }
 

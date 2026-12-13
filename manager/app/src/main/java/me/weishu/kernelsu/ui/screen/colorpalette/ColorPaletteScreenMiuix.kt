@@ -467,7 +467,7 @@ private fun CardCornerRadiusSettingMiuix(
     onFinished: () -> Unit,
 ) {
     val title = stringResource(R.string.settings_card_corner_radius)
-    val valueLabel = radius?.let { "$it dp" } ?: stringResource(R.string.settings_theme_mode_system)
+    val valueLabel = radius?.let { "$it dp" } ?: stringResource(R.string.settings_key_color_default)
     BasicComponent(
         title = title,
         endActions = {

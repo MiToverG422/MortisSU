@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.home
 
+import me.weishu.kernelsu.ui.uiFlag
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -373,10 +374,13 @@ private fun SupportLinks(
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val support = !uiFlag("hide_support")
+    val learn = !uiFlag("hide_learn")
+    if (!support && !learn) return
     val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
 
     Card(modifier = modifier) {
-        ArrowPreference(
+        if (support) ArrowPreference(
             title = stringResource(R.string.home_support_title),
             summary = stringResource(R.string.home_support_content),
             startAction = {
@@ -389,7 +393,7 @@ private fun SupportLinks(
             },
             onClick = { onOpenUrl("https://patreon.com/weishu") },
         )
-        ArrowPreference(
+        if (learn) ArrowPreference(
             title = stringResource(R.string.home_learn_kernelsu),
             summary = stringResource(R.string.home_click_to_learn_kernelsu),
             startAction = {
@@ -469,7 +473,7 @@ private fun InfoCard(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        listOf(information.system, information.security).forEach { group ->
+        listOf(information.system, information.security).filter { it.isNotEmpty() }.forEach { group ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 group.forEach { item ->
                     InfoText(item.label, item.value, item.onClick)

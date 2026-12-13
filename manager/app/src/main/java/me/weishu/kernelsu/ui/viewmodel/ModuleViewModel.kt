@@ -1,5 +1,8 @@
 package me.weishu.kernelsu.ui.viewmodel
 
+import me.weishu.kernelsu.ui.screen.module.isZygiskProvider
+import me.weishu.kernelsu.ui.setUiFlag
+import me.weishu.kernelsu.ui.uiFlag
 import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -130,6 +133,15 @@ class ModuleViewModel(
         viewModelScope.launch { publishModuleList() }
     }
 
+    fun changeOrder(choice: Int) {
+        when (choice) {
+            me.weishu.kernelsu.R.string.meta_first -> setUiFlag("meta_first", !uiFlag("meta_first"))
+            me.weishu.kernelsu.R.string.zygisk_first -> setUiFlag("zygisk_first", !uiFlag("zygisk_first"))
+            else -> setUiFlag("module_desc", choice == me.weishu.kernelsu.R.string.name_desc)
+        }
+        initializePreferences()
+    }
+
     fun toggleSortActionFirst() {
         settingsRepo.moduleSortActionFirst = !settingsRepo.moduleSortActionFirst
         initializePreferences()
@@ -217,10 +229,15 @@ class ModuleViewModel(
         val state = _uiState.value
         val preferences = state.copy(
             checkModuleUpdate = settingsRepo.checkModuleUpdate,
+            metaFirst = uiFlag("meta_first"),
+            zygiskFirst = uiFlag("zygisk_first"),
+            descending = uiFlag("module_desc"),
             sortEnabledFirst = settingsRepo.moduleSortEnabledFirst,
             sortActionFirst = settingsRepo.moduleSortActionFirst,
         )
-        val sortChanged = preferences.sortEnabledFirst != state.sortEnabledFirst ||
+        val sortChanged = preferences.metaFirst != state.metaFirst ||
+                preferences.zygiskFirst != state.zygiskFirst || preferences.descending != state.descending ||
+                preferences.sortEnabledFirst != state.sortEnabledFirst ||
                 preferences.sortActionFirst != state.sortActionFirst
         if (modules == null && !sortChanged) {
             if (preferences.checkModuleUpdate != state.checkModuleUpdate) {
@@ -254,6 +271,9 @@ class ModuleViewModel(
                 moduleList = orderedModules,
                 updateInfo = updateInfo,
                 checkModuleUpdate = preferences.checkModuleUpdate,
+                metaFirst = preferences.metaFirst,
+                zygiskFirst = preferences.zygiskFirst,
+                descending = preferences.descending,
                 sortEnabledFirst = preferences.sortEnabledFirst,
                 sortActionFirst = preferences.sortActionFirst,
             )
@@ -280,11 +300,13 @@ class ModuleViewModel(
     }
 
     private fun moduleComparator(state: ModuleUiState): Comparator<Module> {
+        val names = Collator.getInstance(Locale.getDefault())
         return compareBy<Module>(
+            { !(state.metaFirst && it.metamodule) },
+            { !(state.zygiskFirst && it.isZygiskProvider) },
             {
                 val executable = it.hasWebUi || it.hasActionScript
                 when {
-                    it.metamodule && it.enabled -> 0
                     state.sortEnabledFirst && state.sortActionFirst -> when {
                         it.enabled && executable -> 1
                         it.enabled -> 2
@@ -298,7 +320,7 @@ class ModuleViewModel(
                 }
             },
             { if (state.sortActionFirst) !(it.hasWebUi || it.hasActionScript) else 0 },
-        ).thenBy(Collator.getInstance(Locale.getDefault()), Module::name)
+        ).thenComparator { a, b -> if (state.descending) names.compare(b.name, a.name) else names.compare(a.name, b.name) }
     }
 
     private suspend fun loadModuleList(resort: Boolean): Boolean {

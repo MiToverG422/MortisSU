@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.module
 
+import me.weishu.kernelsu.ui.uiFlag
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -16,7 +17,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import me.weishu.kernelsu.ui.component.coui.CouiIcon
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Cloud
@@ -116,8 +120,16 @@ internal fun ModulePagerCoui(
                         checked = uiState.sortActionFirst),
                     CouiMenuItem(R.string.module_sort_enabled_first, stringResource(R.string.module_sort_enabled_first),
                         checked = uiState.sortEnabledFirst),
-                ),
-            ) { if (it == R.string.module_sort_action_first) actions.onToggleSortActionFirst() else actions.onToggleSortEnabledFirst() }
+                ) + uiState.extraChoices().map { (id, checked) ->
+                    CouiMenuItem(id, stringResource(id), checked = checked, dividerBefore = id == R.string.name_asc)
+                },
+            ) {
+                when (it) {
+                    R.string.module_sort_action_first -> actions.onToggleSortActionFirst()
+                    R.string.module_sort_enabled_first -> actions.onToggleSortEnabledFirst()
+                    else -> actions.onSortChoice(it)
+                }
+            }
         },
         floatingAction = {
             Column(
@@ -207,9 +219,9 @@ private fun CouiModuleCard(
                 onCanExpandChange = { canExpand = it },
             )
         }
-        if (module.metamodule || module.preinitWarning() != null) {
+        if (module.metamodule || module.isZygiskProvider || module.preinitWarning() != null) {
             FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (module.metamodule) Text(text = "META", kind = CouiTextKind.GroupTitle, color = colors.accentOnSurface)
+                if (module.metamodule || module.isZygiskProvider) Text(text = if (module.metamodule) "META" else "Zygisk", kind = CouiTextKind.GroupTitle, color = colors.accentOnSurface)
                 module.preinitWarning()?.let {
                     Text(text = stringResource(it), kind = CouiTextKind.GroupTitle, color = colors.onSurfaceVariant)
                 }
@@ -241,7 +253,15 @@ private fun ModuleCommand(label: String, onClick: () -> Unit, onLongClick: (() -
             .heightIn(min = 44.dp).padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = label, kind = CouiTextKind.ItemValue, color = if (enabled) color else color.copy(alpha = 0.38f))
+        if (uiFlag("icon_actions") && label != stringResource(R.string.module_update)) {
+            val icon = when (label) {
+                stringResource(R.string.open) -> Icons.Outlined.Code
+                stringResource(R.string.action) -> Icons.Outlined.PlayArrow
+                stringResource(R.string.undo) -> Icons.Outlined.Refresh
+                else -> Icons.Outlined.Delete
+            }
+            CouiIcon(icon, label, Modifier.size(22.dp), tint = color)
+        } else Text(text = label, kind = CouiTextKind.ItemValue, color = if (enabled) color else color.copy(alpha = 0.38f))
     }
 }
 

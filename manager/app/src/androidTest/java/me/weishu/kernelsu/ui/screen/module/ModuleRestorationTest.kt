@@ -1,5 +1,7 @@
 package me.weishu.kernelsu.ui.screen.module
 
+import me.weishu.kernelsu.ui.uiFlag
+import me.weishu.kernelsu.ui.setUiFlag
 import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -100,6 +102,32 @@ class ModuleRestorationTest {
         assertEquals(2, repo.requests.get())
         assertTrue(owner.model.uiState.value.modules.isEmpty())
         assertEquals(if (Build.VERSION.SDK_INT >= 33) 1 else 0, permissions.requests)
+    }
+
+    @Test
+    fun modulePrioritiesStayAheadOfDescendingNames() {
+        val keys = listOf("meta_first", "zygisk_first", "module_desc")
+        val saved = keys.associateWith(::uiFlag)
+        try {
+            val repo = ScriptedModules()
+            val model = newOwner(repo).model
+            val meta = installedModule.copy(id = "meta", name = "Beta", metamodule = true)
+            val zygisk = installedModule.copy(id = "zygisksu", name = "Alpha")
+            val gamma = installedModule.copy(id = "g", name = "Gamma")
+            val theta = installedModule.copy(id = "t", name = "Theta")
+            repo.replyWith(gamma, theta, meta, zygisk)
+            compose.runOnIdle {
+                keys.forEach { setUiFlag(it, true) }
+                model.fetchModuleList()
+            }
+            compose.waitUntil(5000) { model.uiState.value.moduleList.size == 4 }
+            assertEquals(listOf(meta, zygisk, theta, gamma), model.uiState.value.moduleList)
+            compose.runOnIdle { model.changeOrder(me.weishu.kernelsu.R.string.name_asc) }
+            compose.waitUntil(5000) { !model.uiState.value.descending }
+            assertEquals(listOf(meta, zygisk, gamma, theta), model.uiState.value.moduleList)
+        } finally {
+            compose.runOnIdle { saved.forEach { (key, value) -> setUiFlag(key, value) } }
+        }
     }
 
     @Test

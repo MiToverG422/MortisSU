@@ -55,6 +55,9 @@ data class ModuleUiState(
     val searchStatus: SearchStatus = SearchStatus(""),
     val searchResults: List<Module> = emptyList(),
     val sortEnabledFirst: Boolean = false,
+    val metaFirst: Boolean = true,
+    val zygiskFirst: Boolean = false,
+    val descending: Boolean = false,
     val sortActionFirst: Boolean = false,
     val checkModuleUpdate: Boolean = true,
     val isSafeMode: Boolean = false,
@@ -78,6 +81,7 @@ data class ModuleActions(
     val onOpenMount: () -> Unit,
     val onOpenRepo: () -> Unit,
     val onToggleSortActionFirst: () -> Unit,
+    val onSortChoice: (Int) -> Unit = {},
     val onToggleSortEnabledFirst: () -> Unit,
     val onOpenWebUi: (Module) -> Unit,
     val onToggleModule: (Module) -> Unit,
@@ -85,4 +89,14 @@ data class ModuleActions(
     val onUndoUninstallModule: (Module) -> Unit,
     val onOpenFlash: (List<Uri>) -> Unit,
     val onExecuteModuleAction: (Module) -> Unit,
+)
+
+internal val Module.isZygiskProvider: Boolean
+    get() = id == "zygisksu" || id == "rezygisk"
+
+internal fun ModuleUiState.extraChoices() = listOf(
+    me.weishu.kernelsu.R.string.zygisk_first to zygiskFirst,
+    me.weishu.kernelsu.R.string.meta_first to metaFirst,
+    me.weishu.kernelsu.R.string.name_asc to !descending,
+    me.weishu.kernelsu.R.string.name_desc to descending,
 )

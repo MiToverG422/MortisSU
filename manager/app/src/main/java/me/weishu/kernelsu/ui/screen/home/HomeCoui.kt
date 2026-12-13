@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.home
 
+import me.weishu.kernelsu.ui.uiFlag
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -123,7 +124,7 @@ internal fun HomePagerCoui(
             }
             StatusCard(state, actions)
             InformationGroup(information.system)
-            InformationGroup(information.security)
+            if (information.security.isNotEmpty()) InformationGroup(information.security)
             SupportLinks(actions.onOpenUrl)
             Spacer(Modifier.height(bottomInnerPadding))
         }
@@ -242,16 +243,19 @@ private fun InformationGroup(rows: List<HomeInfoItem>) {
 
 @Composable
 private fun SupportLinks(onOpenUrl: (String) -> Unit) {
+    val support = !uiFlag("hide_support")
+    val learn = !uiFlag("hide_learn")
+    if (!support && !learn) return
     val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
     HomeCard {
-        SupportLink(
+        if (support) SupportLink(
             title = stringResource(R.string.home_support_title),
             summary = stringResource(R.string.home_support_content),
             icon = Icons.Filled.VolunteerActivism,
             onClick = { onOpenUrl("https://patreon.com/weishu") },
         )
-        Divider()
-        SupportLink(
+        if (support && learn) Divider()
+        if (learn) SupportLink(
             title = stringResource(R.string.home_learn_kernelsu),
             summary = stringResource(R.string.home_click_to_learn_kernelsu),
             icon = Icons.AutoMirrored.Filled.MenuBook,

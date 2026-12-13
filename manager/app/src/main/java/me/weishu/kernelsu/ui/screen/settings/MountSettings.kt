@@ -4,15 +4,12 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.itos.coui.layout.Divider
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.theme.CouiTheme
-import me.weishu.kernelsu.ui.theme.LocalCardCornerRadius
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,6 +37,7 @@ import me.weishu.kernelsu.ui.component.coui.CouiPreferenceChoice
 import me.weishu.kernelsu.ui.component.coui.CouiPreferenceGroup
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
+import me.weishu.kernelsu.ui.component.material.SegmentedItemContainer
 import me.weishu.kernelsu.ui.component.miuix.Card
 import me.weishu.kernelsu.ui.component.miuix.GlassDropdownPreference
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
@@ -50,7 +48,7 @@ import me.weishu.kernelsu.ui.util.readMountPolicy
 import me.weishu.kernelsu.ui.util.shellQuote
 
 @Composable
-private fun MountText(text: String, emphasis: Boolean = false) {
+internal fun MountText(text: String, emphasis: Boolean = false) {
     when (LocalUiMode.current) {
         UiMode.Material -> androidx.compose.material3.Text(
             text, style = if (emphasis) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
@@ -89,7 +87,7 @@ private fun MountOverview(policy: MountPolicy) {
         else -> stringResource(R.string.mount_unknown)
     }
     MountCard {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1.25f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MountText(stringResource(R.string.mount_mode))
                 MountText(mode, true)
@@ -99,13 +97,6 @@ private fun MountOverview(policy: MountPolicy) {
                 MountText(policy.requiredModules.toString(), true)
             }
         }
-    }
-}
-
-@Composable
-private fun MountDetails(policy: MountPolicy) {
-    val report = policy.report
-    MountCard {
         MountText(stringResource(R.string.mount_details), true)
         when (report?.state) {
             "mounted" -> {
@@ -138,10 +129,8 @@ private fun MountCard(body: @Composable () -> Unit) {
         }
     }
     when (LocalUiMode.current) {
-        UiMode.Material -> Surface(
+        UiMode.Material -> SegmentedItemContainer(
             modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 13.dp),
-            shape = RoundedCornerShape(LocalCardCornerRadius.current ?: 24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
             content = content,
         )
         UiMode.Miuix -> Card(Modifier.padding(top = 12.dp).fillMaxWidth()) { content() }
@@ -194,7 +183,6 @@ internal fun MountChoices(policy: MountPolicy?, failed: Boolean, saving: Boolean
     }
     if (policy == null) return
     MountOverview(policy)
-    MountDetails(policy)
     val modes = listOf("hybrid", "ofs", "mm", "external", "off")
     val names = listOf(
         stringResource(R.string.mount_hybrid), "OverlayFS", "Magic Mount",

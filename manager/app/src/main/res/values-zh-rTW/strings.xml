@@ -225,4 +225,15 @@
     <string name="mount_failure">掛載失敗 · %1$s</string>
     <string name="mount_fallback">已回退至 Magic Mount · %1$s</string>
     <string name="mount_unknown">暫無掛載記錄</string>
+    <string name="display_options">介面選項</string>
+    <string name="display_summary">首頁卡片、快速授權和模組操作</string>
+    <string name="manage_options">權限與管理</string>
+    <string name="manage_summary">Root 與權限、模組設定和系統管理</string>
+    <string name="hide_item">隱藏%1$s</string>
+    <string name="quick_root">列表快速授權</string>
+    <string name="icon_actions">僅顯示操作圖示</string>
+    <string name="zygisk_first">Zygisk 優先</string>
+    <string name="meta_first">元模組優先</string>
+    <string name="name_asc">名稱 A–Z</string>
+    <string name="name_desc">名稱 Z–A</string>
 </resources>

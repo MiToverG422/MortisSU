@@ -488,7 +488,7 @@ private fun GroupItem(
                     softWrap = false
                 )
             }
-            if (tags.isNotEmpty()) {
+            if (group.showQuickSwitch()) QuickSwitch(group) else if (tags.isNotEmpty()) {
                 Column(
                     modifier = Modifier.padding(start = 16.dp),
                     horizontalAlignment = Alignment.End,

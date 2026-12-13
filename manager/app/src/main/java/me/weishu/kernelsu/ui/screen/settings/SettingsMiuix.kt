@@ -108,17 +108,21 @@ internal fun SettingPagerMiuix(
             ) {
                 when (section) {
                     null -> {
-                        item { SettingsHomeMiuix(actions, showKernelSettings, uiState.isLkmMode) }
+                        item { SettingsHomeMiuix(actions, showKernelSettings) }
                         item { SettingsSupportMiuix(actions) }
+                        item { UninstallMiuix(uiState) }
                     }
-                    SettingsSection.Permissions -> if (showKernelSettings) {
-                        item { PermissionSettingsMiuix(uiState, actions) }
-                    }
-                    SettingsSection.Modules -> if (showKernelSettings) {
-                        item { ModuleSettingsMiuix(uiState, actions) }
+                    SettingsSection.Display -> item { DisplayOptions() }
+                    SettingsSection.Management -> {
+                        if (showKernelSettings) {
+                            item { PermissionSettingsMiuix(uiState, actions) }
+                        }
+                        if (showKernelSettings) {
+                            item { ModuleSettingsMiuix(uiState, actions) }
+                        }
+                        item { SystemSettingsMiuix(uiState, actions, showKernelSettings) }
                     }
                     SettingsSection.Mount -> item { MountSettings() }
-                    SettingsSection.System -> item { SystemSettingsMiuix(uiState, actions, showKernelSettings) }
                 }
                 item { Spacer(Modifier.height(bottomInnerPadding)) }
             }
@@ -130,7 +134,6 @@ internal fun SettingPagerMiuix(
 private fun SettingsHomeMiuix(
     actions: SettingsScreenActions,
     showKernelSettings: Boolean,
-    isLkmMode: Boolean,
 ) {
     Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
         ArrowPreference(
@@ -139,7 +142,7 @@ private fun SettingsHomeMiuix(
             onClick = actions.onOpenTheme,
         )
         SettingsSection.overview.forEach { section ->
-            if (showKernelSettings || (section == SettingsSection.System && isLkmMode)) {
+            if (section == SettingsSection.Display || showKernelSettings) {
                 ArrowPreference(
                     title = stringResource(section.title),
                     summary = stringResource(section.summary),
@@ -279,13 +282,6 @@ private fun PermissionSettingsMiuix(uiState: SettingsUiState, actions: SettingsS
 @Composable
 private fun ModuleSettingsMiuix(uiState: SettingsUiState, actions: SettingsScreenActions) {
     Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
-        ArrowPreference(
-            title = stringResource(R.string.mount_backend),
-            summary = stringResource(R.string.mount_link_summary),
-            onClick = { actions.onOpenSection(SettingsSection.Mount) },
-        )
-    }
-    Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
         SwitchPreference(
             title = stringResource(id = R.string.settings_module_check_update),
             summary = stringResource(id = R.string.settings_check_update_summary),
@@ -357,6 +353,11 @@ private fun SystemSettingsMiuix(
         }
     }
 
+
+}
+
+@Composable
+private fun UninstallMiuix(uiState: SettingsUiState) {
     if (uiState.isLkmMode) {
         val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
         Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {

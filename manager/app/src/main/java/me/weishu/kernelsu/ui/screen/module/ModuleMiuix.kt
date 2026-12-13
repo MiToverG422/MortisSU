@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.module
 
+import me.weishu.kernelsu.ui.uiFlag
 import android.annotation.SuppressLint
 import android.app.Activity.RESULT_OK
 import android.content.ClipData
@@ -291,6 +292,13 @@ fun ModulePagerMiuix(
                                         dismiss()
                                     },
                                 )
+                                uiState.extraChoices().forEachIndexed { index, (id, checked) ->
+                                    if (index == 2) androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
+                                    GlassPopupItem(text = stringResource(id), selected = checked, onClick = {
+                                        actions.onSortChoice(id)
+                                        dismiss()
+                                    })
+                                }
                             }
                         }
                     },
@@ -765,10 +773,10 @@ fun ModuleItem(
                 SubcomposeLayout { constraints ->
                     val spacingPx = 6.dp.roundToPx()
                     var nameTextLayout: TextLayoutResult? = null
-                    val metaPlaceable = if (module.metamodule) {
+                    val metaPlaceable = if (module.metamodule || module.isZygiskProvider) {
                         subcompose("meta") {
                             Text(
-                                text = "META",
+                                text = if (module.metamodule) "META" else "Zygisk",
                                 fontSize = 12.sp,
                                 color = updateTint,
                                 modifier = Modifier
@@ -881,8 +889,8 @@ fun ModuleItem(
                                     onLongClick = { onAddActionShortcut(ShortcutType.Action) }
                                 )
                                 .padding(
-                                    start = if (!module.hasWebUi && !hasUpdate) 6.dp else 0.dp,
-                                    end = if (!module.hasWebUi && !hasUpdate) 8.dp else 0.dp,
+                                    start = if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) 6.dp else 0.dp,
+                                    end = if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) 8.dp else 0.dp,
                                 ),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
@@ -893,7 +901,7 @@ fun ModuleItem(
                                 tint = actionIconTint,
                                 contentDescription = stringResource(R.string.action)
                             )
-                            if (!module.hasWebUi && !hasUpdate) {
+                            if (!uiFlag("icon_actions") && (!module.hasWebUi && !hasUpdate)) {
                                 Text(
                                     modifier = Modifier.padding(start = 3.dp, end = 4.dp),
                                     text = stringResource(R.string.action),
@@ -915,7 +923,7 @@ fun ModuleItem(
                                     onClick = onOpenWebUi,
                                     onLongClick = { onAddActionShortcut(ShortcutType.WebUI) }
                                 )
-                                .padding(horizontal = if (!module.hasActionScript && !hasUpdate) 10.dp else 0.dp),
+                                .padding(horizontal = if (!uiFlag("icon_actions") && (!module.hasActionScript && !hasUpdate)) 10.dp else 0.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
@@ -925,7 +933,7 @@ fun ModuleItem(
                                 tint = actionIconTint,
                                 contentDescription = stringResource(R.string.open)
                             )
-                            if (!module.hasActionScript && !hasUpdate) {
+                            if (!uiFlag("icon_actions") && (!module.hasActionScript && !hasUpdate)) {
                                 Text(
                                     modifier = Modifier.padding(start = 4.dp, end = 2.dp),
                                     text = stringResource(R.string.open),
@@ -986,7 +994,7 @@ fun ModuleItem(
                 },
             ) {
                 val animatedPadding by animateDpAsState(
-                    targetValue = if (!hasUpdate) 10.dp else 0.dp,
+                    targetValue = if (!uiFlag("icon_actions") && !hasUpdate) 10.dp else 0.dp,
                     animationSpec = tween(durationMillis = 300)
                 )
                 Row(
@@ -1001,10 +1009,10 @@ fun ModuleItem(
                             MiuixIcons.Symbol.Delete.toImageVector()
                         },
                         tint = actionIconTint,
-                        contentDescription = null
+                        contentDescription = stringResource(if (module.remove) R.string.undo else R.string.uninstall)
                     )
                     AnimatedVisibility(
-                        visible = !hasUpdate,
+                        visible = !uiFlag("icon_actions") && !hasUpdate,
                         enter = expandHorizontally(),
                         exit = shrinkHorizontally()
                     ) {

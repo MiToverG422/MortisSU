@@ -1,7 +1,7 @@
 package me.weishu.kernelsu.ui.screen.settings
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
@@ -39,17 +39,25 @@ internal fun SettingPagerCoui(
         backContentDescription = stringResource(R.string.settings),
     ) {
         when (section) {
-            null -> SettingsOverviewCoui(actions, showKernelSettings, uiState.isLkmMode)
-            SettingsSection.Permissions -> if (showKernelSettings) PermissionsCoui(uiState, actions)
-            SettingsSection.Modules -> if (showKernelSettings) ModulesCoui(uiState, actions)
+            null -> {
+                SettingsOverviewCoui(actions, showKernelSettings)
+                UninstallCoui(uiState)
+            }
+            SettingsSection.Display -> DisplayOptions()
+            SettingsSection.Management -> {
+                if (showKernelSettings) {
+                    PermissionsCoui(uiState, actions)
+                    ModulesCoui(uiState, actions)
+                }
+                SystemCoui(uiState, actions, showKernelSettings)
+            }
             SettingsSection.Mount -> MountSettings()
-            SettingsSection.System -> SystemCoui(uiState, actions, showKernelSettings)
         }
     }
 }
 
 @Composable
-private fun SettingsOverviewCoui(actions: SettingsScreenActions, showKernelSettings: Boolean, isLkm: Boolean) {
+private fun SettingsOverviewCoui(actions: SettingsScreenActions, showKernelSettings: Boolean) {
     var showSendLog by rememberSaveable { mutableStateOf(false) }
     CouiPreferenceGroup {
         CouiPreferenceLink(
@@ -58,21 +66,11 @@ private fun SettingsOverviewCoui(actions: SettingsScreenActions, showKernelSetti
             icon = Icons.Filled.Palette,
             onClick = actions.onOpenTheme,
         )
-    }
-    if (showKernelSettings || isLkm) {
-        CouiPreferenceGroup {
-            val sections = if (showKernelSettings) SettingsSection.overview else listOf(SettingsSection.System)
-            sections.forEachIndexed { index, section ->
-                if (index > 0) Divider()
-                val icon = when (section) {
-                    SettingsSection.Permissions -> Icons.Filled.AdminPanelSettings
-                    SettingsSection.Mount -> Icons.Outlined.Layers
-                    SettingsSection.Modules -> Icons.Filled.Extension
-                    SettingsSection.System -> Icons.Filled.Build
-                }
-                CouiPreferenceLink(stringResource(section.title), stringResource(section.summary), icon) {
-                    actions.onOpenSection(section)
-                }
+        SettingsSection.overview.filter { showKernelSettings || it == SettingsSection.Display }.forEach { section ->
+            Divider()
+            val icon = if (section == SettingsSection.Display) Icons.Filled.Tune else Icons.Filled.AdminPanelSettings
+            CouiPreferenceLink(stringResource(section.title), stringResource(section.summary), icon) {
+                actions.onOpenSection(section)
             }
         }
     }
@@ -142,10 +140,6 @@ private fun PermissionsCoui(uiState: SettingsUiState, actions: SettingsScreenAct
 @Composable
 private fun ModulesCoui(uiState: SettingsUiState, actions: SettingsScreenActions) {
     CouiPreferenceGroup {
-        CouiPreferenceLink(stringResource(R.string.mount_backend), stringResource(R.string.mount_link_summary),
-            icon = Icons.Outlined.Layers, onClick = { actions.onOpenSection(SettingsSection.Mount) })
-    }
-    CouiPreferenceGroup {
         CouiPreferenceSwitch(
             stringResource(R.string.settings_module_check_update), uiState.checkModuleUpdate,
             actions.onSetCheckModuleUpdate, stringResource(R.string.settings_check_update_summary),
@@ -192,6 +186,10 @@ private fun SystemCoui(uiState: SettingsUiState, actions: SettingsScreenActions,
             )
         }
     }
+}
+
+@Composable
+private fun UninstallCoui(uiState: SettingsUiState) {
     if (uiState.isLkmMode) {
         var showUninstall by rememberSaveable { mutableStateOf(false) }
         CouiPreferenceGroup {

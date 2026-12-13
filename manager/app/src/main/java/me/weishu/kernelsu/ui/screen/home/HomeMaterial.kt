@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.home
 
+import me.weishu.kernelsu.ui.uiFlag
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -444,6 +445,9 @@ private fun SupportLinks(
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val support = !uiFlag("hide_support")
+    val learn = !uiFlag("hide_learn")
+    if (!support && !learn) return
     if (LocalClassicUi.current) {
         ClassicSupportLinks(onOpenUrl, modifier)
         return
@@ -451,7 +455,7 @@ private fun SupportLinks(
     val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
 
     SegmentedColumn(modifier = modifier.fillMaxWidth()) {
-        item {
+        if (support) item {
             SegmentedListItem(
                 onClick = { onOpenUrl("https://patreon.com/weishu") },
                 headlineContent = { Text(stringResource(R.string.home_support_title)) },
@@ -462,7 +466,7 @@ private fun SupportLinks(
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
             )
         }
-        item {
+        if (learn) item {
             SegmentedListItem(
                 onClick = { onOpenUrl(learnMoreUrl) },
                 headlineContent = { Text(stringResource(R.string.home_learn_kernelsu)) },
@@ -482,14 +486,14 @@ private fun ClassicSupportLinks(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        TonalCard(onClick = { onOpenUrl("https://patreon.com/weishu") }) {
+        if (!uiFlag("hide_support")) TonalCard(onClick = { onOpenUrl("https://patreon.com/weishu") }) {
             SupportLinkContent(
                 title = stringResource(R.string.home_support_title),
                 description = stringResource(R.string.home_support_content),
             )
         }
         val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
-        TonalCard(onClick = { onOpenUrl(learnMoreUrl) }) {
+        if (!uiFlag("hide_learn")) TonalCard(onClick = { onOpenUrl(learnMoreUrl) }) {
             SupportLinkContent(
                 title = stringResource(R.string.home_learn_kernelsu),
                 description = stringResource(R.string.home_click_to_learn_kernelsu),
@@ -548,7 +552,7 @@ private fun InfoCard(
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
             HomeInfoGroup(information.system)
-            HomeInfoGroup(information.security)
+            if (information.security.isNotEmpty()) HomeInfoGroup(information.security)
         }
     }
 }

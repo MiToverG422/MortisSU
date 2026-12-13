@@ -4,7 +4,6 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -158,20 +157,20 @@ internal fun CompactCouiBottomBar(
         modifier = Modifier
             .windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
             .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomMargin)
-            .widthIn(max = 400.dp)
+            .widthIn(max = 24.dp + 70.dp * destinations.size + 8.dp * (destinations.size - 1))
             .fillMaxWidth()
             .then(pressModifier)
             .shadow(4.dp, CouiCapsuleShape)
             .clip(CouiCapsuleShape)
-            .background(colors.container)
-            .border(1.dp, colors.outlineVariant, CouiCapsuleShape),
+            .background(colors.container),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp)
+                .padding(horizontal = 12.dp)
                 .selectableGroup()
                 .then(dragModifier),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             destinations.forEachIndexed { index, destination ->
@@ -193,7 +192,7 @@ internal fun CompactCouiBottomBar(
                             .weight(1f)
                             .heightIn(min = 56.dp)
                             .then(selectionModifier)
-                            .padding(vertical = 6.dp, horizontal = 4.dp),
+                            .padding(vertical = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                     ) {
@@ -204,7 +203,7 @@ internal fun CompactCouiBottomBar(
                         BasicText(
                             text = stringResource(destination.label),
                             style = CouiTheme.typography.label.copy(
-                                color = color, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium,
+                                color = color, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium,
                             ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
