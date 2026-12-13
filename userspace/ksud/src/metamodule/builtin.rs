@@ -121,15 +121,21 @@ pub fn configure(id: Option<&str>, mode: Option<&str>) -> Result<()> {
         }
         ensure!(
             matches!(value, "ofs" | "mm" | "off")
-                || value == if id.is_some() { "inherit" } else { "hybrid" },
+                || (id.is_none() && matches!(value, "hybrid" | "external"))
+                || (id.is_some() && value == "inherit"),
             "Invalid mode"
         );
         save_policy(&config_path(id), value)?;
         return Ok(());
     }
     let mut rows = Vec::new();
-    for (key, (name, _)) in entries {
-        rows.push(json!({"id":key,"name":name,"mode":selection(Some(&key))?}));
+    for (key, (name, path)) in entries {
+        let enabled = !Path::new(defs::MODULE_DIR)
+            .join(&key)
+            .join(defs::DISABLE_FILE_NAME)
+            .exists()
+            && !path.join(defs::DISABLE_FILE_NAME).exists();
+        rows.push(json!({"id":key,"name":name,"mode":selection(Some(&key))?,"enabled":enabled}));
     }
     println!(
         "{}",
@@ -210,6 +216,11 @@ fn boot_protection() -> Result<()> {
 pub(super) fn run() -> Result<serde_json::Value> {
     let boot = check_boot(false)?;
     let default = selection(None)?;
+    // An available external mount script already took priority in exec_mount_script.
+    // Explicit external mode must never fall back to an internal engine.
+    if default == "external" {
+        return Ok(json!({"state":"external_missing"}));
+    }
     if default == "off" {
         return Ok(json!({"state":"off"}));
     }
