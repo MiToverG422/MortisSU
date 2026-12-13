@@ -4,6 +4,11 @@ import android.graphics.Bitmap
 import android.view.KeyEvent
 import android.view.View
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -61,6 +66,66 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 class SettingsSectionsTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun materialMountChoices() = verifyMountChoices(UiMode.Material)
+
+    @Test
+    fun miuixMountChoices() = verifyMountChoices(UiMode.Miuix)
+
+    @Test
+    fun couiMountChoices() = verifyMountChoices(UiMode.Coui)
+
+    private fun verifyMountChoices(mode: UiMode) {
+        assumeTrue(mode.isSupported)
+        val external = mutableStateOf<String?>(null)
+        compose.setContent {
+            val state by viewModel<MainActivityViewModel>().uiState.collectAsStateWithLifecycle()
+            val navigator = rememberNavigator(Route.Settings)
+            CompositionLocalProvider(LocalUiMode provides mode, LocalNavigator provides navigator) {
+                KernelSUTheme(state.appSettings, mode) {
+                    val content: @Composable () -> Unit = {
+                        var selected by remember { mutableStateOf("inherit") }
+                        Column(Modifier.systemBarsPadding()) {
+                            MountChoices(
+                                MountPolicy("hybrid", external.value, listOf(
+                                    MountRow("demo.font", "Font Pack", selected),
+                                    MountRow("demo.theme", "System Theme", "ofs"),
+                                ), MountReport("mounted", overlay = listOf("/product"), magic = listOf("/system"),
+                                    fallback = listOf("/system"))), failed = false, saving = false,
+                            ) { id, value ->
+                                assertEquals("demo.font", id)
+                                selected = value
+                            }
+                        }
+                    }
+                    if (mode == UiMode.Miuix) {
+                        Scaffold {
+                            CompositionLocalProvider(LocalPageBackdrop provides null) {
+                                GlassModalFocusHost(activeDestination = navigator.current()) {
+                                    GlassMenuHost { content() }
+                                }
+                            }
+                        }
+                    } else {
+                        content()
+                    }
+                }
+            }
+        }
+        node(R.string.mount_hybrid).assertIsDisplayed()
+        compose.onNodeWithText(ksuApp.getString(R.string.mount_fallback, "/system"), substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Font Pack").performTouchInput { click() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Magic Mount").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Magic Mount").performTouchInput { click() }
+        compose.waitForIdle()
+        node(R.string.mount_inherit).assertDoesNotExist()
+        compose.onNodeWithText("Magic Mount").assertIsDisplayed()
+        capture("mount-${mode.value}")
+        compose.runOnIdle { external.value = "meta-demo" }
+        compose.onNodeWithText("meta-demo").assertIsDisplayed()
+        compose.onNodeWithText("Font Pack").assertDoesNotExist()
+    }
 
     @Test
     fun materialSettingsAndThemeSwitch() = verifySettings(UiMode.Material, UiMode.Miuix, "Miuix")
